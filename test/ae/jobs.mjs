@@ -1,0 +1,1 @@
+import fs from 'fs'; import { execFileSync } from 'child_process'; const J = (0, eval)('(' + fs.readFileSync('jobs.json', 'utf8').replace(/[()]/g, '') + ')'); J.forEach((c, i) => console.log(execFileSync('node', ['drive.mjs', `job${i}.json`, `out${i}.json`, JSON.stringify({ save: 1, ...c })]).toString().trim().slice(0, 160)));

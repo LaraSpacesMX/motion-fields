@@ -1,0 +1,1 @@
+set -e; mkdir -p dist; for t in fit live analyze sim solve rope; do npx esbuild test/$t.mjs --bundle --platform=node --format=esm --outfile=dist/$t.mjs --log-level=error --banner:js="import{createRequire}from'module';const require=createRequire(import.meta.url);"; node dist/$t.mjs; done

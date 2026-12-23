@@ -1,0 +1,1 @@
+import fs from 'fs'; import { driftKeys } from '../../src/analyze.js'; const R = JSON.parse(fs.readFileSync('drift.json', 'utf8')); if (R.error) throw R.error; const B = driftKeys(R.ok); fs.writeFileSync('driftout.json', JSON.stringify(B)); console.log('drift keys', B.total, 'layers', B.layers.length, 'speed', R.ok.fields[0].params['Drift Speed']);

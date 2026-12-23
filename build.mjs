@@ -1,0 +1,4 @@
+import { build } from 'esbuild'; import fs from 'fs'; import { host } from './src/hostbuild.mjs';
+const out = 'dist/MotionFields'; fs.rmSync(out, { recursive: true, force: true }); fs.cpSync('cep', out, { recursive: true }); fs.mkdirSync(out + '/host', { recursive: true }); fs.writeFileSync(out + '/host/index.jsx', host()); const css = fs.readFileSync('src/ui/style.css', 'utf8');
+for (const n of ['fields', 'physics']) { const r = await build({ entryPoints: [`src/ui/${n}.js`], bundle: true, minify: true, format: 'iife', write: false, target: 'chrome88', charset: 'utf8' }), js = r.outputFiles[0].text.replace(/<\/script/g, '<\\/script'); fs.writeFileSync(`${out}/${n}.html`, fs.readFileSync(`src/ui/${n}.html`, 'utf8').replace('/*CSS*/', () => css).replace('/*JS*/', () => js)); console.log(n, Math.round(js.length / 1024) + ' KB'); }
+for (const f of ['LICENSE', 'THIRD_PARTY_LICENSES.md']) fs.copyFileSync(f, `${out}/${f}`);

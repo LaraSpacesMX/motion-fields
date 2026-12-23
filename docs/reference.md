@@ -1,0 +1,421 @@
+# Reference
+
+New here? Start with the [overview](overview.md).
+
+**Fields:** [Panel](#the-motion-fields-panel) · [Types](#field-types) · [Results](#what-happens-to-the-layers) · [Strength](#shaping-the-strength) · [Color](#color) · [Direction](#direction) · [Drift](#drift) · [Stacking](#stacking-fields) · [Bake](#bake) · [3D](#3d-fields) · [Layer types](#layer-types) · [Sound](#sound)
+
+**Physics:** [Panel](#the-physics-panel) · [Bodies](#bodies) · [Start](#when-physics-starts) · [Forces](#fields-as-forces) · [Threads](#threads) · [Keys](#keys) · [Impact color](#impact-color) · [3D](#3d-physics)
+
+**More:** [How it works](#how-it-works) · [Limits](#limits)
+
+# Fields
+
+A Field is an area with a strength from 0 to 1 and a direction. Layers inside it change according to both.
+
+## The Motion Fields panel
+
+![The Motion Fields panel](img/panel-fields.png)
+
+| Action | What it does |
+|---|---|
+| A Field type | Adds a Field and links the selected layers to it |
+| Add, Remove | Links or unlinks the selected layers. Works at any time |
+| The Field name | Selects the Field, to edit it in Effect Controls |
+| The layer count | Selects every layer it affects |
+| Text reacts per | Character keeps the text editable and moves each letter. Whole layer treats it as one object |
+| Update text | Run it after changing the words, font or size |
+| Split letters | One shape layer per letter, parented to a null. The original is kept, hidden |
+| Bake, Bake drift, Back to live | See [Bake](#bake) and [Drift](#drift) |
+| Make audio signal | See [Sound](#sound) |
+| Find motion in the map video | See [Drift](#drift) |
+
+A Field is a guide shape layer, so it does not render. You can keyframe its Position, Rotation and Scale, parent it to a null, or trim it to act for part of the timeline. A layer can use up to 24 Fields.
+
+## Field types
+
+### Circle
+
+![Letters pushed by a circle](img/01.gif)
+
+Strongest at the center, zero at **Radius**. Everything inside **Inner Radius** gets full strength.
+
+Letters change order when Push / Pull is larger than about two thirds of the Radius. Raise the Radius to keep them in sequence.
+
+### Ring
+
+![A ring over a grid](img/03.gif)
+
+Strongest halfway between **Inner Radius** and **Radius**, zero at both. Keyframe both for a shock wave.
+
+### Box
+
+![A box over a grid](img/04.gif)
+
+Strongest at the center, zero at the sides. **Width**, **Height**, and **Depth** in 3D. **Inner %** is the part with full strength.
+
+### Linear
+
+![A title entering](img/05.gif)
+
+A ramp along the arrow, 0 at the start and 1 from the tip on. **Width** is its length.
+
+### Noise
+
+![Floating letters](img/06.gif)
+
+A smooth pattern that changes with no keyframes.
+
+| Control | What it does |
+|---|---|
+| Noise Scale | Size of the pattern. Large values make neighbors move together |
+| Speed | How fast it changes |
+| Evolution | Manual offset. Set Speed to 0 and keyframe this for full control |
+
+### Random
+
+![Scattered tiles](img/07.gif)
+
+One fixed value per layer or letter. **Seed** changes the arrangement. Its position does not matter.
+
+### Map
+
+![Tiles scaled by an image](img/08.gif)
+
+The brightness of a layer is the strength: white is 1, black is 0.
+
+| Control | What it does |
+|---|---|
+| Map Layer | An image, video or precomp. It can be hidden. Precompose it if it uses effects, or if it is text or a shape |
+| Map Time | Live reads the current frame. First Frame always reads the first one, even if the map moves |
+| Width, Height | The area it covers |
+
+### Star
+
+![A star over a grid](img/23.gif)
+
+Strongest at the center, zero at the outline. **Points** is the number of tips, **Radius** their reach, **Inner Radius** the depth of the valleys, **Core %** the part with full strength.
+
+### Spiral
+
+![Arrows on a spiral](img/24.gif)
+
+Strongest along the arms. **Turns** sets how many, **Arm Width %** how thick.
+
+### Path
+
+![An effect along a curve](img/25.gif)
+
+Strongest on a curve, zero at **Radius** pixels from it. Edit the curve in Contents > Path > Curve, or paste a mask path there. It can be animated.
+
+**Reach Start %** and **Reach End %** choose the part of the path that acts. Keyframe them to make the effect travel. **Reach Softness %** fades the ends.
+
+### Audio
+
+![Sound waves over a grid](img/28.gif)
+
+A sound that spreads from a center.
+
+| Control | What it does |
+|---|---|
+| Audio Signal | The null to listen to. See [Sound](#sound) |
+| Shape | Circle, sized by Radius, or Box, sized by Width and Height |
+| Emit From | Center, or Edge to send the wave inward |
+| Wave Speed | Pixels per second |
+| Fade % | How much the wave weakens on the way |
+| Ripples | Waves per second. Above 0, layers move back and forth, as on water |
+
+## What happens to the layers
+
+These are the values at full strength.
+
+| Control | Effect |
+|---|---|
+| Push / Pull | Pixels along the direction of the Field. Usually away from the center, or toward it if negative |
+| Position | Fixed offset in X, Y and Z |
+| Rotation | Degrees. 3D layers also get Rotation X and Y |
+| Scale %, Opacity % | 100 changes nothing |
+| Orient % | Turns layers toward the center, or along the direction of the Field |
+| Orient Angle | Added to that aim. Use 90 if the artwork points up |
+| Random % | Varies Position and Rotation per layer |
+| Seed | Another random arrangement |
+
+Each affected layer also has a **Field Strength** slider, to reduce the effect on that layer only.
+
+## Shaping the strength
+
+| Control | What it does |
+|---|---|
+| Strength % | Scales everything. The one to keyframe for turning a Field on and off |
+| Min %, Mid %, Max % | Output at the edge, in the middle and at the center. They can go below 0 or above 100 |
+| Mid Position % | Moves the middle point |
+| Smooth | Eases each half |
+| Invert | Swaps inside and outside |
+
+For example, Min 0, Mid 100, Max 0 acts only halfway to the center.
+
+## Color
+
+![A gradient following a Field](img/09.gif)
+
+**Color Mix %** turns color on. **Color Mode** decides how strength becomes color.
+
+| Mode | Result |
+|---|---|
+| Solid | Color 1, more visible where the Field is stronger |
+| 2, 3 or 5 Colors | A gradient from Color 1, at zero strength, to the last color, at full strength |
+
+It works on native text, letter by letter. If several Fields give color, the strongest one shows on each layer. On native text it is the last one linked.
+
+## Direction
+
+![Arrows dragged by a Field](img/27.gif)
+
+Push / Pull, Orient %, Drift and most forces follow the direction of the Field.
+
+| Direction | Points |
+|---|---|
+| Automatic | Whatever suits the type: outward in Circle, along the arrow in Linear, along the curve in Path |
+| Outward | Away from the center |
+| Around | In circles around the center |
+| Along X Axis | Where the Field layer points. Turn the layer to aim it |
+| Field Motion | Where the Field itself is moving. Full strength at 1000 px per second |
+| Brightness | Map only. Toward the lighter parts |
+| Vector Map | Map only. Red is X, green is Y, middle gray is still |
+
+## Drift
+
+![A moving noise carrying arrows](img/31.gif)
+
+Push / Pull moves a layer and brings it back as soon as the Field weakens. Drift adds up: each layer starts at its own position and every frame carries it a little further, wherever it is by then.
+
+| Control, on the Field | What it does |
+|---|---|
+| Drift Speed | Pixels per second at full strength. 0 turns it off |
+| Drift Return % | 0 lets layers keep going. Higher values pull them back to where they started |
+
+Set Drift Speed, select the layers and click **Bake drift**. The result is a few keys on Baked sliders. If you change the Field, click **Back to live** and bake again.
+
+It works with any Field. A Noise Field makes layers wander, a Spiral makes them orbit, a Path carries them along.
+
+### Following a video or a moving noise
+
+1. Add a Map Field and choose the footage in **Map Layer**.
+2. With the Field selected, click **Find motion in the map video**. The panel compares each frame with the one before and stores the directions once, next to your project. The first frame has nothing before it, so it is still.
+3. Select the layers and click **Bake drift**. Drift Speed is already set so they move as much as the image does.
+
+It needs texture and contrast: where the image is flat there is nothing to follow. It also needs movement from one place to another. A noise that only evolves in place has no clear direction, so for that use a Noise Field.
+
+## Stacking Fields
+
+![Two Fields on the same dots](img/26.gif)
+
+Several Fields on the same layer add up, and each can do a different job: one moves, another colors.
+
+Set **Blend** to **Mask** and that Field stops changing layers. It limits where the others act.
+
+## Bake
+
+Live Fields are calculated on every frame. When a move is approved, select the layers and click **Bake**. Their movement becomes a few keys on sliders named Baked X, Baked Rotation and so on, and the layer name gets **[Baked]**. A Field gets the tag once all its layers are baked.
+
+**Back to live** removes those keys and brings the expressions back.
+
+Bake covers the work area. Native text stays live, letter by letter: use Split letters first to bake it.
+
+## 3D Fields
+
+![Cards flipping](img/12.gif)
+
+Fields work on flat 3D layers. Circle becomes a sphere, Ring a hollow sphere and Box a volume. Push / Pull then moves layers in Z as well.
+
+## Layer types
+
+| Layer | With Fields | With physics |
+|---|---|---|
+| Text | Per character, still editable, or as a whole | One body, or one per letter after Split letters |
+| Shape | Whole layer | Its real outline. Open paths collide as thick as their stroke. Repeaters use the bounding box |
+| Solid | Whole layer | Rectangle, or its mask |
+| Image, video, precomp | Whole layer | Outline from the alpha channel at the current time |
+| Masked layer | Whole layer | Its Add masks |
+
+3D text reacts as a whole.
+
+## Sound
+
+1. Select a layer with audio and choose the frequencies: full range, low, mid or high.
+2. Click **Make audio signal**. A null appears with a **Level** from 0 to 100.
+
+| Control | What it does |
+|---|---|
+| Peak | The volume that counts as 100. Set automatically |
+| Floor | Anything quieter counts as 0 |
+| Mid % | The point of the volume range that lands at 50. Lower it to bring up quiet sounds |
+| Attack, Release | Seconds to rise and to fall |
+
+Use it in an [Audio Field](#audio), or link Level to anything with the pick whip.
+
+For sound inside a precomp, run Convert Audio to Keyframes in After Effects, select the null it makes and click Make audio signal. The level is the volume of the whole file. To separate instruments, use one file for each.
+
+# Physics
+
+## The Physics panel
+
+![The Motion Fields Physics panel](img/panel-physics.png)
+
+It reads the selected layers, simulates the work area and writes keys. It has no timeline: animate in After Effects and click **Reload**.
+
+| World | What it does |
+|---|---|
+| Gravity, Direction | Strength in px/s², and where it pulls |
+| Edges | Floor, walls and ceiling at the borders of the composition |
+| Starts, Start frame, Stagger | See [When physics starts](#when-physics-starts) |
+
+## Bodies
+
+![Letters falling](img/14.gif)
+
+| Type | Behavior |
+|---|---|
+| Dynamic | Falls and collides |
+| Dormant | Waits until something hits it |
+| Kinematic | Follows its After Effects animation and pushes the others |
+| Static | Never moves |
+| Container | Hollow. Keeps the others inside. Can be animated |
+| Off | Ignored |
+
+| Property | Meaning |
+|---|---|
+| Collision shape | Auto uses the real outline. Bounding box, Circle and Convex hull are simpler |
+| Bounciness | 0 does not bounce, 1 keeps its speed |
+| Friction | Grip against other bodies |
+| Density | Heavier bodies push harder |
+| Drag, Spin damping | Resistance to moving and turning, from 0 to 125 |
+| Gravity scale | 0 floats, negative rises |
+| Start velocity, Random spin | Initial movement |
+
+## When physics starts
+
+![Letters floating, then falling](img/17.gif)
+
+Until **Start frame**, layers follow their Fields and keyframes. Then physics takes over from their position and speed. **Stagger** releases them one after another.
+
+With **When a Release Field touches it**, each body starts when a Field with the Release force reaches it.
+
+Color and opacity from Fields stay live afterwards. Position and rotation do not.
+
+## Fields as forces
+
+![A Field attracting bodies](img/18.gif)
+
+Choose a force for any Field in the Physics panel. The Field gets two effects, **Force** and **Force Amount**, which you can keyframe. It does not need to be linked to any layer.
+
+| Force | Amount |
+|---|---|
+| Attract / Repel | px/s². Positive attracts, negative repels. On a Path, toward the nearest point |
+| Wind | px/s² along the Field's X axis, or its Direction if you set one. With Noise, turbulence |
+| Vortex | px/s² around the center |
+| Drag | Resistance |
+| Speed | Percent of normal speed: 25 is slow motion |
+| Gravity | Percent of world gravity: 0 floats |
+| Release | Starts Dynamic bodies, wakes Dormant ones, lets go of a rope |
+| Flow | px/s. Carries bodies along the direction, like a current |
+| Gravity Direction | Percent. Turns gravity toward the direction |
+| Spin | °/s². Turns bodies |
+| Align | Percent. Turns bodies to face the direction. 2D only |
+
+World gravity is 1500 by default, so an attraction has to be stronger than that to lift something.
+
+## Threads
+
+Select bodies and click **Thread**. They are joined in timeline order. **Draw it as a shape layer** adds a line you can restyle; rendering again keeps its color and width.
+
+| Setting | What it does |
+|---|---|
+| Passes through | Top, center or bottom of each body |
+| Collision | Whether bodies on the same thread push each other. Off by default |
+| Pinned ends | Fixes the first or last end. Pins follow the null the letters are parented to |
+| Stiffness | 0 is a loose string, high values a flexible rod. 2D only |
+| Breaks at | Chain, Pendulums and Path nodes. How many times its own weight the thread holds. 0 never breaks. 2D only |
+
+### Chain
+
+![A word hanging from a bar](img/32.gif)
+
+The bodies are the thread: each one is a link. **Slack** adds pixels between neighbors.
+
+### Rope and Rail
+
+![Letters on a rope](img/33.gif)
+
+The line exists on its own and carries the bodies. **Rope** hangs, swings and collides. **Rail** keeps its shape. Both follow the text path if there is one: put the text on a mask path, then use Split letters.
+
+| Setting | What it does |
+|---|---|
+| Bodies | Fixed in place, or Slide along it with gravity and Fields |
+| Friction | For sliding |
+| At the end | Stop, Fall off, or Wrap under: letters turn around the end and continue along the underside |
+| Let go | Never, At frame, or when a Release Field touches them. From then on each letter has its own gravity |
+
+Sliding letters keep their spacing. While they ride, they pass through other bodies.
+
+### Pendulums
+
+![Double pendulums](img/36.gif)
+
+| Setting | What it does |
+|---|---|
+| Length | From the pivot to the first body |
+| Links | How many bodies hang from each other. With 2, every pair of layers makes a double pendulum |
+| Start angle | Where the first body starts, measured from straight down. Place the layers in their raised position and set the same angle here |
+
+### Path nodes
+
+![A jointed line of text](img/35.gif)
+
+The line only bends where the text path has a point. Letters between two points move as one piece.
+
+## Keys
+
+**Render keys** separates X and Y and writes one key per bounce, with the speed going in and out. Sliding, swinging and strong Fields need more keys.
+
+**Accuracy** is how many pixels the keys may differ from the simulation. Raise it for fewer keys. Right at a bounce the difference can be larger, because the key sits on a whole frame.
+
+Your own keys are kept. **Clear keys**, or rendering again, gives them back.
+
+To bring a title back to its layout, copy the first physics key of each layer, paste it at the end and ease it.
+
+## Impact color
+
+![Tiles flashing on impact](img/20.gif)
+
+**Flash on impact** writes one key per hit. A null named **Impact Controls** sets how all bodies react.
+
+| Control | What it does |
+|---|---|
+| Attack, Decay | Seconds to full color and back |
+| Color Mode | Solid, or a gradient that runs once from the hit to the end of the decay |
+
+Each body also has an **Impact** slider, from 0 to 100, to link anything else.
+
+## 3D physics
+
+![Cards tumbling](img/21.gif)
+
+If any body is a 3D layer, every layer becomes a thin card. **Depth limit** adds a front and a back wall. Cards end up lying flat, as real ones do.
+
+# How it works
+
+Each affected layer has a Layer Control per Field and expressions that read them. The movement goes to the **Anchor Point**, so Position stays free for your keyframes. The strength of each Field is worked out once per layer, in an effect named Field Signal, and the other properties read it.
+
+2D physics uses Planck, a Box2D port. Flat 3D layers use Rapier. 100 pixels are one meter.
+
+Keys use 33.33 % influence. With that value the curve between two keys is a cubic in time, which contains free fall exactly.
+
+# Limits
+
+- Projects need the JavaScript expressions engine, which is the default.
+- A few hundred layers with several live Fields are slow to preview. Bake them.
+- Physics does not move letters inside a text layer. Use Split letters.
+- Rendering physics replaces expressions on Position.
+- If a parent is scaled unevenly and rotated, the result is approximate.
+- Extruded text and 3D models are not supported.
+- CEP, the technology behind the panels, is off by default in After Effects from December 2028. The animation already in your projects does not depend on it.

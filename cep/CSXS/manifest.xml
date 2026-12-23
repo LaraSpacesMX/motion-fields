@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ExtensionManifest Version="7.0" ExtensionBundleId="lara.motionfields" ExtensionBundleVersion="1.2.1" ExtensionBundleName="Motion Fields" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <ExtensionList><Extension Id="lara.motionfields.panel" Version="1.2.1"/><Extension Id="lara.motionfields.physics" Version="1.2.1"/></ExtensionList>
+  <ExecutionEnvironment>
+    <HostList><Host Name="AEFT" Version="[24.0,99.9]"/></HostList>
+    <LocaleList><Locale Code="All"/></LocaleList>
+    <RequiredRuntimeList><RequiredRuntime Name="CSXS" Version="11.0"/></RequiredRuntimeList>
+  </ExecutionEnvironment>
+  <DispatchInfoList>
+    <Extension Id="lara.motionfields.panel">
+      <DispatchInfo>
+        <Resources><MainPath>./fields.html</MainPath><ScriptPath>./host/index.jsx</ScriptPath></Resources>
+        <Lifecycle><AutoVisible>true</AutoVisible></Lifecycle>
+        <UI><Type>Panel</Type><Menu>Motion Fields</Menu><Geometry><Size><Height>460</Height><Width>320</Width></Size><MinSize><Height>200</Height><Width>240</Width></MinSize></Geometry></UI>
+      </DispatchInfo>
+    </Extension>
+    <Extension Id="lara.motionfields.physics">
+      <DispatchInfo>
+        <Resources><MainPath>./physics.html</MainPath><ScriptPath>./host/index.jsx</ScriptPath></Resources>
+        <Lifecycle><AutoVisible>true</AutoVisible></Lifecycle>
+        <UI><Type>Panel</Type><Menu>Motion Fields Physics</Menu><Geometry><Size><Height>680</Height><Width>1080</Width></Size><MinSize><Height>360</Height><Width>360</Width></MinSize></Geometry></UI>
+      </DispatchInfo>
+    </Extension>
+  </DispatchInfoList>
+</ExtensionManifest>

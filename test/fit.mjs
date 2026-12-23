@@ -1,0 +1,7 @@
+import assert from 'assert'; import { fitKeys, evalKeys, findContacts } from '../src/fit.js';
+const T = n => Array.from({ length: n }, (_, i) => i / 30), max = (K, t, v) => Math.max(...v.map((x, i) => Math.abs(evalKeys(K, t[i]) - x)));
+{ const t = T(31), v = t.map(x => 100 + 40 * x + 900 * x * x), K = fitKeys(t, v, 1); assert.equal(K.length, 2); assert(max(K, t, v) < 1e-6); console.log('ok parabola: 2 keys, speeds', K[0].out.toFixed(1), K[1].in.toFixed(1)); }
+{ // bouncing ball, floor 1000
+  const t = T(120), v = [], hits = []; let y = 200, s = 0; const S = 40; for (let i = 0; i < 120; i++) { v.push(y); for (let k = 0; k < S; k++) { s += 3000 / 30 / S; y += s / 30 / S; if (y > 1000) { y = 1000; s *= -.6; hits.push(i); if (Math.abs(s) < 60) s = 0; } } } const H = hits.filter((h, i) => i < 5), C = findContacts(v, H, 3), K = fitKeys(t, v, 6, C); const e = v.map((x, i) => Math.abs(evalKeys(K, t[i]) - x)); console.log('ok bounce:', K.length, 'keys for 120 frames, contacts', C.map(c => c.i + ':' + c.v.toFixed(0)).join(' '), 'max', Math.max(...e).toFixed(1), 'avg', (e.reduce((a, b) => a + b) / 120).toFixed(2)); assert(K.length <= 12); assert(C.slice(0, 3).every(c => Math.abs(c.v - 1000) < 25)); }
+{ const t = T(90), v = t.map(x => 300 * Math.sin(x * 2.2)), K = fitKeys(t, v, 2); console.log('ok smooth curve:', K.length, 'keys', max(K, t, v).toFixed(2)); assert(K.length <= 6 && max(K, t, v) < 5); }
+{ assert.equal(fitKeys(T(50), Array(50).fill(7), 1).length, 1); console.log('ok flat'); }

@@ -1,0 +1,8 @@
+(function () { // writes physics from data.json, then compares every frame with the simulation
+  var dir = File($.fileName).parent.fsName, out = [], f = new File(dir + "/data.json"); f.open("r"); var D = eval("(" + f.read() + ")"); f.close(); out.push(MF.run("physWrite", D.write)); var c, i, k;
+  for (i = 1; i <= app.project.numItems; i++) if (app.project.item(i).id === D.write.comp) c = app.project.item(i);
+  var N = c.layers.addNull(), e = N.property("ADBE Effect Parade").addProperty("ADBE Point3D Control").property(1); N.moveToEnd();
+  for (i = 0; i < D.check.length; i++) { var x = D.check[i], L = null, m = 0, s = 0, at = 0; for (k = 1; k <= c.numLayers; k++) if (c.layer(k).id === x.id) L = c.layer(k); e.expression = "var L=thisComp.layer(" + L.index + "),p=L.toWorld([" + x.c[0] + "," + x.c[1] + "].concat(L.threeDLayer?[0]:[]));[p[0],p[1],p.length>2?p[2]:0]";
+    for (k = 0; k < x.p.length; k++) { var v = e.valueAtTime(c.workAreaStart + k / c.frameRate, false), q = Math.sqrt(Math.pow(v[0] - x.p[k][0], 2) + Math.pow(v[1] - x.p[k][1], 2) + Math.pow(v[2] - x.p[k][2], 2)); s += q; if (q > m) { m = q; at = k; } } out.push(x.name + " avg " + (s / x.p.length).toFixed(2) + " max " + m.toFixed(1) + " @" + at + " keys " + (L.property("ADBE Transform Group").property("ADBE Position").dimensionsSeparated ? L.property("ADBE Transform Group").property("ADBE Position_1").numKeys : 0)); }
+  N.remove(); var ids = []; for (i = 0; i < D.check.length; i++) ids.push(D.check[i].id); f = new File(dir + "/read2.json"); f.open("w"); f.write(MF.run("physRead", { ids: ids })); f.close(); out.push("layers " + c.numLayers); f = new File(dir + "/result.txt"); f.open("w"); f.write(out.join("\n")); f.close();
+})();

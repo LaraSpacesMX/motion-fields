@@ -1,0 +1,28 @@
+{
+  "name": "motion-fields",
+  "version": "1.2.1",
+  "private": true,
+  "description": "Fields and physics for After Effects",
+  "license": "GPL-3.0-or-later",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "node build.mjs",
+    "test": "bash test.sh && node build.mjs && node test/ui.mjs"
+  },
+  "dependencies": {
+    "@dimforge/rapier3d-compat": "^0.21.0",
+    "earcut": "^3.3.0",
+    "planck": "^1.4.2"
+  },
+  "devDependencies": {
+    "acorn": "^8.19.2",
+    "esbuild": "^0.28.2"
+  },
+  "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/LaraSpacesMX/motion-fields.git"
+  }
+}

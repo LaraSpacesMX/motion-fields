@@ -1,0 +1,19 @@
+name: Bug report
+description: Something does not work as expected
+labels: [bug]
+body:
+  - type: input
+    id: version
+    attributes: { label: Versions, description: "Motion Fields, After Effects and operating system", placeholder: "Motion Fields 1.2.1, After Effects 2027, macOS 26" }
+    validations: { required: true }
+  - type: textarea
+    id: steps
+    attributes: { label: Steps, description: "What you did, starting from an empty composition if possible" }
+    validations: { required: true }
+  - type: textarea
+    id: result
+    attributes: { label: What happened, description: "Include any error message, and what you expected instead" }
+    validations: { required: true }
+  - type: textarea
+    id: files
+    attributes: { label: Files, description: "Screenshots, a recording or a small project. Do not attach client work" }

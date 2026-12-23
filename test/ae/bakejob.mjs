@@ -1,0 +1,1 @@
+import fs from 'fs'; import { bakeKeys } from '../../src/analyze.js'; const B = bakeKeys(JSON.parse(fs.readFileSync('bake.json', 'utf8')).ok); fs.writeFileSync('bakeout.json', JSON.stringify(B)); console.log('keys', B.total);
