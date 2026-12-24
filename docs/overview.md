@@ -1,11 +1,12 @@
 # Overview
 
-Motion Fields has two panels.
+Motion Fields has three panels.
 
 - **Motion Fields** adds Fields: areas that move, turn, scale, fade or color the layers inside them. They stay live, and you animate them in After Effects.
+- **Motion Fields Cloner** repeats layers in lines, circles, grids, paths, shapes and volumes, and keeps them live.
 - **Motion Fields Physics** simulates gravity, collisions and threads, and writes the result as a few keys.
 
-They work together. A Field can carry letters gently, then let physics take over, or push bodies as a force.
+They work together. A Field can move a whole grid of clones, carry letters gently, then let physics take over, or push bodies as a force.
 
 ## Which one do I need?
 
@@ -18,6 +19,9 @@ They work together. A Field can carry letters gently, then let physics take over
 | Drive layers with an image | Map Field |
 | Carry layers with the motion of a noise or a video | Map Field, Find motion, Bake drift |
 | React to sound | Audio signal, Audio Field |
+| Repeat layers in a pattern | Cloner |
+| Fill a word or a shape with small pieces | Cloner, Shape |
+| Run an effect through layers one after another | Step Field |
 | Make a word fall and bounce | Split letters, Physics |
 | Hang a word from a line | Physics, Threads |
 | Preview faster once a move is approved | Bake |
@@ -25,12 +29,13 @@ They work together. A Field can carry letters gently, then let physics take over
 ## How a project usually goes
 
 1. **Prepare.** Fields work on text, shapes, solids, images, video and precomps as they are. Physics needs one layer per body, so use **Split letters** on text.
-2. **Add Fields.** Select the layers, click a type, adjust it in Effect Controls. Stack as many as you need.
-3. **Animate.** Keyframe the Field, not the layers.
-4. **Add physics, if needed.** Load the layers, set bodies and threads, then **Render keys**.
-5. **Finish.** Edit the keys by hand, or **Bake** the Fields.
+2. **Clone, if you need many.** Select the layers and choose a mode in Cloner.
+3. **Add Fields.** Select the layers, click a type, adjust it in Effect Controls. Stack as many as you need.
+4. **Animate.** Keyframe the Field or the Cloner, not the layers.
+5. **Add physics, if needed.** Load the layers, set bodies and threads, then **Render keys**.
+6. **Finish.** Edit the keys by hand, or **Bake** the Fields.
 
-Every example below is a composition in the demo project, with the same number.
+Every example below is a composition with the same number: 01 to 36 in the demo project, 37 to 55 in the Cloner demo project.
 
 ## Shapes of influence
 
@@ -53,6 +58,23 @@ Each type decides where a Field acts.
 | ![26 Stacking](img/26.gif)<br>**26 Stacking**<br>A Ring moves the dots, a Map colors them. <br>[Stacking Fields](reference.md#stacking-fields) | ![11 Orient](img/11.gif)<br>**11 Orient**<br>Every layer aims at a point. <br>[Orient](reference.md#what-happens-to-the-layers) |
 | ![27 Field Motion](img/27.gif)<br>**27 Field Motion**<br>The Field drags layers the way it moves. <br>[Direction](reference.md#direction) | ![31 Video Vectors](img/31.gif)<br>**31 Video Vectors**<br>A moving noise carries the arrows away from their starting points. <br>[Drift](reference.md#drift) |
 | ![12 3D Layers](img/12.gif)<br>**12 3D Layers**<br>Cards that flip in space. <br>[3D](reference.md#3d-fields) | ![13 Any Layer](img/13.gif)<br>**13 Any Layer**<br>One Field over five kinds of layer. <br>[Layer types](reference.md#layer-types) |
+
+## Clones
+
+A Cloner repeats layers and keeps the arrangement live.
+
+| | |
+|---|---|
+| ![37 Linear](img/37.gif)<br>**37 Linear**<br>Two words in turns, along a line that bends. <br>[Reference](reference.md#linear-1) | ![38 Radial](img/38.gif)<br>**38 Radial**<br>Words around a circle that turns. <br>[Reference](reference.md#radial) |
+| ![39 Grid and a Field](img/39.gif)<br>**39 Grid and a Field**<br>A Field that reaches every clone. <br>[Reference](reference.md#grid) | ![40 Honeycomb](img/40.gif)<br>**40 Honeycomb**<br>A Step Field that runs through the clones in order. <br>[Reference](reference.md#step) |
+| ![41 Path](img/41.gif)<br>**41 Path**<br>Leaves that travel along a curve. <br>[Reference](reference.md#path-1) | ![42 Fixed and scatter](img/42.gif)<br>**42 Fixed and scatter**<br>The same grid, exact and at random. <br>[Reference](reference.md#fixed-and-scatter) |
+| ![43 Words and fonts](img/43.gif)<br>**43 Words and fonts**<br>One source, fifteen words, three fonts. <br>[Reference](reference.md#text-on-each-clone) | ![44 Sources at random](img/44.gif)<br>**44 Sources at random**<br>Four layers, some more often than others. <br>[Reference](reference.md#sources) |
+| ![45 Compositions in time](img/45.gif)<br>**45 Compositions in time**<br>Each clone starts a little later. <br>[Reference](reference.md#time) | ![46 Shape](img/46.gif)<br>**46 Shape**<br>Dots that gather into a word. <br>[Reference](reference.md#shape) |
+| ![47 Matrix](img/47.gif)<br>**47 Matrix**<br>Petals on the points of another Cloner. <br>[Reference](reference.md#matrix) | ![52 Cloner of Cloners](img/52.gif)<br>**52 Cloner of Cloners**<br>A ring, repeated as a whole. <br>[Reference](reference.md#sources) |
+| ![54 Delay](img/54.gif)<br>**54 Delay**<br>Each clone follows the one before. <br>[Reference](reference.md#delay) | ![55 Push apart](img/55.gif)<br>**55 Push apart**<br>The same clones, before and after. <br>[Reference](reference.md#push-apart) |
+| ![48 Ring in 3D](img/48.gif)<br>**48 Ring in 3D**<br>Cards that face out of a carousel. <br>[Reference](reference.md#3d-and-meshes) | ![49 Sphere](img/49.gif)<br>**49 Sphere**<br>Dots spread evenly over a sphere. <br>[Reference](reference.md#primitive) |
+| ![50 Grid in 3D](img/50.gif)<br>**50 Grid in 3D**<br>A block of tiles in the form of a sphere. <br>[Reference](reference.md#grid) | ![51 After Effects meshes](img/51.gif)<br>**51 After Effects meshes**<br>Spheres and cubes as sources. <br>[Reference](reference.md#3d-and-meshes) |
+| ![53 Physics on clones](img/53.gif)<br>**53 Physics on clones**<br>A pattern that falls and piles up. <br>[Reference](reference.md#fields-and-physics-on-clones) |  |
 
 ## Physics
 

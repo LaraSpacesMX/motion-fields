@@ -1,5 +1,25 @@
 # Changelog
 
+## 1.3.2
+
+- Physics no longer shows "null" before layers are loaded.
+
+## 1.3.1
+
+- Panels no longer open black. Their code is now in separate files, so After Effects has time to show them.
+
+## 1.3.0
+
+- Cloner: a third panel that repeats layers in eight modes: Linear, Radial, Grid, Honeycomb, Path, Shape, Primitive and Matrix. In 2D and 3D.
+- Clones are real layers that follow the Cloner live. They can be fixed or scattered, aligned, changed step by step or at random, baked and released.
+- Several sources in order, at random, shuffled or in blocks. A different word, number or font on each clone. Compositions and video with a delay per clone.
+- Delay: each clone follows the one before. Push apart: moves the clones that overlap.
+- Fields and Physics accept a Cloner and reach every clone.
+- Step Field: strength by order, for clones, letters and layers.
+- After Effects meshes: they can be cloned, used as a guide, and moved by Fields.
+- 3D models: Fields and physics move a 3D null that is created the first time. After Effects does not allow effects on the model itself.
+- Baked keys follow the original movement more closely. Smoothing a key could move it up to 7 pixels away in fast curves.
+
 ## 1.2.1
 
 - Installer and instructions for Windows. Not tested in After Effects for Windows yet.

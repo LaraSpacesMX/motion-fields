@@ -9,6 +9,8 @@ export const readFile = async p => { const c = fsx(), r = c.fs.readFile(p, c.enc
 export const writeFile = (p, b64) => { const c = fsx(), r = c.fs.writeFile(p, b64, c.encoding.Base64); if (r.err) throw new Error('Could not write ' + p); };
 export const makeFolder = p => { const c = fsx(), r = c.fs.makedir(p); if (r.err && r.err !== 17 && c.fs.stat(p).err) throw new Error('Could not create ' + p); };
 export const el = (t, a = {}, ...k) => { const e = document.createElement(t); for (const n in a) n in e && n !== 'list' ? e[n] = a[n] : e.setAttribute(n, a[n]); e.append(...k.flat(9).filter(x => x !== null && x !== undefined && x !== false)); return e; };
+// Replaces what a box holds, skipping the parts that do not apply.
+export const fill = (box, ...k) => box.replaceChildren(...k.flat(9).filter(x => x !== null && x !== undefined && x !== false));
 let timer; export function say(msg, bad) { const s = document.getElementById('status'); s.textContent = msg; s.className = bad ? 'bad' : ''; clearTimeout(timer); if (!bad) timer = setTimeout(() => { s.textContent = ''; }, 5000); }
 export const guard = f => async (...a) => { try { return await f(...a); } catch (e) { say(e.message, true); } };
 // Number field: type a value or drag sideways, as in After Effects. Shift ×10, Alt ×0.1.

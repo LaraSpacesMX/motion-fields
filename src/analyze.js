@@ -38,3 +38,11 @@ export function driftKeys(R) {
     if (L.orient > 0) { const ini = ori.find(a => a !== null); if (ini !== undefined) { let last = null; ori.forEach((a, f) => { let e = (a ?? ini) + L.angle - L.rot; e -= Math.round((e - (last ?? 0)) / 360) * 360; last = last === null ? e : last + (e - last) * .35; L.v[f][5] = last * Math.min(1, L.orient / 100); }); } } }
   if (!used) throw new Error('Set Drift Speed above 0 in a Field of the selected layers.'); return bakeKeys(R);
 }
+
+// Cloner to keys. Channels: position, rotation, scale X and Y, opacity, rotation X and Y, orientation.
+export function clonerKeys(R) {
+  const T = Array.from({ length: R.frames }, (_, f) => R.start + f / R.fps), r = (v, p = 3) => +v.toFixed(p), tol = [.5, .5, .5, .3, .3, .3, .5, .3, .3]; let total = 0;
+  const lines = (v, cs, e) => { const n = v.length, ok = (a, b) => { for (let j = a + 1; j < b; j++) for (const c of cs) if (Math.abs(v[a][c] + (v[b][c] - v[a][c]) * (j - a) / (b - a) - v[j][c]) > e) return false; return true; }, keep = [0]; let i = 0; while (i < n - 1) { let j = i + 1; while (j < n - 1 && ok(i, j + 1)) j++; keep.push(j); i = j; } if (keep.length === 2 && cs.every(c => Math.abs(v[0][c] - v[n - 1][c]) < e)) keep.pop(); return keep.map(j => [r(T[j], 5), ...cs.map(c => r(v[j][c]))]); };
+  const layers = R.layers.map(L => { const k = tol.map((e, c) => { if (c >= L.v[0].length) return 0; const v = L.v.map(x => x[c]), a = Math.min(...v), b = Math.max(...v); if (b - a < e * .25) return r(v[0]); const K = fitKeys(T, v, e); total += K.length; return K.length === 1 ? r(K[0].v) : K.map(q => [r(q.t, 5), r(q.v), r(q.in), r(q.out)]); }); return { id: L.id, k, s: lines(L.v, [4, 5], .3), o: L.v[0].length > 9 ? lines(L.v, [9, 10, 11], .5) : [] }; });
+  return { id: R.id, layers, total };
+}

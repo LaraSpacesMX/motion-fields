@@ -1,7 +1,7 @@
 // Live Fields. Each affected layer points to its Fields through Layer Controls named "Field 1", "Field 2"…
 // The strength and direction of each Field are worked out once per layer, in "Field Signal 1", "Field Signal 2"…
 // Offset, rotation, scale, opacity and color read that result and only the controls they need.
-export const TYPES = ['Circle', 'Ring', 'Box', 'Linear', 'Noise', 'Random', 'Map', 'Star', 'Spiral', 'Path', 'Audio'];
+export const TYPES = ['Circle', 'Ring', 'Box', 'Linear', 'Noise', 'Random', 'Map', 'Star', 'Spiral', 'Path', 'Audio', 'Step'];
 export const DIRECTIONS = ['Automatic', 'Outward', 'Around', 'Along X Axis', 'Field Motion', 'Brightness', 'Vector Map'];
 const BASE = `
 function C(v){return Math.max(0,Math.min(1,v));}
@@ -37,11 +37,12 @@ function FW(g,x,y,z,D,id,tm,E){
  else if(ty==10){q=E.path();if(q&&q.v.length>1){e=NEAR(q,x,y);R=Math.max(0.001,g("Radius",150));t=C(1-Math.sqrt(e.d*e.d+z*z)/R);k=Math.max(0.001,g("Reach Softness %",10)/100);I=g("Reach Start %",0)/100;R=g("Reach End %",100)/100;t*=C(I<=0?1:(e.u-I)/k+0.5)*C(R>=1?1:(R-e.u)/k+0.5);d=[e.t[0],e.t[1],0];w={n:e.n};if(dm==2)d=[-e.n[0],-e.n[1],z];}}
  else if(ty==11){q=g("Shape",1);if(q==2){e=Math.max(Math.abs(x)/Math.max(0.001,g("Width",400)/2),Math.abs(y)/Math.max(0.001,g("Height",400)/2));if(D)e=Math.max(e,Math.abs(z)/Math.max(0.001,g("Depth",400)/2));R=1;}else{R=Math.max(0.001,g("Radius",300));e=r/R;}
   if(e<=1){I=g("Emit From",1)==2?(q==2?Math.max(g("Width",400),g("Height",400))/2:R)*(1-e):r;k=tm-I/Math.max(1,g("Wave Speed",900));t=C(E.level(k))*X(1,C((1-e)*2),C(g("Fade %",100)/100));I=g("Ripples",0);if(I!=0)mu=Math.cos(6.283185*I*k);}}
+ else if(ty==12){q=Math.max(2,Math.round(g("Steps",10)));e=(E&&E.ord!==undefined?E.ord:id-1)-g("Offset",0);if(g("Repeat",0)==1)e=((e%q)+q)%q;t=C(e/(q-1));d=[0,-1,0];}
  if(dm==2&&ty!=10)d=[x,y,z];else if(dm==3)d=w?[w.n[1],-w.n[0],0]:[-y,x,0];else if(dm==4)d=[1,0,0];
  if(g("Invert",0)==1)t=1-t;
  var mp=Math.max(0.001,Math.min(0.999,g("Mid Position %",50)/100)),lo=g("Min %",0),md=g("Mid %",50),hi=g("Max %",100),f=g("Smooth",1)==1?S:C,v=(t<mp?X(lo,md,f(t/mp)):X(md,hi,f((t-mp)/(1-mp))))/100*g("Strength %",100)/100;
  var W0=null;if(dm==5){W0=E.move();v*=C(Math.sqrt(W0[0]*W0[0]+W0[1]*W0[1]+W0[2]*W0[2])/1000);}
- return{ty:ty,t:t,v:v,d:d,W:W0,mu:mu,near:w?w.n:null,center:(dm==1||dm==2)&&ty!=4&&ty!=5&&ty!=6&&ty!=9&&ty!=10};
+ return{ty:ty,t:t,v:v,d:d,W:W0,mu:mu,near:w?w.n:null,center:(dm==1||dm==2)&&ty!=4&&ty!=5&&ty!=6&&ty!=9&&ty!=10&&ty!=12};
 }`;
 // One Field, one layer: [strength, azimuth, elevation]
 const SIGNAL = `
@@ -49,7 +50,7 @@ function SIGNAL(F,h,id){
  if(!F||G(F,"Enabled",1)==0||time<F.inPoint||time>=F.outPoint)return[0,0,0];
  var D=h.length>2,a=F.anchorPoint.value,q=F.fromWorld(h),l=[q[0]-a[0],q[1]-a[1],D&&q.length>2?q[2]-(a.length>2?a[2]:0):0];
  function W(p,t){var v=F.toWorld(a.length>2?[a[0]+p[0],a[1]+p[1],a[2]+p[2]]:[a[0]+p[0],a[1]+p[1]],t);return[v[0],v[1],v.length>2?v[2]:0];}
- var E={smp:function(u,w){var m=null,t;try{m=F.effect("Map Layer")(1);if(!m||m.width===undefined||m.index==index||m.index==F.index)return[0,0,0,0];t=G(F,"Map Time",1)==2?m.inPoint:time;return m.sampleImage([(u+0.5)*m.width,(w+0.5)*m.height],[Math.max(0.5,m.width/200),Math.max(0.5,m.height/200)],true,t);}catch(e){return[0,0,0,0];}},
+ var E={ord:typeof textIndex==="undefined"?undefined:textIndex-1,smp:function(u,w){var m=null,t;try{m=F.effect("Map Layer")(1);if(!m||m.width===undefined||m.index==index||m.index==F.index)return[0,0,0,0];t=G(F,"Map Time",1)==2?m.inPoint:time;return m.sampleImage([(u+0.5)*m.width,(w+0.5)*m.height],[Math.max(0.5,m.width/200),Math.max(0.5,m.height/200)],true,t);}catch(e){return[0,0,0,0];}},
   path:function(){try{var p=F.content("Path").content("Curve").path,v=p.points(),k;for(k=0;k<v.length;k++)v[k]=[v[k][0]-a[0],v[k][1]-a[1]];return{v:v,i:p.inTangents(),o:p.outTangents(),c:p.isClosed()};}catch(e){return null;}},
   level:function(t){try{return F.effect("Audio Signal")(1).effect("Level")(1).valueAtTime(t)/100;}catch(e){return 0;}},
   move:function(){var f=thisComp.frameDuration,A=W(l,time),B=W(l,time-f);return[(A[0]-B[0])/f,(A[1]-B[1])/f,(A[2]-B[2])/f];}};

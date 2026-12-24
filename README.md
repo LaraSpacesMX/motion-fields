@@ -1,26 +1,27 @@
 # Motion Fields
 
-Fields and physics for After Effects. For 2D layers and flat 3D layers.
+Fields, clones and physics for After Effects. For 2D layers, flat 3D layers and After Effects meshes.
 
 ![Letters float, get released by a Field, fall and flash](docs/img/22.gif)
 
-Everything it creates is native. Fields are shape layers with Effect Controls. Physics is written as a few position and rotation keys, one per bounce. If you remove the extension, the project keeps working.
+Everything it creates is native. Fields and Cloners are shape layers with Effect Controls, and clones are ordinary layers. Physics is written as a few position and rotation keys, one per bounce. If you remove the extension, the project keeps working.
 
 ## Why
 
 - **Attraction, push and aim without scripts.** The usual route is outlines, one layer per letter, a null and an `atan2` expression. Here it is a text layer and a Field.
-- **Fields and physics in one tool.** A Field can float a title, release it, slow it down or pull it back.
+- **Clones that stay live.** Repeat layers in grids, circles, paths, shapes or volumes, and keyframe the pattern itself.
+- **Everything works together.** A Field can move a whole grid of clones. It can also float a title, release it into physics, slow it down or pull it back.
 - **Keys you can edit.** A bounce is one key, not thirty.
 - **Sound and video as input.** A beat can travel through a composition as a wave, and the motion in a clip can steer other layers.
 
 ## Documentation
 
 1. [Overview](docs/overview.md): what it does, with every example and when to use it
-2. [Reference](docs/reference.md): every Field, control, body, force and thread
+2. [Reference](docs/reference.md): every Field, Cloner mode, control, body, force and thread
 
 Also: [roadmap](docs/roadmap.md) and [changelog](CHANGELOG.md).
 
-`demo/Motion Fields Demo.zip` is an After Effects project with one composition for each example. The sound used in 28 and 29 is not included.
+`demo/Motion Fields Demo.zip` and `demo/Motion Fields Cloner Demo.zip` are After Effects projects with one composition for each example. The sound used in 28 and 29 is not included.
 
 ## Install
 
@@ -58,7 +59,7 @@ reg add "HKCU\Software\Adobe\CSXS.12" /v PlayerDebugMode /t REG_SZ /d 1 /f
 
 ### Open the panels
 
-In the Window menu, under Extensions, there are two panels: **Motion Fields** and **Motion Fields Physics**.
+In the Window menu, under Extensions, there are three panels: **Motion Fields**, **Motion Fields Cloner** and **Motion Fields Physics**.
 
 ### Uninstall
 
@@ -72,6 +73,13 @@ Quit After Effects and delete the `MotionFields` folder from `%APPDATA%\Adobe\CE
 2. In Motion Fields, click **Circle**. A Field appears, already linked to the text.
 3. Move the Field, or keyframe its Position. The letters react.
 4. Change Radius, Push / Pull or Scale % in Effect Controls.
+
+**Repeat a layer**
+
+1. Select one or more layers, in the order you want them.
+2. In Motion Fields Cloner, click **Grid**.
+3. Change Count and Spacing in Effect Controls. If you ask for more clones than there are, click **Update** in the panel.
+4. With the Cloner selected, click **Circle** in Motion Fields. The Field reaches every clone.
 
 **Make letters fall**
 

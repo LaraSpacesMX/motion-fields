@@ -15,12 +15,12 @@
     try { var A = [], z, T = times || [c.time]; for (z = 0; z < T.length; z++) { var s = p.valueAtTime(T[z], false).text; if (p.expressionError || s.length !== w * h * (mode === "rgb" ? 6 : 2)) return null; A.push(s); } return { w: w, h: h, W: W, H: H, d: A[0], all: A }; } finally { X.remove(); }
   }
   function outline(c, L) {
-    var o = { paths: [], ok: true, round: 0, color: null, stroke: null }, t = c.time, r = L.sourceRectAtTime(t, false), k, i, g = null, ty = typeOf(L);
+    var o = { paths: [], ok: true, round: 0, color: null, stroke: null }, t = c.time, r = L.sourceRectAtTime(t, false), k, i, g = null, ty = typeOf(L); if (ty === "model") { var M = modelOf(L), q = isMesh(M) ? meshRect(M) : M.sourceRectAtTime(t, false), h = tf(M, "Anchor Point").valueAtTime(t, false), u = tf(M, "Position").valueAtTime(t, false), z = tf(M, "Scale").valueAtTime(t, false); r = { left: u[0] + (q.left - h[0]) * z[0] / 100, top: u[1] + (q.top - h[1]) * z[1] / 100, width: q.width * z[0] / 100, height: q.height * z[1] / 100 }; }
     if (ty === "text") { var G = outlines(c, L); for (i = 0; i < G.length; i++) for (k = 0; k < G[i].paths.length; k++) o.paths.push(G[i].paths[k]); try { o.color = L.property("ADBE Text Properties").property("ADBE Text Document").valueAtTime(t, false).fillColor; } catch (e) { } }
     else if (ty === "shape") walk(L.property("ADBE Root Vectors Group"), [1, 0, 0, 1, 0, 0], t, o);
     else if (ty === "mask") { var mk = L.property("ADBE Mask Parade"); for (k = 1; k <= mk.numProperties; k++) { var M = mk.property(k); if (M.maskMode === MaskMode.ADD && !M.inverted) { var s = M.property("ADBE Mask Shape").valueAtTime(t, false); if (s.closed && s.vertices.length > 1) addPath(o, s.vertices, s.inTangents, s.outTangents, [1, 0, 0, 1, 0, 0]); } } }
     else if (ty === "solid") { try { o.color = L.source.mainSource.color; } catch (e2) { } }
-    else { try { g = grid(c, L, 40, "alpha"); if (g) g.all = null; } catch (e3) { } if (g && /^(ff)+$/.test(g.d)) g = null; }
+    else if (ty !== "model") { try { g = grid(c, L, 40, "alpha"); if (g) g.all = null; } catch (e3) { } if (g && /^(ff)+$/.test(g.d)) g = null; }
     return { rect: [r.left, r.top, r.width, r.height], paths: o.ok && o.paths.length ? o.paths : null, open: o.ok && o.open ? o.open : null, width: o.width || 4, round: o.round === 1 && o.paths.length === 1, alpha: g, color: o.color || o.stroke, type: ty };
   }
   // The artist's own keys are kept in the layer comment, so clearing or re-rendering gives them back exactly.
@@ -38,7 +38,7 @@
       if (/Position_/.test(n[i]) !== sep && /Position/.test(n[i]) || !L.threeDLayer && /_2|Rotate [XY]/.test(n[i])) continue; if (own[n[i]]) continue; var p = tf(L, n[i]); if (!p || !p.numKeys) continue; var had = null, H = KeyframeInterpolationType.HOLD;
       for (k = p.numKeys; k >= 1; k--) { var t = p.keyTime(k); if (t > t0 - 0.0005 || Math.abs(t - t0 + 1 / fps) < 0.0005 && p.keyOutInterpolationType(k) === H) { had = p.keyValue(k); p.removeKey(k); } } if (!p.numKeys && had !== null) p.setValue(had);
     }
-    e.remove(); var I = ["Impact Color", "Impact", "Impact Keys", "Impact Controls", "Impact Decay"]; for (i = 0; i < I.length; i++) drop(L, I[i]);
+    e.remove(); var I = ["Impact Color", "Impact", "Impact Keys", "Impact Controls", "Impact Decay"]; for (i = 0; i < I.length; i++) drop(L, I[i]); thaw(L);
   }
   // What a Field needs besides its sliders: map pixels, path or audio level, for the whole work area.
   function extra(c, N, F, f, range, size, most) {
@@ -53,7 +53,7 @@
           f.params = P; f.track = track(c, N, F, vec3(a), range); if (P["Force"] > 1 || all) extra(c, N, F, f, range, all ? 48 : 32, all ? 130 : 60); return f;
   }
   api.physRead = function (d) {
-    needJS(); var c = comp(), s = c.selectedLayers, pick = [], i, j, k, saved = store(c), range = { start: c.workAreaStart, fps: c.frameRate, frames: Math.max(2, Math.min(1800, Math.round(c.workAreaDuration * c.frameRate))) }, out, N = null, tmp = [];
+    needJS(); var c = comp(), s = undo("control null", function () { return picked(c, true); }), pick = [], i, j, k, saved = store(c), range = { start: c.workAreaStart, fps: c.frameRate, frames: Math.max(2, Math.min(1800, Math.round(c.workAreaDuration * c.frameRate))) }, out, N = null, tmp = [];
     if (d && d.ids) { for (i = 0; i < d.ids.length; i++) { var q = byId(c, d.ids[i]); if (q) pick.push(q); } } if (!d || !d.ids || d.add) for (i = 0; i < s.length; i++) { if (!usable(s[i]) || s[i].adjustmentLayer) continue; for (j = 0, k = 0; j < pick.length; j++) if (pick[j].id === s[i].id) k = 1; if (!k) pick.push(s[i]); }
     if (!pick.length && saved && saved.bodies) for (k in saved.bodies) if (saved.bodies.hasOwnProperty(k)) { q = byId(c, +k); if (q) pick.push(q); }
     if (!pick.length) fail("Select the layers that take part in the simulation."); if (pick.length > 200) fail("Select 200 layers or fewer.");
@@ -64,7 +64,7 @@
         for (i = 0; i < pick.length; i++) {
           var L = pick[i], Q = L, D = L.threeDLayer; if (find(L, "Physics Start")) { Q = L.duplicate(); Q.moveToEnd(); tmp.push(Q); clear(Q, range.fps); }
           var o = outline(c, L); if (o.rect[2] < 1 || o.rect[3] < 1) { out.skipped.push(L.name); continue; } var cx = o.rect[0] + o.rect[2] / 2, cy = o.rect[1] + o.rect[3] / 2;
-          o.id = L.id; o.index = L.index; o.name = L.name; o.three = D; o.c = [cx, cy]; o.track = track(c, N, Q, [cx, cy, 0], range); o.anchor = vec3(tf(Q, "Anchor Point").valueAtTime(range.start, true)); o.rot = [D ? tf(Q, "Rotate X").valueAtTime(range.start, true) : 0, D ? tf(Q, "Rotate Y").valueAtTime(range.start, true) : 0, tf(Q, "Rotate Z").valueAtTime(range.start, true)]; o.ori = D ? vec3(tf(Q, "Orientation").valueAtTime(range.start, false)) : [0, 0, 0]; o.live = links(L).length;
+          o.id = L.id; o.index = L.index; o.name = L.name; o.three = D; o.c = [cx, cy]; o.track = track(c, N, Q, [cx, cy, 0], range); o.anchor = vec3(tf(Q, "Anchor Point").valueAtTime(range.start, true)); o.rot = [D ? preTurn(Q, "Rotate X", range.start) : 0, D ? preTurn(Q, "Rotate Y", range.start) : 0, preTurn(Q, "Rotate Z", range.start)]; o.ori = D ? vec3(tf(Q, "Orientation").valueAtTime(range.start, false)) : [0, 0, 0]; o.live = links(L).length;
           o.parent = L.parent ? track(c, N, L.parent, [0, 0, 0], range) : null; o.parentId = L.parent ? L.parent.id : 0; if (L.parent) { var mt = /MFT:(\{.*\})/.exec(L.parent.comment); if (mt && !out.paths[L.parent.id]) out.paths[L.parent.id] = eval("(" + mt[1] + ")"); } out.bodies.push(o);
         }
         for (i = 1; i <= c.numLayers; i++) if (isField(c.layer(i))) out.fields.push(readField(c, N, c.layer(i), range, false));
@@ -85,7 +85,7 @@
     var c = null, i, n = 0, miss = []; for (i = 1; i <= app.project.numItems; i++) if (app.project.item(i).id === d.comp) c = app.project.item(i); if (!c) fail("The composition is no longer in the project.");
     return undo("render physics", function () { return quiet(c, function () {
       for (i = 0; i < d.layers.length; i++) {
-        var x = d.layers[i], L = byId(c, x.id), k; if (!L) { miss.push(x.name); continue; } if (L.locked) L.locked = false; clear(L, d.fps); if (!x.keys) continue; var D = L.threeDLayer, P = tf(L, "Position"); if (P.expressionEnabled) P.expressionEnabled = false; if (!P.dimensionsSeparated) P.dimensionsSeparated = true; backup(L);
+        var x = d.layers[i], L = byId(c, x.id), k; if (!L) { miss.push(x.name); continue; } if (L.locked) L.locked = false; clear(L, d.fps); if (!x.keys) continue; freeze(L, x.keys.x[0][0]); var D = L.threeDLayer, P = tf(L, "Position"); if (P.expressionEnabled) P.expressionEnabled = false; if (!P.dimensionsSeparated) P.dimensionsSeparated = true; backup(L);
         n += write(tf(L, "Position_0"), x.keys.x, d, x.jump) + write(tf(L, "Position_1"), x.keys.y, d, x.jump) + write(tf(L, "Rotate Z"), x.keys.rz, d, x.jump); if (D) n += write(tf(L, "Position_2"), x.keys.z, d, x.jump) + write(tf(L, "Rotate X"), x.keys.rx, d, x.jump) + write(tf(L, "Rotate Y"), x.keys.ry, d, x.jump);
         slider(L, "Physics Start", x.keys.x[0][0]);
         if (d.impact && x.hits.length) { var J = impactLayer(c); ensure(L, "Impact Controls", "ADBE Layer Control").property(1).setValue(J.index); var I = slider(L, "Impact Keys", 0).property(1); for (k = 0; k < x.hits.length; k++) I.setValueAtTime(x.hits[k][0], x.hits[k][1]); for (k = 1; k <= I.numKeys; k++) I.setInterpolationTypeAtKey(k, KeyframeInterpolationType.HOLD, KeyframeInterpolationType.HOLD); expr(slider(L, "Impact").property(1), LIVE.impact.level); var Y = ensure(L, "Impact Color", "ADBE Tint"); expr(Y.property("ADBE Tint-0001"), LIVE.impact.color); expr(Y.property("ADBE Tint-0002"), LIVE.impact.color); expr(Y.property("ADBE Tint-0003"), LIVE.impact.amount); }

@@ -1,0 +1,11 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Motion Fields Cloner</title><style>/*CSS*/
+body{display:flex;flex-direction:column;gap:12px;padding:12px;overflow-y:auto}
+#sel{color:var(--dim)}#sel b{color:var(--text);font-weight:600}
+#modes{display:grid;grid-template-columns:repeat(auto-fill,minmax(70px,1fr));gap:5px}#modes button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 2px 6px;min-height:54px}#modes svg{width:22px;height:22px;stroke:var(--red);fill:none;stroke-width:1.6}#modes button[aria-pressed=true]{border-color:var(--accent);background:#322e3d}
+.row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.row>span:first-child:not(.seg):not(.grow){color:var(--dim)}#app{display:flex;flex-direction:column;gap:12px}.grow{flex:1}.sec{display:flex;flex-direction:column;gap:7px}.sec+.sec,.top{border-top:1px solid var(--line);padding-top:11px}
+.seg{display:inline-flex}.seg button{border-radius:0;margin-left:-1px}.seg button:first-child{border-radius:4px 0 0 4px;margin-left:0}.seg button:last-child{border-radius:0 4px 4px 0}.seg button[aria-pressed=true]{background:#40394f;border-color:var(--accent);z-index:1;position:relative}
+.s{display:flex;align-items:center;gap:6px;border-bottom:1px solid var(--line);min-height:32px;background:var(--bg)}.s.drag{background:#322e3d}.s .name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.s.off .name{color:var(--dim)}.s .num{width:44px}
+.grip{cursor:grab;color:var(--dim);border:0;background:none;padding:4px 5px;min-height:0;letter-spacing:-1px}.grip:active{cursor:grabbing}
+textarea{font:inherit;color:inherit;background:var(--field);border:1px solid var(--line);border-radius:3px;padding:5px 6px;width:100%;min-height:58px;resize:vertical;-webkit-user-select:text;user-select:text}
+details>summary{cursor:pointer;font-weight:600}details[open]>summary{margin-bottom:8px}details .sec{gap:7px}.warn{color:var(--accent)}.hint{color:var(--dim)}h1{font-size:13px;font-weight:600;margin:0;overflow-wrap:anywhere}
+</style></head><body><div id="app"></div><div id="status" role="status"></div><script>/*JS*/</script></body></html>

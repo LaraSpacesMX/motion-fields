@@ -1,0 +1,11 @@
+// Fields and physics reading on ordinary layers. Run it with two versions of the host: the answers must be the same.
+wipe(); C = app.project.items.addComp("same", 1920, 1080, 1, 4, 24); C.openInViewer(); function fresh() { while (C.numLayers) C.layer(1).remove(); }
+function all(L, t) { var s = "", n = ["Position", "Rotate Z", "Scale", "Opacity"], i; for (i = 0; i < 4; i++) s += R(tf(L, n[i]).valueAtTime(t, false)) + " "; if (L.threeDLayer) s += R(tf(L, "Rotate X").valueAtTime(t, false)) + " " + R(tf(L, "Orientation").valueAtTime(t, false)); return s; }
+for (var KT = 1; KT <= 11; KT++) for (var D3 = 0; D3 < 2; D3++) T("type " + KT + (D3 ? " 3D" : ""), function () {
+  fresh(); var X = C.layers.addText("HOLA"), S = C.layers.addShape(), B = C.layers.addSolid([1, 0, 0], "a", 90, 60, 1), P = C.layers.addSolid([0, 0, 1], "p", 90, 60, 1), a = [X, S, B], i, s = ""; S.property("ADBE Root Vectors Group").addProperty("ADBE Vector Shape - Rect"); P.parent = B; a.push(P);
+  tf(X, "Position").setValue([500, 500]); tf(S, "Position").setValue([800, 400]); tf(B, "Position").setValue([1100, 620]); tf(B, "Rotate Z").setValueAtTime(0, 0); tf(B, "Rotate Z").setValueAtTime(2, 90); if (D3) for (i = 0; i < 4; i++) a[i].threeDLayer = true;
+  sel(a); var f = run("addField", { type: KT, text: "char" }), F = byId(f.id), n = ["Push / Pull", "Rotation", "Scale %", "Opacity %", "Swirl"], v = [120, 40, 180, 50, 30], q; for (i = 0; i < 5; i++) { q = fx(F, n[i]); if (q) q.setValue(v[i]); }
+  for (i = 0; i < 4; i++) s += all(a[i], 0.5) + "| " + all(a[i], 1.5) + "# "; var Z = X.sourceRectAtTime(1.5, false); return s + " rect " + R([Z.left, Z.top, Z.width, Z.height]) + " targets " + f.targets + " err " + errors(); });
+T("physics read", function () { sel([byName("a"), byName("p"), byName("HOLA")]); var r = run("physRead", {}); return str(r).replace(/"id":\d+/g, "").length + " " + (str(r).match(/"rot[^\]]*\]/g) || "").toString().substr(0, 300); });
+function str(o) { return o instanceof Array ? "[" + (function () { var s = [], i; for (i = 0; i < o.length; i++) s.push(str(o[i])); return s.join(","); })() + "]" : o && typeof o === "object" ? "{" + (function () { var s = [], k; for (k in o) if (o.hasOwnProperty(k)) s.push('"' + k + '":' + str(o[k])); return s.join(","); })() + "}" : String(o); }
+OUT.join("\r\n");

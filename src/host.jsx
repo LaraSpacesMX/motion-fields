@@ -49,18 +49,28 @@ var MF = (function () {
   function vec3(v) { return [v[0], v[1], v.length > 2 ? v[2] : 0]; }
   function tf(L, n) { return L.property("ADBE Transform Group").property("ADBE " + n); }
   function fxs(L) { return L.property("ADBE Effect Parade"); }
-  function find(L, n) { var E = fxs(L); if (!E) return null; for (var i = 1; i <= E.numProperties; i++) if (E.property(i).name === n) return E.property(i); return null; }
+  function find(L, n) { var E = fxs(L), e = null; if (!E) return null; try { e = E.property(n); } catch (x) { } return e && e.name === n ? e : null; }
   function ensure(L, n, m) { var e = find(L, n); if (e) return e; fxs(L).addProperty(m); e = fxs(L).property(fxs(L).numProperties); e.name = n; return find(L, n); }
   function drop(L, n) { var e = find(L, n); if (e) e.remove(); }
   function byId(c, id) { for (var i = 1; i <= c.numLayers; i++) if (c.layer(i).id === id) return c.layer(i); return null; }
   function isField(L) { return L instanceof ShapeLayer && !!find(L, "Field Type"); }
-  function usable(L) { return (L instanceof AVLayer || L instanceof ShapeLayer || L instanceof TextLayer) && !L.nullLayer && !isField(L) && !isThread(L); }
+  // 3D models (After Effects 24.4 and later) and meshes (26.3) do not accept effects, so Fields and physics move the null they are parented to.
+  function isModel(L) { return isMesh(L) || (typeof ThreeDModelLayer !== "undefined" && L instanceof ThreeDModelLayer); }
+  function modelOf(L) { if (!L.nullLayer) return null; var c = L.containingComp; for (var i = 1; i <= c.numLayers; i++) if (isModel(c.layer(i)) && c.layer(i).parent && c.layer(i).parent.index === L.index) return c.layer(i); return null; }
+  // The null is made the first time a Field or physics needs it, where the model is, so nothing moves.
+  function rig(L) {
+    var c = L.containingComp, N, P = tf(L, "Position"), v = P.dimensionsSeparated ? [tf(L, "Position_0").valueAtTime(c.time, false), tf(L, "Position_1").valueAtTime(c.time, false), tf(L, "Position_2").valueAtTime(c.time, false)] : P.valueAtTime(c.time, false), q = L.parent;
+    if (cloneOf(L)) return rigClone(c, L); N = c.layers.addNull(); N.source.name = N.name = L.name + " Control"; N.threeDLayer = true; N.moveBefore(L); if (q) N.setParentWithJump(q); tf(N, "Anchor Point").setValue([50, 50, 0]); tf(N, "Position").setValue(v); L.parent = N; return N;
+  }
+  function target(L, make) { if (!isModel(L)) return L; if (L.parent && modelOf(L.parent)) return L.parent; return make ? rig(L) : L; }
+  function usable(L) { return (L instanceof AVLayer || L instanceof ShapeLayer || L instanceof TextLayer) && (!L.nullLayer || !!modelOf(L)) && !isField(L) && !isThread(L) && !isCloner(L); }
+  function picked(c, make) { var o = [], i, k, L, on, S = []; for (i = 0; i < c.selectedLayers.length; i++) { L = c.selectedLayers[i]; if (isCloner(L)) S = S.concat(kids(L)); else S.push(L); } for (i = 0; i < S.length; i++) { L = target(S[i], make); on = false; for (k = 0; k < o.length; k++) if (o[k].index === L.index) on = true; if (!on) o.push(L); } return o; }
   var checked = {};
   function expr(p, s) { if (p.expression !== s) p.expression = s; if (s && !checked[p.matchName + s.length]) { checked[p.matchName + s.length] = 1; var m = ""; try { p.valueAtTime(0, false); } catch (e) { m = e.message; } m = p.expressionError || m; if (m) fail("Expression error on " + p.name + ": " + m.substr(0, 200)); } }
   function clean(p) { if (p.canSetExpression && p.expressionEnabled) p.expression = ""; while (p.numKeys) p.removeKey(p.numKeys); }
   function isBaked(L) { return !!find(L, "Baked"); }
   function isThread(L) { return L instanceof ShapeLayer && /MFTH/.test(L.comment); }
-  function typeOf(L) { if (L instanceof TextLayer) return "text"; if (L instanceof ShapeLayer) return "shape"; if (L.nullLayer) return "null"; var m = has(L, "ADBE Mask Parade"); if (m && m.numProperties) return "mask"; try { if (L.source instanceof CompItem) return "comp"; if (L.source.mainSource instanceof SolidSource) return "solid"; if (L.source.mainSource.isStill) return "image"; return "video"; } catch (e) { return "layer"; } }
+  function typeOf(L) { if (isMesh(L) && !L.parent) return "mesh"; if (isModel(L) || (L.nullLayer && modelOf(L))) return "model"; if (L instanceof TextLayer) return "text"; if (L instanceof ShapeLayer) return "shape"; if (L.nullLayer) return "null"; var m = has(L, "ADBE Mask Parade"); if (m && m.numProperties) return "mask"; try { if (L.source instanceof CompItem) return "comp"; if (L.source.mainSource instanceof SolidSource) return "solid"; if (L.source.mainSource.isStill) return "image"; return "video"; } catch (e) { return "layer"; } }
   function needJS() { if (app.project.expressionEngine !== "javascript-1.0") fail("Fields need the JavaScript expressions engine. Set it in File > Project Settings > Expressions."); }
   function keepSelection(c, f) { var ids = [], i; for (i = 0; i < c.selectedLayers.length; i++) ids.push(c.selectedLayers[i].id); try { return f(); } finally { for (i = 1; i <= c.numLayers; i++) { var on = false; for (var j = 0; j < ids.length; j++) if (ids[j] === c.layer(i).id) on = true; if (c.layer(i).selected !== on) c.layer(i).selected = on; } } }
   // While layers are being rewired, live Map Fields rest and nothing is selected. After Effects can lock up if a panel or the viewer samples an image in the middle of a script.
@@ -94,11 +104,11 @@ var MF = (function () {
     else if (ty === 9) { var sp = pts("Spiral", [[0, 0], [10, 0]], false); sp.property("ADBE Vectors Group").property(1).property("ADBE Vector Shape").expression = "var R=" + q("Radius") + ".value,T=Math.max(0.1," + q("Turns") + ".value),n=Math.ceil(T*12),p=[],i=[],o=[],k;for(k=0;k<=n;k++){var a=k/n*T*2*Math.PI,r=R*k/n,h=T*2*Math.PI/n/3,dx=(R/(T*2*Math.PI)*Math.cos(a)-r*Math.sin(a))*h,dy=(R/(T*2*Math.PI)*Math.sin(a)+r*Math.cos(a))*h;p.push([r*Math.cos(a),r*Math.sin(a)]);i.push([-dx,-dy]);o.push([dx,dy]);}createPath(p,i,o,false);"; part("Radius", "o", "var r=" + q("Radius") + ";[r*2,r*2];", true, 5); }
     else if (ty === 10) { pts("Path", [[-H / 6, 60], [0, -60], [H / 6, 60]], false, [[[0, 0], [-H / 14, 0], [-H / 18, 0]], [[H / 18, 0], [H / 14, 0], [0, 0]]]); var wide = pts("Reach", [[0, 0], [10, 0]], false), wv = wide.property("ADBE Vectors Group"); wv.property(1).property("ADBE Vector Shape").expression = 'content("Path").content("Curve").path;'; wv.property(2).property("ADBE Vector Stroke Width").expression = q("Radius") + "*2;"; wv.property(2).property("ADBE Vector Stroke Opacity").setValue(8); wv.property(2).property("ADBE Vector Stroke Line Cap").setValue(2); }
     else if (ty === 11) { hide(part("Radius", "o", "var r=" + q("Radius") + ";[r*2,r*2];", false, 6), q("Shape") + "==1?100:0;"); hide(part("Bounds", "r", "[" + q("Width") + "," + q("Height") + "];", false, 6), q("Shape") + "==2?100:0;"); for (var w = 0; w < 3; w++) { var z = part("Wave " + (w + 1), "o", "var R=" + q("Shape") + "==2?Math.max(" + q("Width") + "," + q("Height") + ")/2:" + q("Radius") + ".value,r=(time*" + q("Wave Speed") + "+R*" + w + "/3)%R;if(" + q("Emit From") + "==2)r=R-r;[r*2,r*2];", true); hide(z, 'var l=0;try{l=effect("Audio Signal")(1).effect("Level")(1).value;}catch(e){}15+l*0.85;'); } }
-    else pts("Icon", ty === 5 ? [[-40, 0], [-24, -22], [-8, 14], [8, -14], [24, 22], [40, 0]] : [[-28, -28], [28, -28], [28, 28], [-28, 28]], ty === 6);
+    else pts("Icon", ty === 12 ? [[-36, 24], [-12, 24], [-12, 0], [12, 0], [12, -24], [36, -24]] : ty === 5 ? [[-40, 0], [-24, -22], [-8, 14], [8, -14], [24, 22], [40, 0]] : [[-28, -28], [28, -28], [28, 28], [-28, 28]], ty === 6);
   }
   function fresh(c, base) { var n = 1, name = base, used = true, i; while (used) { used = false; for (i = 1; i <= c.numLayers; i++) if (c.layer(i).name === name) used = true; if (used) name = base + " " + (++n); } return name; }
   api.addField = function (d) {
-    needJS(); var c = comp(), sel = c.selectedLayers, targets = [], i, ty = d.type; if (!TYPES[ty - 1]) fail("Unknown Field type.");
+    needJS(); var c = comp(), sel = undo("control null", function () { return picked(c, true); }), targets = [], i, ty = d.type; if (!TYPES[ty - 1]) fail("Unknown Field type.");
     for (i = 0; i < sel.length; i++) if (usable(sel[i])) { if (isBaked(sel[i])) fail(sel[i].name + " is baked. Use Back to live first."); targets.push(sel[i]); }
     return undo("add field", function () { return quiet(c, function () {
       var name = fresh(c, TYPES[ty - 1] + " Field"), L = c.layers.addShape();
@@ -107,7 +117,8 @@ var MF = (function () {
       var m = Math.min(c.width, c.height);
       control(L, "Enabled", "ADBE Checkbox Control", 1);
       if (ty === 11) { ensure(L, "Audio Signal", "ADBE Layer Control"); menu(L, "Shape", ["Circle", "Box"], 1); menu(L, "Emit From", ["Center", "Edge"], 1); slider(L, "Wave Speed", Math.round(m * 1.2)); slider(L, "Fade %", 100); slider(L, "Ripples", 0); }
-      if (ty < 3 || ty > 7) slider(L, "Radius", Math.round(m * (ty === 9 || ty === 11 ? 0.55 : ty === 10 ? 0.18 : 0.4)));
+      if (ty === 12) { slider(L, "Steps", Math.max(2, targets.length)); slider(L, "Offset", 0); control(L, "Repeat", "ADBE Checkbox Control", 0); }
+      if (ty < 3 || (ty > 7 && ty < 12)) slider(L, "Radius", Math.round(m * (ty === 9 || ty === 11 ? 0.55 : ty === 10 ? 0.18 : 0.4)));
       if (ty < 3 || ty === 8) slider(L, "Inner Radius", ty === 1 ? 0 : Math.round(m * (ty === 8 ? 0.17 : 0.2)));
       if (ty === 8) { slider(L, "Points", 5); slider(L, "Core %", 0); }
       if (ty === 9) { slider(L, "Turns", 3); slider(L, "Arm Width %", 60); }
@@ -119,21 +130,27 @@ var MF = (function () {
       slider(L, "Strength %", 100); menu(L, "Blend", ["Add", "Mask"], d.mask ? 2 : 1); control(L, "Invert", "ADBE Checkbox Control", 0);
       slider(L, "Min %", 0); slider(L, "Mid %", 50); slider(L, "Max %", 100); slider(L, "Mid Position %", 50); control(L, "Smooth", "ADBE Checkbox Control", ty === 11 ? 0 : 1);
       menu(L, "Direction", ty === 7 ? LIVE.directions : LIVE.directions.slice(0, 5), 1);
-      slider(L, "Push / Pull", d.mask ? 0 : (ty <= 2 || ty === 8 ? Math.round(m * 0.2) : (ty === 5 || ty > 8 ? 120 : 0))); control(L, "Position", "ADBE Point3D Control", [0, d.mask ? 0 : (ty === 3 || ty === 4 || ty === 6 || ty === 7 ? -150 : 0), 0]);
+      slider(L, "Push / Pull", d.mask ? 0 : (ty <= 2 || ty === 8 ? Math.round(m * 0.2) : (ty === 5 || (ty > 8 && ty < 12) ? 120 : 0))); control(L, "Position", "ADBE Point3D Control", [0, d.mask ? 0 : (ty === 3 || ty === 4 || ty === 6 || ty === 7 || ty === 12 ? -150 : 0), 0]);
       slider(L, "Rotation", 0); if (three) { slider(L, "Rotation X", 0); slider(L, "Rotation Y", 0); } slider(L, "Scale %", 100); slider(L, "Opacity %", 100);
       slider(L, "Orient %", 0); slider(L, "Orient Angle", 0); slider(L, "Random %", 0); slider(L, "Seed", ty);
       slider(L, "Color Mix %", 0); colors(L, 3);
       slider(L, "Drift Speed", 0); slider(L, "Drift Return %", 0);
       slider(L, "Field Type", ty); guide(L, ty, Math.max(c.width, c.height) * (ty === 10 ? 1 : 1.5));
       if (ty === 11) { var sg = signals(c); if (sg.length) find(L, "Audio Signal").property(1).setValue(sg[0].index); }
-      for (i = 0; i < targets.length; i++) attach(c, targets[i], L, d.text);
+      targets = attachAll(c, targets, [L], d.text); if (ty === 12) for (i = 0; i < targets.length; i++) if (!cloneOf(targets[i]) && find(targets[i], "Seed")) find(targets[i], "Seed").property(1).setValue(i + 1);
       if (targets.length && !three) { var x = 0, y = 0; for (i = 0; i < targets.length; i++) { var w = center(targets[i], c.time); x += w[0]; y += w[1]; } P.setValue([x / targets.length, y / targets.length]); }
       for (i = 1; i <= c.numLayers; i++) c.layer(i).selected = c.layer(i) === L; L.selected = true; return { id: L.id, name: L.name, targets: targets.length };
     }); });
   };
   // Fields made with version 1.0 get the controls that were added later.
   function upgrade(F) { if (!find(F, "Drift Speed")) { slider(F, "Drift Speed", 0); slider(F, "Drift Return %", 0); } if (find(F, "Color 1")) return; var o = ["Color Min", "Color Mid", "Color Max"], i, e, ty = find(F, "Field Type").property(1).value, v = []; for (i = 0; i < 3; i++) { e = find(F, o[i]); v.push(e ? e.property(1).value : STOPS[i]); if (e) e.remove(); } colors(F, 3); for (i = 0; i < 3; i++) find(F, "Color " + (i + 1)).property(1).setValue(v[i]); if (!find(F, "Direction")) menu(F, "Direction", ty === 7 ? LIVE.directions : LIVE.directions.slice(0, 5), 1); if (ty === 7 && !find(F, "Map Time")) menu(F, "Map Time", ["Live", "First Frame"], 1); }
-  function center(L, t) { var r = L.sourceRectAtTime(t, false), p = [r.left + r.width / 2, r.top + r.height / 2]; try { return L.sourcePointToComp(p); } catch (e) { var q = tf(L, "Position").valueAtTime(t, false); return [q[0], q[1]]; } }
+  function baseColor(L) { try { return L.property("ADBE3D Para Mat Parade").property(1).property("ADBE3D Base Color"); } catch (e) { return null; } }
+  // The control null has the effects; the mesh takes color and opacity from it.
+  function meshWire(M, on) {
+    if (!isMesh(M)) return; var B = baseColor(M), O = tf(M, "Opacity"), h = clonePart(O.expression), v = 'parent.effect("Field Output")(1)[1]/100;'; if (B) { if (on) expr(B, 'var k=parent.effect("Field Color")(1).value;[value[0]+(k[0]-value[0])*k[3],value[1]+(k[1]-value[1])*k[3],value[2]+(k[2]-value[2])*k[3],value[3]];'); else if (/Field Color/.test(B.expression)) B.expression = ""; }
+    if (on) expr(O, h ? h + "cv*" + v : "value*" + v); else if (/Field Output/.test(O.expression)) O.expression = h ? h + "cv;" : "";
+  }
+  function center(L, t) { if (isModel(L) || modelOf(L)) { var u = tf(L, "Position").valueAtTime(t, false); return [u[0], u[1]]; } var r = L.sourceRectAtTime(t, false), p = [r.left + r.width / 2, r.top + r.height / 2]; try { return L.sourcePointToComp(p); } catch (e) { var q = tf(L, "Position").valueAtTime(t, false); return [q[0], q[1]]; } }
   function links(L) { var a = [], i = 1, e; while ((e = find(L, "Field " + i))) { a.push(e.property(1).value); i++; } return a; }
   function setLinks(c, L, idx) { // idx: layer indexes. Names stay contiguous: Field 1, Field 2...
     var i = 1; while (find(L, "Field " + i)) i++; for (i = i - 1; i > idx.length; i--) drop(L, "Field " + i);
@@ -145,15 +162,15 @@ var MF = (function () {
   function fill(s, n, i) { return s.replace(/@N@/g, String(n)).replace(/@I@/g, String(i)); }
   function wire(c, L, mode) {
     if (isBaked(L)) return; var X = LIVE.layer, D = L.threeDLayer, i, n = links(L).length; for (i = 1; i <= n; i++) { var F = c.layer(find(L, "Field " + i).property(1).value); if (F && isField(F)) upgrade(F); }
-    if (!find(L, "Field Strength")) slider(L, "Field Strength", 100); if (!find(L, "Seed")) slider(L, "Seed", L.index);
+    if (!find(L, "Field Strength")) slider(L, "Field Strength", 100); if (!find(L, "Seed")) slider(L, "Seed", cloneOf(L) ? cloneOf(L).i + 1 : L.index);
     var perChar = L instanceof TextLayer && !D && (mode ? mode !== "layer" : !find(L, "Field Offset") || !!animator(L, "MF Position"));
     if (perChar) { layerOff(L); wireText(c, L); return; } textOff(L);
     for (i = 1; i <= n; i++) expr(ensure(L, "Field Signal " + i, "ADBE Point3D Control").property(1), fill(X.signal, n, i)); while (find(L, "Field Signal " + i)) { drop(L, "Field Signal " + i); i++; }
     expr(ensure(L, "Field Offset", "ADBE Point3D Control").property(1), fill(X.offset, n)); expr(ensure(L, "Field Rotation", "ADBE Point3D Control").property(1), fill(X.rotation, n)); expr(ensure(L, "Field Orient", "ADBE Point3D Control").property(1), fill(X.orient, n)); expr(ensure(L, "Field Output", "ADBE Point3D Control").property(1), fill(X.output, n)); expr(ensure(L, "Field Color", "ADBE Color Control").property(1), fill(X.color, n));
-    var T = ensure(L, "Field Tint", "ADBE Tint"); for (i = 1; i <= 2; i++) expr(T.property("ADBE Tint-000" + i), X.tint); expr(T.property("ADBE Tint-0003"), X.tintAmount);
-    expr(tf(L, "Anchor Point"), D ? X.anchor3 : X.anchor2); expr(tf(L, "Rotate Z"), X.rz); if (D) { expr(tf(L, "Rotate X"), X.rx); expr(tf(L, "Rotate Y"), X.ry); } expr(tf(L, "Scale"), X.scale); expr(tf(L, "Opacity"), X.opacity);
+    var Y = modelOf(L); if (Y && isMesh(Y)) { meshWire(Y, true); } else { var T = ensure(L, "Field Tint", "ADBE Tint"); for (i = 1; i <= 2; i++) expr(T.property("ADBE Tint-000" + i), X.tint); expr(T.property("ADBE Tint-0003"), X.tintAmount); }
+    expr(tf(L, "Anchor Point"), D ? X.anchor3 : X.anchor2); put(L, "Rotate Z", X.rz); if (D) { put(L, "Rotate X", X.rx); put(L, "Rotate Y", X.ry); } put(L, "Scale", modelOf(L) ? X.scale.replace("value[1]*k,value[2]]", "value[1]*k,value[2]*k]") : X.scale); put(L, "Opacity", X.opacity);
   }
-  function layerOff(L) { var a = ["Anchor Point", "Rotate Z", "Scale", "Opacity"], i; if (L.threeDLayer) a.push("Rotate X", "Rotate Y"); for (i = 0; i < a.length; i++) { var p = tf(L, a[i]); if (/effect\("Field /.test(p.expression)) p.expression = ""; } a = ["Field Tint", "Field Color", "Field Output", "Field Orient", "Field Rotation", "Field Offset"]; for (i = 0; i < a.length; i++) drop(L, a[i]); i = 1; while (find(L, "Field Signal " + i)) { drop(L, "Field Signal " + i); i++; } }
+  function layerOff(L) { var a = ["Anchor Point", "Rotate Z", "Scale", "Opacity"], i; if (L.threeDLayer) a.push("Rotate X", "Rotate Y"); for (i = 0; i < a.length; i++) { var p = tf(L, a[i]); if (/effect\("Field /.test(p.expression)) p.expression = clonePart(p.expression) ? clonePart(p.expression) + "cv;" : ""; } if (modelOf(L)) meshWire(modelOf(L), false); a = ["Field Tint", "Field Color", "Field Output", "Field Orient", "Field Rotation", "Field Offset"]; for (i = 0; i < a.length; i++) drop(L, a[i]); i = 1; while (find(L, "Field Signal " + i)) { drop(L, "Field Signal " + i); i++; } }
   // Native text: animators with Expression Selectors, one evaluation per character.
   function animators(L) { return L.property("ADBE Text Properties").property("ADBE Text Animators"); }
   function animator(L, n) { var A = animators(L); for (var i = 1; i <= A.numProperties; i++) if (A.property(i).name === n) return A.property(i); return null; }
@@ -180,12 +197,12 @@ var MF = (function () {
     var M = L.property("ADBE Text Properties").property("ADBE Text More Options"); try { M.property("ADBE Text Anchor Point Align").setValue([0, -36]); } catch (e) { }
   }
   api.attach = function (d) {
-    needJS(); var c = comp(), F = [], T = [], s = c.selectedLayers, i, j; if (d && d.field) { var f = byId(c, d.field); if (f) F.push(f); } for (i = 0; i < s.length; i++) if (isField(s[i])) { if (!F.length || F[0].id !== s[i].id) F.push(s[i]); } else if (usable(s[i])) T.push(s[i]);
+    needJS(); var c = comp(), F = [], T = [], s = undo("control null", function () { return picked(c, true); }), i, j; if (d && d.field) { var f = byId(c, d.field); if (f) F.push(f); } for (i = 0; i < s.length; i++) if (isField(s[i])) { if (!F.length || F[0].id !== s[i].id) F.push(s[i]); } else if (usable(s[i])) T.push(s[i]);
     if (!F.length || !T.length) fail("Select the layers to affect" + (F.length ? "." : " together with a Field."));
-    return undo("add to field", function () { return quiet(c, function () { for (i = 0; i < T.length; i++) for (j = 0; j < F.length; j++) attach(c, T[i], F[j], d && d.text); return { targets: T.length, fields: F.length }; }); });
+    return undo("add to field", function () { return quiet(c, function () { attachAll(c, T, F, d && d.text); return { targets: T.length, fields: F.length }; }); });
   };
   api.detach = function (d) {
-    var c = comp(), s = c.selectedLayers, n = 0, i, j; return undo("remove from field", function () { return quiet(c, function () {
+    var c = comp(), s = picked(c), n = 0, i, j; return undo("remove from field", function () { return quiet(c, function () {
       for (i = 0; i < s.length; i++) { var L = s[i]; if (!usable(L)) continue; if (isBaked(L)) unbake(c, L); var ids = links(L), out = [], F = d && d.field ? byId(c, d.field) : null; if (!ids.length) continue; if (F) for (j = 0; j < ids.length; j++) if (ids[j] !== F.index) out.push(ids[j]); setLinks(c, L, out); if (out.length) wire(c, L); else { layerOff(L); textOff(L); drop(L, "Field Strength"); drop(L, "Seed"); drop(L, "Physics Start"); } n++; }
       if (!n) fail("Select layers that use a Field."); return { targets: n };
     }); });
@@ -194,8 +211,8 @@ var MF = (function () {
   api.info = function () {
     var c = app.project ? app.project.activeItem : null, out = { comp: null, fields: [], sel: [] }, i, j; if (!(c instanceof CompItem)) { var v = app.activeViewer; if (!v || v.type !== ViewerType.VIEWER_COMPOSITION) return out; return out; }
     out.comp = c.name; out.id = c.id; var F = {}; for (i = 1; i <= c.numLayers; i++) if (isField(c.layer(i))) { F[i] = out.fields.length; out.fields.push({ id: c.layer(i).id, name: c.layer(i).name, type: TYPES[find(c.layer(i), "Field Type").property(1).value - 1], mask: find(c.layer(i), "Blend") ? find(c.layer(i), "Blend").property(1).value === 2 : false, on: find(c.layer(i), "Enabled").property(1).value === 1, targets: 0, baked: 0, sel: false, picked: c.layer(i).selected }); }
-    for (i = 1; i <= c.numLayers; i++) { if (!usable(c.layer(i))) continue; var l = links(c.layer(i)); for (j = 0; j < l.length; j++) if (F[l[j]] !== undefined) { out.fields[F[l[j]]].targets++; if (isBaked(c.layer(i))) out.fields[F[l[j]]].baked++; if (c.layer(i).selected) out.fields[F[l[j]]].sel = true; } }
-    for (i = 0; i < c.selectedLayers.length; i++) { var s = c.selectedLayers[i]; out.sel.push({ id: s.id, name: s.name, type: isField(s) ? "field" : typeOf(s), fields: usable(s) ? links(s).length : 0, baked: usable(s) && isBaked(s), audio: isAudio(s), chars: s instanceof TextLayer && !!animator(s, "MF Position") }); }
+    for (i = 1; i <= c.numLayers; i++) { if (!usable(c.layer(i))) continue; var l = links(c.layer(i)); for (j = 0; j < l.length; j++) if (F[l[j]] !== undefined) { out.fields[F[l[j]]].targets++; if (isBaked(c.layer(i))) out.fields[F[l[j]]].baked++; if (c.layer(i).selected || (c.layer(i).parent && c.layer(i).parent.selected && isCloner(c.layer(i).parent))) out.fields[F[l[j]]].sel = true; } }
+    for (i = 0; i < c.selectedLayers.length; i++) { var s = c.selectedLayers[i]; if (isModel(s) && s.parent && modelOf(s.parent)) { s = s.parent; if (s.selected) continue; } if (isCloner(s)) { var kd = kids(s); if (kd.length) out.sel.push({ id: s.id, name: s.name, type: "cloner", fields: links(kd[0]).length, baked: isBaked(kd[0]), audio: false, chars: false }); continue; } out.sel.push({ id: s.id, name: s.name, type: isField(s) ? "field" : typeOf(s), fields: usable(s) ? links(s).length : 0, baked: usable(s) && isBaked(s), audio: isAudio(s), chars: s instanceof TextLayer && !!animator(s, "MF Position") }); }
     return out;
   };
   api.selectField = function (d) { var c = comp(), F = byId(c, d.field), i, j; if (!F) fail("That Field no longer exists."); undo("select", function () { for (i = 1; i <= c.numLayers; i++) c.layer(i).selected = false; if (d.targets) { for (i = 1; i <= c.numLayers; i++) if (usable(c.layer(i))) { var l = links(c.layer(i)); for (j = 0; j < l.length; j++) if (l[j] === F.index) c.layer(i).selected = true; } } else F.selected = true; }); return {}; };
@@ -222,6 +239,7 @@ var MF = (function () {
     } catch (e) { return null; }
   }
   function recenter(L, a) { var A = tf(L, "Anchor Point"), P = tf(L, "Position"), o = A.value, p = P.value, s = tf(L, "Scale").value, r = tf(L, "Rotate Z").value * Math.PI / 180, x = (a[0] - o[0]) * s[0] / 100, y = (a[1] - o[1]) * s[1] / 100, v = [p[0] + x * Math.cos(r) - y * Math.sin(r), p[1] + x * Math.sin(r) + y * Math.cos(r)]; A.setValue(o.length > 2 ? [a[0], a[1], o[2]] : a); P.setValue(p.length > 2 ? [v[0], v[1], p[2]] : v); }
+/*CLONER*/
 /*PHYS*/
 /*MORE*/
   return { api: api, run: function (f, a) { try { return str({ ok: api[f](a) }); } catch (e) { return str({ error: e.message + (e.line && !e.mf ? " (line " + e.line + ")" : "") }); } } };

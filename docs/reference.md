@@ -4,6 +4,8 @@ New here? Start with the [overview](overview.md).
 
 **Fields:** [Panel](#the-motion-fields-panel) · [Types](#field-types) · [Results](#what-happens-to-the-layers) · [Strength](#shaping-the-strength) · [Color](#color) · [Direction](#direction) · [Drift](#drift) · [Stacking](#stacking-fields) · [Bake](#bake) · [3D](#3d-fields) · [Layer types](#layer-types) · [Sound](#sound)
 
+**Cloner:** [Panel](#the-cloner-panel) · [Modes](#modes) · [Fixed and scatter](#fixed-and-scatter) · [Align](#align) · [Every clone](#changing-every-clone) · [Sources](#sources) · [Text](#text-on-each-clone) · [Time](#time) · [Fields and physics](#fields-and-physics-on-clones) · [Bake and release](#bake-and-release)
+
 **Physics:** [Panel](#the-physics-panel) · [Bodies](#bodies) · [Start](#when-physics-starts) · [Forces](#fields-as-forces) · [Threads](#threads) · [Keys](#keys) · [Impact color](#impact-color) · [3D](#3d-physics)
 
 **More:** [How it works](#how-it-works) · [Limits](#limits)
@@ -124,6 +126,20 @@ A sound that spreads from a center.
 | Fade % | How much the wave weakens on the way |
 | Ripples | Waves per second. Above 0, layers move back and forth, as on water |
 
+### Step
+
+![A Step Field running through clones](img/40.gif)
+
+Strength by order instead of place: the first layer gets 0 and the last gets 1. Clones follow their number, letters their position in the text, and other layers the order in which they were selected.
+
+| Control | What it does |
+|---|---|
+| Steps | How many layers it takes to go from 0 to 1 |
+| Offset | Moves the start. Keyframe it to run through the layers |
+| Repeat | Starts again every time Steps is reached |
+
+Where the Field is placed makes no difference.
+
 ## What happens to the layers
 
 These are the values at full strength.
@@ -225,7 +241,7 @@ Bake covers the work area. Native text stays live, letter by letter: use Split l
 
 ![Cards flipping](img/12.gif)
 
-Fields work on flat 3D layers. Circle becomes a sphere, Ring a hollow sphere and Box a volume. Push / Pull then moves layers in Z as well.
+Fields work on flat 3D layers. Circle becomes a sphere, Ring a hollow sphere and Box a volume. Push / Pull then moves layers in Z as well. 3D models and After Effects meshes work too, as one piece: the first time, a null named after the model with **Control** is created, and the Field moves that null.
 
 ## Layer types
 
@@ -254,6 +270,232 @@ Fields work on flat 3D layers. Circle becomes a sphere, Ring a hollow sphere and
 Use it in an [Audio Field](#audio), or link Level to anything with the pick whip.
 
 For sound inside a precomp, run Convert Audio to Keyframes in After Effects, select the null it makes and click Make audio signal. The level is the volume of the whole file. To separate instruments, use one file for each.
+
+# Cloner
+
+A Cloner repeats layers in a pattern. The clones are real layers, parented to a guide layer with all the controls. They follow it live: change a control or keyframe it, and the whole arrangement moves.
+
+## The Cloner panel
+
+![The Cloner panel](img/panel-cloner.png)
+
+1. Select the layers to clone, in the order you want them.
+2. Choose **2D** or **3D** and click a mode. The clones appear, the timeline hides them, and the originals stay as hidden models.
+3. Edit the Cloner in Effect Controls. Move, turn or scale the Cloner layer to move everything.
+
+| Action | What it does |
+|---|---|
+| Update | Adds or removes clones to match the controls. Changes made by hand on clones stay |
+| Rebuild | Makes every clone again from its source. Use it after editing a source. Changes made by hand are lost |
+| A mode | Changes the arrangement. Shared controls keep their values |
+| Select clones | Selects them all |
+| Show clones in timeline | Turns the timeline switch for shy layers on or off |
+| Bake, Release, Remove | See [Bake and release](#bake-and-release) |
+| Clone this Cloner | Makes a new Cloner that repeats this one |
+
+An expression cannot create layers. Below the number of clones that already exist, Count is live and can be keyframed. Above it, the panel shows how many are missing: click **Update**. If Count has keys, Update makes enough clones for the highest one.
+
+A Cloner can have up to 1,000 layers. See [Limits](#limits) for speed.
+
+## Modes
+
+### Linear
+
+![A word repeated along a line that bends](img/37.gif)
+
+| Control | What it does |
+|---|---|
+| Count | Number of clones |
+| Step Position | Distance to the next clone |
+| Spacing | Per Step, or Total: Step Position is then the length of the whole line |
+| Bend | Degrees the line turns at every step. Makes arcs, circles and spirals |
+| Spacing Growth % | Each step compared with the one before |
+| Centered | The middle clone stays on the Cloner |
+
+### Radial
+
+![Words around a circle](img/38.gif)
+
+| Control | What it does |
+|---|---|
+| Count, Radius | Clones per ring and size of the first ring |
+| Start Angle, End Angle | 0 is up. More than 360 gives several turns |
+| Offset Angle | Turns the clones around the ring |
+| End Radius % | Radius at the end compared with the start. Makes spirals |
+| Rings, Ring Spacing | More rings, and the distance between them |
+| Plane | 3D only. XY faces the camera, XZ lies flat like a carousel |
+
+With Step Position in Y and XZ, a ring becomes a helix.
+
+### Grid
+
+![A Circle Field over a grid of clones](img/39.gif)
+
+| Control | What it does |
+|---|---|
+| Count X, Y, Z | Columns, rows and layers in depth. Z is 3D only |
+| Spacing X, Y, Z | Distance between clones, or the full size when Spacing is Total |
+| Form | Box, Ellipse in 2D. Box, Sphere, Cylinder in 3D |
+| Fill % | 100 is solid. Lower values empty the inside and leave a border |
+
+Clones outside the form exist but are transparent.
+
+### Honeycomb
+
+The controls of Grid, and two more. **Row Offset %** moves every other row, and **Offset By** applies it to rows or columns.
+
+### Path
+
+![Leaves that travel along a curve](img/41.gif)
+
+Edit the curve with the Pen tool, inside the Cloner. Or select the Cloner together with a layer that has a path and click **Use selected path**. A mask or a single Bezier path stays linked, and the clones follow its animation. Text, rectangles and ellipses are copied.
+
+| Control | What it does |
+|---|---|
+| Distribute | Count spreads them evenly. Distance places one every so many pixels. Path Points uses the points of the path |
+| Start %, End % | Part of the path to use |
+| Offset % | Moves the clones along the path |
+| Loop | Clones that leave one end come back through the other |
+| Path Spread | Moves clones away from the path at random |
+
+### Shape
+
+![Dots that gather into a word](img/46.gif)
+
+Fills a shape, a mask or a text. Select it together with the Cloner and click **Use selected shape**.
+
+| Control | What it does |
+|---|---|
+| Shape Distribute | Outline, Fill or Path Points |
+| Count | Number of clones |
+| Size % | Opens or closes the arrangement from its center |
+
+These places are worked out once. After changing the shape, Count or Shape Distribute, click **Update**.
+
+### Primitive
+
+![Dots over a sphere](img/49.gif)
+
+3D only. Clones on a Sphere, Cube, Cylinder, Cone, Torus or Plane.
+
+| Control | What it does |
+|---|---|
+| Distribute | Surface, Volume, Rows or Edges |
+| Radius, Height, Width, Depth | Size. Each form uses the ones that apply |
+| Top Radius | Cone |
+| Pipe Radius | Torus |
+| Rows | How many rows, with Distribute on Rows |
+
+Select an After Effects mesh together with the Cloner and click **Use selected mesh** to take its form, its size and its place. The size stays linked.
+
+### Matrix
+
+![Petals on the points of a moving ring](img/47.gif)
+
+Places clones on the points of another Cloner and follows it. Use it to combine two patterns, or to put different layers on the same one.
+
+## Fixed and scatter
+
+![A grid that scatters and comes back](img/42.gif)
+
+**Fixed** keeps the exact pattern. **Scatter** spreads the clones at random inside the same area: the box of a Grid, the disc of a Radial, the length of a Path. The buttons set **Scatter %** to 0 or 100. In between, and with keys, one turns into the other.
+
+**Scatter Evenness %** at 100 keeps the clones apart. At 0 they can form groups. **Seed** gives another arrangement.
+
+### Push apart
+
+![The same clones, before and after](img/55.gif)
+
+Moves the clones that overlap until none do, with the space you ask for between them. It reads the size of each clone at the current time. Round shapes count as circles, the rest as boxes, and in 3D everything counts as a sphere.
+
+It runs when you click it, not live, and stays as an offset in the Position of each clone. Click it again after changing the arrangement. **Clear** takes it away, and so do changing the mode and Rebuild.
+
+## Align
+
+| Option | Clones turn toward |
+|---|---|
+| None | Nothing. They keep the rotation of the source |
+| Along | The direction of the line, circle or path |
+| Outward, Inward | Away from the center, or toward it |
+| Target | The layer chosen in Target Layer |
+
+**Align Angle** is added to it. In 3D, **Align Axis** chooses which side of the layer points there: its Front, its Top or its Side.
+
+## Changing every clone
+
+| Control | What it does |
+|---|---|
+| Clone Rotation, Clone Scale % | Same value for all |
+| Step Position, Step Rotation | Added once per clone, so the last one gets the most |
+| Step Scale %, Step Opacity % | Multiplied once per clone. 95 makes each one a little smaller |
+| Random Position, Random Rotation, Random Scale % | Up to this much, different for each clone |
+| Seed | Another random result |
+| Delay | Frames each clone takes to follow the one before |
+
+To adjust a single clone, edit it as any layer. Its own Position, Rotation, Scale and Opacity add to what the Cloner does.
+
+### Delay
+
+![A tail of clones that follow the first](img/54.gif)
+
+Every clone sees the Cloner as it was a few frames earlier: its keyframes, its path and the movement of the layer itself. A change in Radius travels like a wave, and a moving Cloner leaves a tail. In 3D, clones follow the position of the Cloner late, but not its rotation. The points drawn by the Cloner do not show the delay.
+
+## Sources
+
+![Four shapes in random order](img/44.gif)
+
+Text, shapes, solids, images, video, compositions, After Effects meshes and other Cloners. Drag the handles to change the order, clear the box to leave one out, or add more with **Add selected**.
+
+| Order | With sources A, B and C |
+|---|---|
+| In order | A B C A B C |
+| Random | Any of them each time. The number next to each source makes it come out more or less often |
+| Shuffle | Random, but all of them appear before one repeats |
+| Blocks | A A B B C C |
+
+**New mix** deals them again. The order of the sources is independent from the arrangement: a Fixed grid can have random sources.
+
+## Text on each clone
+
+![A list of words in three fonts](img/43.gif)
+
+If a source is text, write one word per line and click **Apply text**. **Numbers** fills the list with 1, 2, 3. To use several fonts, select a text layer that has the font, together with the Cloner, and click **Add font of selection**. The text of each clone stays editable.
+
+## Time
+
+![Compositions that start one after another](img/45.gif)
+
+These controls appear when a source is a composition or a video.
+
+| Control | What it does |
+|---|---|
+| Time Offset | Frames of delay per clone |
+| Time Random | Extra delay, up to this many frames |
+| Time Loop | Repeats the source for the whole composition |
+
+## Fields and physics on clones
+
+![Clones that fall and pile up](img/53.gif)
+
+Select the Cloner and add a Field, or load it in Physics: both reach every clone. New clones made with Update get the same Fields.
+
+Physics starts from the arrangement at the start frame. Clones with physics keys stop following the Cloner, and **Clear keys** in Physics brings them back.
+
+## Bake and release
+
+- **Bake** turns the movement into a few keys per clone, for the work area. **Back to live** undoes it, and makes the clones again from their sources.
+- **Release** turns the clones into ordinary layers under a null, where they are at the current time, and removes the Cloner.
+- **Remove** deletes the Cloner and its clones, and shows the sources again.
+
+## 3D and meshes
+
+![Cards in a ring](img/48.gif)
+
+With **3D**, clones get the 3D switch and the modes work in depth. If any source is 3D, the Cloner is too.
+
+![Spheres and cubes in a ring](img/51.gif)
+
+The sphere, cube, plane, cylinder, cone and torus of After Effects can be sources from version 26.3. They need the Advanced 3D renderer. After Effects does not allow effects on them, so adding a Field creates a null per clone that carries it, and the mesh takes its color and opacity from there.
 
 # Physics
 
@@ -406,6 +648,8 @@ If any body is a 3D layer, every layer becomes a thin card. **Depth limit** adds
 
 Each affected layer has a Layer Control per Field and expressions that read them. The movement goes to the **Anchor Point**, so Position stays free for your keyframes. The strength of each Field is worked out once per layer, in an effect named Field Signal, and the other properties read it.
 
+Clones are parented to their Cloner and read its controls directly. Each one works out its own place from its number, so nothing is stored frame by frame. The list of sources is kept in the comment of the Cloner layer, and the number of each clone in its own comment: do not delete them.
+
 2D physics uses Planck, a Box2D port. Flat 3D layers use Rapier. 100 pixels are one meter.
 
 Keys use 33.33 % influence. With that value the curve between two keys is a cubic in time, which contains free fall exactly.
@@ -414,8 +658,10 @@ Keys use 33.33 % influence. With that value the curve between two keys is a cubi
 
 - Projects need the JavaScript expressions engine, which is the default.
 - A few hundred layers with several live Fields are slow to preview. Bake them.
+- Up to about 300 live clones stay comfortable. With 1,000, making them takes a while and previews are slow. Bake or Release them when the arrangement is final.
+- Clones do not notice changes in their source. Click Rebuild.
 - Physics does not move letters inside a text layer. Use Split letters.
 - Rendering physics replaces expressions on Position.
 - If a parent is scaled unevenly and rotated, the result is approximate.
-- Extruded text and 3D models are not supported.
+- Imported 3D models work with Fields as one piece, but cannot be cloned. Extruded text is not supported.
 - CEP, the technology behind the panels, is off by default in After Effects from December 2028. The animation already in your projects does not depend on it.
