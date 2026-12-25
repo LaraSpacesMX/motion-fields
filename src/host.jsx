@@ -123,7 +123,7 @@ var MF = (function () {
       var P = tf(L, "Position"); P.setValue(three ? [c.width / 2, c.height / 2, 0] : [c.width / 2, c.height / 2]);
       var m = Math.min(c.width, c.height);
       control(L, "Enabled", "ADBE Checkbox Control", 1);
-      if (ty === 11) { ensure(L, "Audio Signal", "ADBE Layer Control"); menu(L, "Shape", ["Circle", "Box"], 1); menu(L, "Emit From", ["Center", "Edge"], 1); slider(L, "Wave Speed", Math.round(m * 1.2)); slider(L, "Fade %", 100); slider(L, "Ripples", 0); }
+      if (ty === 11) { ensure(L, "Audio Signal", "ADBE Layer Control"); menu(L, "Shape", ["Circle", "Box"], 1); menu(L, "Emit From", ["Center", "Edge"], 1); slider(L, "Wave Speed", Math.round(m * 1.2)); slider(L, "Start Radius", 0); slider(L, "Offset", 0); slider(L, "Fade %", 100); slider(L, "Ripples", 0); }
       if (ty === 12) { slider(L, "Steps", Math.max(2, targets.length)); slider(L, "Offset", 0); control(L, "Repeat", "ADBE Checkbox Control", 0); }
       if (ty < 3 || (ty > 7 && ty < 12)) slider(L, "Radius", Math.round(m * (ty === 9 || ty === 11 ? 0.55 : ty === 10 ? 0.18 : 0.4)));
       if (ty < 3 || ty === 8) slider(L, "Inner Radius", ty === 1 ? 0 : Math.round(m * (ty === 8 ? 0.17 : 0.2)));
@@ -150,7 +150,7 @@ var MF = (function () {
     }); });
   };
   // Fields made with version 1.0 get the controls that were added later.
-  function upgrade(F) { if (!find(F, "Drift Speed")) { slider(F, "Drift Speed", 0); slider(F, "Drift Return %", 0); } if (find(F, "Color 1")) return; var o = ["Color Min", "Color Mid", "Color Max"], i, e, ty = find(F, "Field Type").property(1).value, v = []; for (i = 0; i < 3; i++) { e = find(F, o[i]); v.push(e ? e.property(1).value : STOPS[i]); if (e) e.remove(); } colors(F, 3); for (i = 0; i < 3; i++) find(F, "Color " + (i + 1)).property(1).setValue(v[i]); if (!find(F, "Direction")) menu(F, "Direction", ty === 7 ? LIVE.directions : LIVE.directions.slice(0, 5), 1); if (ty === 7 && !find(F, "Map Time")) menu(F, "Map Time", ["Live", "First Frame"], 1); }
+  function upgrade(F) { if (find(F, "Wave Speed") && !find(F, "Offset")) { slider(F, "Start Radius", 0); slider(F, "Offset", 0); } if (!find(F, "Drift Speed")) { slider(F, "Drift Speed", 0); slider(F, "Drift Return %", 0); } if (find(F, "Color 1")) return; var o = ["Color Min", "Color Mid", "Color Max"], i, e, ty = find(F, "Field Type").property(1).value, v = []; for (i = 0; i < 3; i++) { e = find(F, o[i]); v.push(e ? e.property(1).value : STOPS[i]); if (e) e.remove(); } colors(F, 3); for (i = 0; i < 3; i++) find(F, "Color " + (i + 1)).property(1).setValue(v[i]); if (!find(F, "Direction")) menu(F, "Direction", ty === 7 ? LIVE.directions : LIVE.directions.slice(0, 5), 1); if (ty === 7 && !find(F, "Map Time")) menu(F, "Map Time", ["Live", "First Frame"], 1); }
   function baseColor(L) { try { return L.property("ADBE3D Para Mat Parade").property(1).property("ADBE3D Base Color"); } catch (e) { return null; } }
   // The control null has the effects; the mesh takes color and opacity from it.
   function meshWire(M, on) {
@@ -249,6 +249,7 @@ var MF = (function () {
 /*CLONER*/
 /*BENTO*/
 /*RIG*/
+/*SIGNAL*/
 /*PHYS*/
 /*BALLOON*/
 /*MORE*/

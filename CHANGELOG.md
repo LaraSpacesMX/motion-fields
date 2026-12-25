@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.7.0
+
+- Signals: a new tab in the Motion Fields panel.
+- Envelope: Attack, Decay, Sustain and Release, started by one instrument of a song: kick, bass, claps, hats, melody or all. The hits are keys, and the work area can follow another instrument.
+- It can also start on beats, bars, a pattern or markers.
+- Offset in frames, for an Envelope, for one link or for an Audio Field, to go before or after the sound.
+- Link any property to an Envelope: it goes and comes back, or goes on with every hit. Also the next line of a text, layers that take turns or add up, Audio Fields and rigs.
+- Beat Grid: finds, taps or takes the tempo of a song, also when it changes. Listen plays it with a click on every beat.
+- Snap keys, or layers, to the closest bar, beat or part of a beat. Delay and Time Offset of a Cloner in beats.
+- Audio Field: Start Radius, so waves come out of what is in the middle.
+- Six new examples with music by Wonderlust Beats.
+
 ## 1.6.1
 
 - Pendulums: with a rigid line each body turns with it. A row of them can pass a hit from end to end.

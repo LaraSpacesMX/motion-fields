@@ -1,13 +1,13 @@
 
   // ---------- Audio ----------
-  function signals(c) { var a = [], i; for (i = 1; i <= c.numLayers; i++) if (find(c.layer(i), "Raw Level")) a.push(c.layer(i)); return a; }
+  function signals(c) { var a = [], i; for (i = 1; i <= c.numLayers; i++) if (find(c.layer(i), "Raw Level")) a.push(c.layer(i)); for (i = 1; i <= c.numLayers; i++) if (isEnv(c.layer(i))) a.push(c.layer(i)); return a; }
   function ampKeys(L) { var E = fxs(L), i, best = null; if (!E) return null; for (i = 1; i <= E.numProperties; i++) { var p = E.property(i); if (p.matchName === "ADBE Slider Control" && p.property(1).numKeys > 5) best = p.property(1); } return best; }
   // The panel builds paths with forward slashes, which Windows also accepts.
   function diskPath(f) { return /windows/i.test($.os) ? f.fsName.replace(/\\/g, "/") : f.fsName; }
-  function isAudio(L) { try { return !find(L, "Raw Level") && ((L instanceof AVLayer && L.hasAudio) || !!(L.nullLayer && ampKeys(L))); } catch (e) { return false; } }
+  function isAudio(L) { try { return !find(L, "Raw Level") && !find(L, "Level") && !find(L, "BPM") && ((L instanceof AVLayer && L.hasAudio) || !!(L.nullLayer && ampKeys(L))); } catch (e) { return false; } }
   // An audio layer gives its file, to be analyzed in the panel. The null made by Convert Audio to Keyframes gives its values.
-  api.audioRead = function () {
-    var c = comp(), s = c.selectedLayers, L = null, i, k, F = []; for (i = 0; i < s.length; i++) { if (isAudio(s[i])) L = s[i]; if (isField(s[i])) F.push(s[i].id); } if (!L) fail("Select a layer with audio, or the null that Convert Audio to Keyframes creates.");
+  api.audioRead = function (d) { // d.id: a layer that is not selected
+    var c = comp(), s = d && d.id ? [byId(c, d.id)] : c.selectedLayers, L = null, i, k, F = []; for (i = 0; i < s.length; i++) { if (!s[i]) continue; if (isAudio(s[i])) L = s[i]; if (isField(s[i])) F.push(s[i].id); } if (!L) fail("Select a layer with audio, or the null that Convert Audio to Keyframes creates.");
     var o = { comp: c.id, name: L.name, fps: c.frameRate, frames: Math.round(c.duration * c.frameRate), fields: F }, p = L.nullLayer ? ampKeys(L) : null;
     if (p) { o.values = []; for (k = 0; k < o.frames; k++) o.values.push(p.valueAtTime(k / o.fps, false)); return o; }
     try { o.file = diskPath(L.source.mainSource.file); } catch (e) { fail("Use the audio file itself, or run Animation > Keyframe Assistant > Convert Audio to Keyframes and select the null."); }

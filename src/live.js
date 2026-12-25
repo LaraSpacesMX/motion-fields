@@ -36,7 +36,7 @@ function FW(g,x,y,z,D,id,tm,E){
  else if(ty==9){R=Math.max(0.001,g("Radius",200));k=Math.max(0.1,g("Turns",3));q=Math.atan2(y,x)/6.283185;e=r/R*k-q;e=Math.abs(e-Math.round(e))*2;t=C(1-e/Math.max(0.01,g("Arm Width %",60)/100))*C((R-r)/(R*0.08));d=[-y+x*0.16/k,x+y*0.16/k,0];}
  else if(ty==10){q=E.path();if(q&&q.v.length>1){e=NEAR(q,x,y);R=Math.max(0.001,g("Radius",150));t=C(1-Math.sqrt(e.d*e.d+z*z)/R);k=Math.max(0.001,g("Reach Softness %",10)/100);I=g("Reach Start %",0)/100;R=g("Reach End %",100)/100;t*=C(I<=0?1:(e.u-I)/k+0.5)*C(R>=1?1:(R-e.u)/k+0.5);d=[e.t[0],e.t[1],0];w={n:e.n};if(dm==2)d=[-e.n[0],-e.n[1],z];}}
  else if(ty==11){q=g("Shape",1);if(q==2){e=Math.max(Math.abs(x)/Math.max(0.001,g("Width",400)/2),Math.abs(y)/Math.max(0.001,g("Height",400)/2));if(D)e=Math.max(e,Math.abs(z)/Math.max(0.001,g("Depth",400)/2));R=1;}else{R=Math.max(0.001,g("Radius",300));e=r/R;}
-  if(e<=1){I=g("Emit From",1)==2?(q==2?Math.max(g("Width",400),g("Height",400))/2:R)*(1-e):r;k=tm-I/Math.max(1,g("Wave Speed",900));t=C(E.level(k))*X(1,C((1-e)*2),C(g("Fade %",100)/100));I=g("Ripples",0);if(I!=0)mu=Math.cos(6.283185*I*k);}}
+  if(e<=1){I=g("Emit From",1)==2?(q==2?Math.max(g("Width",400),g("Height",400))/2:R)*(1-e):r;k=tm-Math.max(0,I-g("Start Radius",0))/Math.max(1,g("Wave Speed",900));t=C(E.level(k))*X(1,C((1-e)*2),C(g("Fade %",100)/100));I=g("Ripples",0);if(I!=0)mu=Math.cos(6.283185*I*k);}}
  else if(ty==12){q=Math.max(2,Math.round(g("Steps",10)));e=(E&&E.ord!==undefined?E.ord:id-1)-g("Offset",0);if(g("Repeat",0)==1)e=((e%q)+q)%q;t=C(e/(q-1));d=[0,-1,0];}
  if(dm==2&&ty!=10)d=[x,y,z];else if(dm==3)d=w?[w.n[1],-w.n[0],0]:[-y,x,0];else if(dm==4)d=[1,0,0];
  if(g("Invert",0)==1)t=1-t;
@@ -52,7 +52,7 @@ function SIGNAL(F,h,id){
  function W(p,t){var v=F.toWorld(a.length>2?[a[0]+p[0],a[1]+p[1],a[2]+p[2]]:[a[0]+p[0],a[1]+p[1]],t);return[v[0],v[1],v.length>2?v[2]:0];}
  var E={ord:typeof textIndex==="undefined"?undefined:textIndex-1,smp:function(u,w){var m=null,t;try{m=F.effect("Map Layer")(1);if(!m||m.width===undefined||m.index==index||m.index==F.index)return[0,0,0,0];t=G(F,"Map Time",1)==2?m.inPoint:time;return m.sampleImage([(u+0.5)*m.width,(w+0.5)*m.height],[Math.max(0.5,m.width/200),Math.max(0.5,m.height/200)],true,t);}catch(e){return[0,0,0,0];}},
   path:function(){try{var p=F.content("Path").content("Curve").path,v=p.points(),k;for(k=0;k<v.length;k++)v[k]=[v[k][0]-a[0],v[k][1]-a[1]];return{v:v,i:p.inTangents(),o:p.outTangents(),c:p.isClosed()};}catch(e){return null;}},
-  level:function(t){try{return F.effect("Audio Signal")(1).effect("Level")(1).valueAtTime(t)/100;}catch(e){return 0;}},
+  level:function(t){try{return F.effect("Audio Signal")(1).effect("Level")(1).valueAtTime(t-G(F,"Offset",0)*thisComp.frameDuration)/100;}catch(e){return 0;}},
   move:function(){var f=thisComp.frameDuration,A=W(l,time),B=W(l,time-f);return[(A[0]-B[0])/f,(A[1]-B[1])/f,(A[2]-B[2])/f];}};
  var w=FW(function(n,d){return G(F,n,d);},l[0],l[1],l[2],D,id,time,E);if(w.v==0)return[0,0,0];
  var d=w.W;if(!d){var A=W(w.d,time),B=W([0,0,0],time);d=[A[0]-B[0],A[1]-B[1],A[2]-B[2]];}

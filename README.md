@@ -25,7 +25,9 @@ Everything it creates is native. Fields, Cloners and Bentos are shape layers wit
 
 Also: [roadmap](docs/roadmap.md) and [changelog](CHANGELOG.md).
 
-`demo/Motion Fields Demo.zip`, `demo/Motion Fields Cloner Demo.zip`, `demo/Motion Fields Bento Demo.zip`, `demo/Motion Fields Rigs Demo.zip` and `demo/Motion Fields Soft Demo.zip` are After Effects projects with one composition for each example. The sound used in 28 and 29 is not included.
+`demo/Motion Fields Demo.zip`, `demo/Motion Fields Cloner Demo.zip`, `demo/Motion Fields Bento Demo.zip`, `demo/Motion Fields Rigs Demo.zip`, `demo/Motion Fields Soft Demo.zip` and `demo/Motion Fields Signals Demo.zip` are After Effects projects with one composition for each example. The sound used in 28 and 29, and the song used in 74 to 79, are not included.
+
+Music in 74 to 79: Kaytranada Type Beat "Posh", by [Wonderlust Beats](https://www.youtube.com/@WonderlustBeats), free for non-profit use. [Listen to it](https://www.youtube.com/watch?v=Q4AYzBhttOk).
 
 ## Install
 
@@ -84,6 +86,13 @@ Quit After Effects and delete the `MotionFields` folder from `%APPDATA%\Adobe\CE
 2. In Motion Fields Cloner, click **Grid**.
 3. Change Count and Spacing in Effect Controls. If you ask for more clones than there are, click **Update** in the panel.
 4. With the Cloner selected, click **Circle** in Motion Fields. The Field reaches every clone.
+
+**Move something with a song**
+
+1. Select the layer of the song and click an instrument in the Signals tab, such as **Bass**.
+2. An Envelope appears: it goes up and down on every note.
+3. Click the name of a property in the timeline, such as Scale, and click **Link**.
+4. Change how much it moves in Effect Controls, in **Beat - Scale**. If it looks late, lower **Offset** a frame or two.
 
 **Make a bento**
 

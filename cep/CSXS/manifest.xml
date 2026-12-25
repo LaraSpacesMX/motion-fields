@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<ExtensionManifest Version="7.0" ExtensionBundleId="lara.motionfields" ExtensionBundleVersion="1.6.1" ExtensionBundleName="Motion Fields" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
-  <ExtensionList><Extension Id="lara.motionfields.panel" Version="1.6.1"/><Extension Id="lara.motionfields.physics" Version="1.6.1"/><Extension Id="lara.motionfields.cloner" Version="1.6.1"/><Extension Id="lara.motionfields.bento" Version="1.6.1"/></ExtensionList>
+<ExtensionManifest Version="7.0" ExtensionBundleId="lara.motionfields" ExtensionBundleVersion="1.7.0" ExtensionBundleName="Motion Fields" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <ExtensionList><Extension Id="lara.motionfields.panel" Version="1.7.0"/><Extension Id="lara.motionfields.physics" Version="1.7.0"/><Extension Id="lara.motionfields.cloner" Version="1.7.0"/><Extension Id="lara.motionfields.bento" Version="1.7.0"/></ExtensionList>
   <ExecutionEnvironment>
     <HostList><Host Name="AEFT" Version="[24.0,99.9]"/></HostList>
     <LocaleList><Locale Code="All"/></LocaleList>

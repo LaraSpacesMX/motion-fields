@@ -4,6 +4,7 @@ Motion Fields has four panels.
 
 - **Motion Fields** adds Fields: areas that move, turn, scale, fade or color the layers inside them. They stay live, and you animate them in After Effects.
 - **Rigs**, in the same panel, blend saved states of any layer with a slider or a pad.
+- **Signals**, in the same panel, follow one instrument of a song and move anything with it.
 - **Motion Fields Cloner** repeats layers in lines, circles, grids, paths, shapes and volumes, and keeps them live.
 - **Motion Fields Bento** makes layouts of cells that share their edges, or circles that share a container. Move one and the others adapt.
 - **Motion Fields Physics** simulates gravity, collisions, soft bodies and threads, and writes the result as a few keys.
@@ -21,6 +22,8 @@ They work together. A Field can move a whole grid of clones, carry letters gentl
 | Drive layers with an image | Map Field |
 | Carry layers with the motion of a noise or a video | Map Field, Find motion, Bake drift |
 | React to sound | Audio signal, Audio Field |
+| Follow the kick, the bass, the claps or the piano of a song | Signals |
+| Put keys on the beat | Signals, Snap keys |
 | Repeat layers in a pattern | Cloner |
 | Fill a word or a shape with small pieces | Cloner, Shape |
 | Go between several poses or designs with one handle | Rigs |
@@ -47,7 +50,7 @@ They work together. A Field can move a whole grid of clones, carry letters gentl
 5. **Add physics, if needed.** Load the layers, set bodies and threads, then **Render keys**.
 6. **Finish.** Edit the keys by hand, or **Bake** the Fields.
 
-Every example below is a composition with the same number: 01 to 36 in the demo project, 37 to 55 in the Cloner demo project, 56 to 63 in the Bento demo project, 64 to 66 in the Rigs demo project, 67 to 71 in the Soft demo project.
+Every example below is a composition with the same number: 01 to 36 and 73 in the demo project, 37 to 55 in the Cloner demo project, 56 to 63 in the Bento demo project, 64 to 66 in the Rigs demo project, 67 to 72 in the Soft demo project, 74 to 79 in the Signals demo project.
 
 ## Shapes of influence
 
@@ -79,6 +82,18 @@ One handle that blends saved states of any layer.
 |---|---|
 | ![64 One pad, four posters](img/64.gif)<br>**64 One pad, four posters**<br>Four poses of the same layers, and everything between them. <br>[Reference](reference.md#rigs) | ![65 Shapes on a slider](img/65.gif)<br>**65 Shapes on a slider**<br>Five states in a row, with a stop at each one. <br>[Reference](reference.md#the-rigs-tab) |
 | ![66 Three directions](img/66.gif)<br>**66 Three directions**<br>Turn on X, size on Y and distance on Z. <br>[Reference](reference.md#the-rigs-tab) | |
+
+## Signals
+
+Six moments of one song, each one following an instrument.
+
+| | |
+|---|---|
+| ![74 Piano](img/74.gif)<br>**74 Piano**<br>One letter on every chord. <br>[Reference](reference.md#envelope) | ![75 Bass and claps](img/75.gif)<br>**75 Bass and claps**<br>Two instruments of the same song, apart. <br>[Reference](reference.md#envelope) |
+| ![76 Envelope](img/76.gif)<br>**76 Envelope**<br>The same notes with four shapes. <br>[Reference](reference.md#the-shape-of-a-hit) | ![77 Next word](img/77.gif)<br>**77 Next word**<br>A new word on every bass note, a new color on every clap. <br>[Reference](reference.md#what-an-envelope-moves) |
+| ![78 Goes on](img/78.gif)<br>**78 Goes on**<br>The clones turn with the bass and shrink with the claps. <br>[Reference](reference.md#what-an-envelope-moves) | ![79 Waves](img/79.gif)<br>**79 Waves**<br>The bass sends waves from the center, the claps from the edge. <br>[Reference](reference.md#audio) |
+
+Music: Kaytranada Type Beat "Posh", by [Wonderlust Beats](https://www.youtube.com/@WonderlustBeats). [Listen to it](https://www.youtube.com/watch?v=Q4AYzBhttOk).
 
 ## Clones
 

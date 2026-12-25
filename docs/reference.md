@@ -6,6 +6,8 @@ New here? Start with the [overview](overview.md).
 
 **Rigs:** [Tab](#the-rigs-tab) · [With everything else](#rigs-and-everything-else)
 
+**Signals:** [Envelope](#envelope) · [Earlier or later](#earlier-or-later) · [What it moves](#what-an-envelope-moves) · [Beat Grid](#beat-grid)
+
 **Cloner:** [Panel](#the-cloner-panel) · [Modes](#modes) · [Fixed and scatter](#fixed-and-scatter) · [Align](#align) · [Every clone](#changing-every-clone) · [Sources](#sources) · [Text](#text-on-each-clone) · [Time](#time) · [Fields and physics](#fields-and-physics-on-clones) · [Bake and release](#bake-and-release)
 
 **Bento:** [Panel](#the-bento-panel) · [Your own grid](#from-your-own-grid) · [Edges](#edges) · [Circles](#circles) · [Ring](#ring-1) · [Slide](#slide) · [Focus and grow](#focus-and-grow) · [Content](#content) · [Values](#values-for-other-properties)
@@ -129,6 +131,8 @@ A sound that spreads from a center.
 | Shape | Circle, sized by Radius, or Box, sized by Width and Height |
 | Emit From | Center, or Edge to send the wave inward |
 | Wave Speed | Pixels per second |
+| Start Radius | How far from the center the waves start. Use the size of what is in the middle, so they come out of it right on the sound |
+| Offset | Frames later, or earlier under 0 |
 | Fade % | How much the wave weakens on the way |
 | Ripples | Waves per second. Above 0, layers move back and forth, as on water |
 
@@ -273,7 +277,7 @@ Fields work on flat 3D layers. Circle becomes a sphere, Ring a hollow sphere and
 | Mid % | The point of the volume range that lands at 50. Lower it to bring up quiet sounds |
 | Attack, Release | Seconds to rise and to fall |
 
-Use it in an [Audio Field](#audio), or link Level to anything with the pick whip.
+Use it in an [Audio Field](#audio), or link Level to anything with the pick whip. For the hits of a sound instead of its volume, use an [Envelope](#envelope).
 
 For sound inside a precomp, run Convert Audio to Keyframes in After Effects, select the null it makes and click Make audio signal. The level is the volume of the whole file. To separate instruments, use one file for each.
 
@@ -305,7 +309,7 @@ It is the second tab of the Motion Fields panel.
 | Blend | Linear, or Smooth, which slows down near each state |
 | Add layers, Take out | Changes which layers belong to the rig. The ones taken out stay as they look |
 | Select handle, Select layers | Selects them in the timeline |
-| Follow audio signal | The first direction follows the Level of the selected [audio signal](#sound) |
+| Follow signal | The first direction follows the Level of the selected [audio signal](#sound) or [Envelope](#envelope) |
 | Remove rig | Removes it. The layers stay as they look |
 
 A rig only takes what differs between states. It can drive Transform, effects, colors, masks, the contents of shape layers, cameras and lights.
@@ -326,6 +330,123 @@ A rig can drive Fields, Cloners and Bentos, because their controls are effects l
 A Field can act on layers that follow a rig. The Field works on what the rig gives. Bake keeps both.
 
 **X %**, **Y %** and **Z %** in the rig layer hold the values. Keyframe them, or link them to anything with the pick whip: the handle shows where they are. **Pad Width** and **Pad Height** change the size of the pad.
+
+# Signals
+
+![Each word hears one instrument](img/75.gif)
+
+The Signals tab turns a song into movement. An **Envelope** goes up and down with every hit of one instrument, and moves whatever you link to it. A **Beat Grid** knows the tempo, for what has to be even.
+
+It is the third tab of the Motion Fields panel.
+
+![The Signals tab](img/panel-signals.png)
+
+## Envelope
+
+1. Select the layer of the song.
+2. Click the instrument to follow. The panel finds its hits and writes them as keys.
+3. Link what should move.
+
+| From the sound | It follows |
+|---|---|
+| Kick | The bass drum |
+| Bass | The bass line, also when a kick plays on top |
+| Clap | Claps and snares |
+| Hats | Hats and shakers |
+| Melody | Chords and melodies: piano, guitar, synths |
+| All | Everything that starts |
+
+It works on the finished song, so some hits can be missing or extra. They are keys in **Hits**: delete them, move them or add your own. **Sensitivity** finds more or fewer. If you have the instruments in separate files, use those with All.
+
+![One letter on every chord](img/74.gif)
+
+To follow the piano in one part and the bass in another, set the work area, choose **The work area** and pick the instrument. The hits outside it stay as they are.
+
+| From the time | What it does |
+|---|---|
+| Beats, Bars | Every one, or every few of them |
+| Pattern | Steps you turn on and off. Click a step for full, soft or off, or type them: `x` full, `o` soft, `1` to `9` for other strengths, `-` silence |
+| Markers | Every marker of a layer. Select the layer before you click. A number from 1 to 99 in the marker is its strength |
+
+### Earlier or later
+
+Something can be exactly on the sound and still look late, because it takes a few frames to be seen. **Offset** moves everything the Envelope does, in frames. Under 0 it goes before the sound. **−1** and **+1** move it one frame.
+
+To move only one thing, set **with offset** before you click Link. It stays on the layer as a control. Audio Fields have their own **Offset**.
+
+### The shape of a hit
+
+![Four envelopes on the same notes](img/76.gif)
+
+| Control | What it does |
+|---|---|
+| Attack | How long it takes to go up |
+| Decay | How long it takes to go down to Sustain |
+| Sustain | Where it stays while the hit is held |
+| Gate | How long each hit is held. 0 is Attack plus Decay |
+| Release | How long it takes to go to zero after that |
+| Curve | Over 0 it moves fast first. Under 0, slow first |
+| Strength | How much the strength of each hit counts |
+| From, To | The values without a hit and at the top. From 100 to 0 makes things duck on every hit |
+| Units | Beats of the grid, or seconds |
+
+A new hit starts from where the last one was, so nothing jumps. Hits show on the closest frame.
+
+## What an Envelope moves
+
+Click the names of one or more properties in the timeline, such as Scale, and click **Link**. How much each one moves is a control on the layer, named after the property, such as **Beat - Scale**.
+
+![A quarter turn on every bass note](img/78.gif)
+
+| On each hit | What it does |
+|---|---|
+| Goes and comes back | The property follows the curve |
+| Goes on | The property moves one more time and stays, such as 90° more. The Attack sets how fast, or the Decay when there is no Attack |
+
+Any property works, also the controls of Fields, Cloners, rigs and Bentos. Colors go to the color you choose. Properties that already have an expression stay out.
+
+| Also | What it does |
+|---|---|
+| Next line on each hit | Each line of a text takes its turn. With one line, each word does |
+| Layers take turns | Shows the selected layers one at a time |
+| Layers add up | Every hit adds the next layer |
+| Use in Audio Field | The Field sends a wave with every hit |
+| Follow signal, in Rigs | The first direction of a rig follows the Envelope |
+
+![One text layer](img/77.gif)
+
+**Level**, **Count** and **Smooth Count** are controls of the Envelope, ready for the pick whip.
+
+Linked properties can move bodies too: link the Strength % of a Field with a force, and physics gets a push on every hit.
+
+## Beat Grid
+
+One guide null for the composition. Its markers are the bars, with their number, and the beats.
+
+| To make it | When |
+|---|---|
+| Find beats | You have the song. Select its layer first. It finds the tempo, the first beat and the bars |
+| Tap | You tap along. With a song, it plays in the panel: start on the first beat of a bar |
+| Type the BPM | You already know it |
+
+**Listen** plays the song in the panel with a click on every beat, from the current time. Use it to check the grid. If the clicks are twice as fast or half as fast as they should, click **÷2** or **×2**.
+
+| Control | What it does |
+|---|---|
+| BPM, First Beat | The tempo, and the second where the first bar starts |
+| Beats per Bar | 4 in most music, 3 in a waltz. If the bars look wrong, change it or move First Beat |
+| Swing % | How late every other step comes, in patterns and when you snap |
+| Beat | The number of the current beat, from 0, for your own expressions |
+
+**Tempo** is Fixed, or **Follows the song** when people play it and it speeds up or slows down. Then the grid has one key per beat in **Beat**. Move a key if a beat is not in its place. Find beats chooses one or the other for you.
+
+### Snap to the beat
+
+Select keys and click **Snap keys** to move them to the closest bar, beat, or part of a beat. Their easing and their path stay as they are. A key does not move if another one is already there. With layers and no keys, the layers move so that they start on the beat.
+
+### Delay in beats
+
+Select a Cloner to set its **Delay** and its **Time Offset** in beats. 0 goes back to frames.
 
 # Cloner
 
