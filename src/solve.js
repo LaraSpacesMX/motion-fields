@@ -46,8 +46,8 @@ export function toScene(R, set) { // R: what After Effects returned. set: { worl
   return { w: R.comp.w, h: R.comp.h, fps: R.range.fps, frames: R.range.frames, three, world: { ...set.world, start }, bodies, links: TH.links, threads: TH.threads, ropes: TH.ropes, fields: fields.map(f => ({ ...f, force: f.force < 0 ? 1 : f.force })), rawFields: fields };
 }
 export const THREADS = ['Chain', 'Rope', 'Rail', 'Pendulums', 'Path nodes'];
-export const THREAD = { mode: 'Chain', attach: 'Center', collide: false, slack: 0, length: 200, links: 1, angle: 0, stiff: 0, breakAt: 0, pinA: false, pinB: false, letters: 'Fixed', ends: 'Stop', friction: .6, release: 'Never', frame: 30, stagger: 0, show: true };
-// Joins bodies in layer order. Chain: hinges halfway between neighbors. Rope and Rail: a line of its own that carries the bodies. Pendulums: each group hangs from its own point. Path nodes: hinges only where the text path has a vertex.
+export const THREAD = { mode: 'Chain', attach: 'Center', collide: false, slack: 0, length: 200, rigid: false, links: 1, angle: 0, stiff: 0, breakAt: 0, pinA: false, pinB: false, letters: 'Fixed', ends: 'Stop', friction: .6, release: 'Never', frame: 30, stagger: 0, show: true };
+// Joins bodies in layer order. Chain: hinges halfway between neighbors. Rope and Rail: a line of its own that carries the bodies. Pendulums: each group hangs from its own point. With a rigid line the body turns with it, so a body that starts turned starts raised. Path nodes: hinges only where the text path has a vertex.
 function buildThreads(R, set, bodies, start, three) {
   const ropes = [];
   const links = [], threads = []; for (const t0 of set.threads || []) { const t = { ...THREAD, ...t0 };
@@ -57,7 +57,7 @@ function buildThreads(R, set, bodies, start, three) {
     const L0 = bodies[I[0]].L, par = L0.parent && readTrack(L0.parent, three), pinTrack = par ? par.poses : null, pinPoint = w => { if (!par) return { id: 0, p: w }; const pp = at(par.poses, start), ps = at(par.scale, start), l = qrot(qinv(pp.slice(3, 7)), sub(w, pp.slice(0, 3))); return { id: L0.parentId, p: [l[0] / ps[0], l[1] / ps[1]] }; };
     const line = (a, b, z, y) => { lines.push([a, b, z, y, null]); T.link.push(links.length - 1); }, tp = t.ids.length && R.paths && R.paths[L0.parentId], pw = tp && par && (q => { const pp = at(par.poses, start), ps = at(par.scale, start), r = qrot(pp.slice(3, 7), [q[0] * ps[0], q[1] * ps[1], 0]); return [pp[0] + r[0], pp[1] + r[1], pp[2] + r[2]]; });
     I.forEach(i => { bodies[i].tie = { key: t.key, collide: t.collide, loose: true }; });
-    if (t.mode === 'Pendulums') { const n = Math.max(1, Math.round(t.links)), w = t.angle / D; I.forEach((i, k) => { if (k % n === 0) { const top = [A[k][0] - Math.sin(w) * t.length, A[k][1] - Math.cos(w) * t.length, A[k][2]]; links.push({ ...base, a: -1, b: i, pa: top, pb: n > 1 ? top : A[k], len: n > 1 ? 0 : Math.max(1, t.length), pin: pinTrack }); pts.push(pinPoint(top), lay(i)); } else { links.push({ ...base, a: I[k - 1], b: i, pa: A[k - 1], pb: A[k - 1], len: 0 }); pts.push(lay(i)); } line(pts.length - 2, pts.length - 1, -1, -1); }); threads.push(T); continue; }
+    if (t.mode === 'Pendulums') { const n = Math.max(1, Math.round(t.links)), w = t.angle / D; I.forEach((i, k) => { if (k % n === 0) { const own = n === 1 && t.rigid, up = [-Math.sin(w) * t.length, -Math.cos(w) * t.length, 0], r = own ? qrot(P(i).slice(3, 7), up) : up, top = A[k].map((v, j) => v + r[j]), arm = n > 1 || own; links.push({ ...base, a: -1, b: i, pa: top, pb: arm ? top : A[k], len: arm ? 0 : Math.max(1, t.length), pin: pinTrack }); pts.push(pinPoint(top), lay(i)); } else { links.push({ ...base, a: I[k - 1], b: i, pa: A[k - 1], pb: A[k - 1], len: 0 }); pts.push(lay(i)); } line(pts.length - 2, pts.length - 1, -1, -1); }); threads.push(T); continue; }
     if (t.mode === 'Rope' || t.mode === 'Rail') {
       const poly = tp && pw ? flatten({ ...tp, i: tp.c ? tp.i : [[0, 0], ...tp.i.slice(1)], o: tp.c ? tp.o : [...tp.o.slice(0, -1), [0, 0]] }, 1).map(pw) : [edgeOut(A, I, bodies, 0), ...A, edgeOut(A, I, bodies, 1)]; if (tp && tp.c) poly.push(poly[0]);
       const cum = [0]; for (let k = 1; k < poly.length; k++) cum.push(cum[k - 1] + len(sub(poly[k], poly[k - 1]))); const L = cum[cum.length - 1], n = t.mode === 'Rail' ? Math.min(90, Math.max(8, Math.round(L / 14))) : Math.min(44, Math.max(6, Math.round(L / 24))), P = []; for (let q = 0, k = 1; q <= n; q++) { const u = L * q / n; while (k < poly.length - 1 && cum[k] < u) k++; const f = (u - cum[k - 1]) / (cum[k] - cum[k - 1] || 1); P.push(poly[k - 1].map((v, j) => v + (poly[k][j] - v) * f)); }
@@ -89,9 +89,9 @@ export function layerPath(L, sc, body, frames, i, from, big = () => 1) {
   return { p, r };
 }
 export function toKeys(R, sc, sim, tol = 3) {
-  const fps = sc.fps, layers = []; let total = 0, max = 0;
+  const fps = sc.fps, layers = [], top = Math.max(600, ...sim.hits.map(h => h.v)), struck = H => H.map(h => [+(R.range.start + Math.round(h.f) / fps).toFixed(5), Math.round(Math.min(1, h.v / top * 1.4) * 100)]); let total = 0, max = 0;
   sc.bodies.forEach((b, i) => {
-    const from = sim.from[i], base = { id: b.id, name: b.L.name }; if (b.type !== 'dynamic' && b.type !== 'dormant' || from === null) { layers.push(base); return; }
+    const from = sim.from[i], base = { id: b.id, name: b.L.name }; if (b.type !== 'dynamic' && b.type !== 'dormant' || from === null) { layers.push(b.mat.flash ? { ...base, hits: struck(sim.hits.filter(h => h.i === i)) } : base); return; }
     const Z = sim.bend && sim.bend[i] && sim.bend[i].grow.length ? sim.bend[i] : null, { p, r } = layerPath(b.L, sc, b, sim.frames, i, from, Z && formKind(b.L, Z) !== 'path' ? f => sizeAt(Z, f) : undefined), t = p.map((_, k) => R.range.start + (from + k) / fps), H = sim.hits.filter(h => h.i === i && h.f > from), hf = H.map(h => Math.round(h.f - from)), cs = [0, 1, 2].map(a => findContacts(p.map(v => v[a]), hf, 1.6)), cor = []; // one shared list of contacts so X, Y and rotation keys line up
     for (const [a, C] of cs.entries()) for (const c of C) { const d = Math.abs((p[c.i + 2]?.[a] ?? 0) - 2 * p[c.i][a] + (p[c.i - 2]?.[a] ?? 0)), e = cor.find(o => Math.abs(o.i - c.i) < 3); if (!e) cor.push({ i: c.i, d, v: { [a]: c.v } }); else { if (d > e.d) { if (e.i !== c.i) e.v = {}; e.i = c.i; e.d = d; } if (e.i === c.i) e.v[a] = c.v; } }
     cor.sort((a, b) => a.i - b.i); const ch = (g, k, T) => { const v = g, C = cor.map(c => ({ i: c.i, v: c.v[k] })), K = fitKeys(t, v, T, C); total += K.length; max += v.length; return K.map(k => [+k.t.toFixed(5), +k.v.toFixed(3), +k.in.toFixed(3), +k.out.toFixed(3)]); };
@@ -99,7 +99,7 @@ export function toKeys(R, sc, sim, tol = 3) {
     // Position and Rotation have a few keys, so they are a little off. The form is written for where they really are, and makes up for it.
     const now = (c, k) => evalKeys(c.map(q => ({ t: q[0], v: q[1], in: q[2], out: q[3] })), t[k]), settle = k => { const j = Math.min(k, p.length - 1), dx = p[j][0] - now(keys.x, j), dy = p[j][1] - now(keys.y, j), a = r[j][2] / D, h = -now(keys.rz, j) / D, A = b.L.anchor, s = b.scale; return (q, g = 1, G = 1) => { const x = (q[0] - A[0]) * s[0] * g, y = (q[1] - A[1]) * s[1] * g, X = dx + x * Math.cos(a) - y * Math.sin(a), Y = dy + x * Math.sin(a) + y * Math.cos(a); return [A[0] + (X * Math.cos(h) - Y * Math.sin(h)) / s[0] / G, A[1] + (X * Math.sin(h) + Y * Math.cos(h)) / s[1] / G]; }; };
     const form = Z ? softKeys(b.L, b.scale, Z, R.range.start, fps, tol, k => settle(k)) : null; if (form) { total += form.total; max += form.max; }
-    const top = Math.max(600, ...sim.hits.map(h => h.v)); layers.push({ ...base, keys, jump: b.L.live > 0, hits: H.map(h => [+(R.range.start + Math.round(h.f) / fps).toFixed(5), Math.round(Math.min(1, h.v / top * 1.4) * 100)]), n: cor.length, ...(form ? { form } : {}) });
+    layers.push({ ...base, keys, jump: b.L.live > 0, hits: b.mat.flash === false ? [] : struck(H), n: cor.length, ...(form ? { form } : {}) });
   });
   return { layers, total, max };
 }

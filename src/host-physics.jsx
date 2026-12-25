@@ -74,8 +74,9 @@
       if (/Position_/.test(n[i]) !== sep && /Position/.test(n[i]) || !L.threeDLayer && /_2|Rotate [XY]/.test(n[i])) continue; if (own[n[i]]) continue; var p = tf(L, n[i]); if (!p || !p.numKeys) continue; var had = null, H = KeyframeInterpolationType.HOLD;
       for (k = p.numKeys; k >= 1; k--) { var t = p.keyTime(k); if (t > t0 - 0.0005 || Math.abs(t - t0 + 1 / fps) < 0.0005 && p.keyOutInterpolationType(k) === H) { had = p.keyValue(k); p.removeKey(k); } } if (!p.numKeys && had !== null) p.setValue(had);
     }
-    e.remove(); var I = ["Impact Color", "Impact", "Impact Keys", "Impact Controls", "Impact Decay"]; for (i = 0; i < I.length; i++) drop(L, I[i]); hardAgain(L); thaw(L);
+    e.remove(); dim(L); hardAgain(L); thaw(L);
   }
+  function dim(L) { var I = ["Impact Color", "Impact", "Impact Keys", "Impact Controls", "Impact Decay"], i; for (i = 0; i < I.length; i++) drop(L, I[i]); }
   // What a Field needs besides its sliders: map pixels, path or audio level, for the whole work area.
   function extra(c, N, F, f, range, size, most) {
     var ty = f.params["Field Type"], k, T = [], step = 1, m;
@@ -121,17 +122,19 @@
     var c = null, i, n = 0, miss = []; for (i = 1; i <= app.project.numItems; i++) if (app.project.item(i).id === d.comp) c = app.project.item(i); if (!c) fail("The composition is no longer in the project.");
     return undo("render physics", function () { return quiet(c, function () {
       for (i = 0; i < d.layers.length; i++) {
-        var x = d.layers[i], L = byId(c, x.id), k; if (!L) { miss.push(x.name); continue; } if (L.locked) L.locked = false; clear(L, d.fps); if (!x.keys) continue; freeze(L, x.keys.x[0][0]); var D = L.threeDLayer, P = tf(L, "Position"); if (P.expressionEnabled) P.expressionEnabled = false; if (!P.dimensionsSeparated) P.dimensionsSeparated = true; backup(L);
+        var x = d.layers[i], L = byId(c, x.id), k; if (!L) { miss.push(x.name); continue; } if (L.locked) L.locked = false; clear(L, d.fps); if (!x.keys) { dim(L); impact(c, L, d, x); continue; } freeze(L, x.keys.x[0][0]); var D = L.threeDLayer, P = tf(L, "Position"); if (P.expressionEnabled) P.expressionEnabled = false; if (!P.dimensionsSeparated) P.dimensionsSeparated = true; backup(L);
         n += write(tf(L, "Position_0"), x.keys.x, d, x.jump) + write(tf(L, "Position_1"), x.keys.y, d, x.jump) + write(tf(L, "Rotate Z"), x.keys.rz, d, x.jump); if (D) n += write(tf(L, "Position_2"), x.keys.z, d, x.jump) + write(tf(L, "Rotate X"), x.keys.rx, d, x.jump) + write(tf(L, "Rotate Y"), x.keys.ry, d, x.jump);
         slider(L, "Physics Start", x.keys.x[0][0]); if (x.form) n += softWrite(c, L, x.form);
-        if (d.impact && x.hits.length) { var J = impactLayer(c); ensure(L, "Impact Controls", "ADBE Layer Control").property(1).setValue(J.index); var I = slider(L, "Impact Keys", 0).property(1); for (k = 0; k < x.hits.length; k++) I.setValueAtTime(x.hits[k][0], x.hits[k][1]); for (k = 1; k <= I.numKeys; k++) I.setInterpolationTypeAtKey(k, KeyframeInterpolationType.HOLD, KeyframeInterpolationType.HOLD); expr(slider(L, "Impact").property(1), LIVE.impact.level); var Y = ensure(L, "Impact Color", "ADBE Tint"); expr(Y.property("ADBE Tint-0001"), LIVE.impact.color); expr(Y.property("ADBE Tint-0002"), LIVE.impact.color); expr(Y.property("ADBE Tint-0003"), LIVE.impact.amount); }
+        impact(c, L, d, x);
       }
       if (d.threads) drawThreads(c, d.threads); if (d.save) store(c, d.save); return { keys: n, missing: miss };
     }); });
   };
-  api.physClear = function (d) { var c = comp(), n = 0, i, s = c.selectedLayers, any = s.length > 0 && !(d && d.all); return undo("clear physics", function () { var T = []; for (i = 1; i <= c.numLayers; i++) { var L = c.layer(i); if (/MFST/.test(L.comment) && L.parent && L.selected && any) L = L.parent; else if (any && !L.selected) continue; if (find(L, "Physics Start")) T.push(L.id); } for (i = 0; i < T.length; i++) { L = byId(c, T[i]); if (L && find(L, "Physics Start")) { clear(L, c.frameRate); n++; } } if (!any) drawThreads(c, []); if (!n) fail("No physics keys to clear."); return { layers: n }; }); };
+  api.physClear = function (d) { var c = comp(), n = 0, i, s = c.selectedLayers, any = s.length > 0 && !(d && d.all); return undo("clear physics", function () { var T = []; for (i = 1; i <= c.numLayers; i++) { var L = c.layer(i); if (/MFST/.test(L.comment) && L.parent && L.selected && any) L = L.parent; else if (any && !L.selected) continue; if (find(L, "Physics Start") || find(L, "Impact Keys")) T.push(L.id); } for (i = 0; i < T.length; i++) { L = byId(c, T[i]); if (L && (find(L, "Physics Start") || find(L, "Impact Keys"))) { clear(L, c.frameRate); dim(L); n++; } } if (!any) drawThreads(c, []); if (!n) fail("No physics keys to clear."); return { layers: n }; }); };
   api.physSave = function (d) { var c = comp(); undo("save physics settings", function () { store(c, d.save); }); return {}; };
   var FORCES = ["None", "Attract / Repel", "Wind", "Vortex", "Drag", "Speed", "Gravity", "Release", "Flow", "Gravity Direction", "Spin", "Align"];
+  // The keys of the hits. A body that does not move can have them too, like a bumper.
+  function impact(c, L, d, x) { var k; if (!d.impact || !x.hits || !x.hits.length) return; var J = impactLayer(c); ensure(L, "Impact Controls", "ADBE Layer Control").property(1).setValue(J.index); var I = slider(L, "Impact Keys", 0).property(1); for (k = 0; k < x.hits.length; k++) I.setValueAtTime(x.hits[k][0], x.hits[k][1]); for (k = 1; k <= I.numKeys; k++) I.setInterpolationTypeAtKey(k, KeyframeInterpolationType.HOLD, KeyframeInterpolationType.HOLD); expr(slider(L, "Impact").property(1), LIVE.impact.level); var Y = ensure(L, "Impact Color", "ADBE Tint"); expr(Y.property("ADBE Tint-0001"), LIVE.impact.color); expr(Y.property("ADBE Tint-0002"), LIVE.impact.color); expr(Y.property("ADBE Tint-0003"), LIVE.impact.amount); }
   function impactLayer(c) { var i, L; for (i = 1; i <= c.numLayers; i++) if (find(c.layer(i), "Impact Colors")) return c.layer(i); L = c.layers.addNull(c.duration); L.name = "Impact Controls"; L.guideLayer = true; L.label = 1; slider(L, "Impact Colors", 1); slider(L, "Attack", 0); slider(L, "Decay", 0.7); colors(L, 4); var S = [[1, 1, 1, 1], [1, 0.84, 0.3, 1], [1, 0.29, 0.18, 1], [0.6, 0.12, 0.45, 1], [0.2, 0.1, 0.4, 1]]; for (i = 0; i < 5; i++) find(L, "Color " + (i + 1)).property(1).setValue(S[i]); return L; }
   // A thread is a shape layer whose curve follows the layers it joins, so it can be styled and keeps following edits.
   function drawThreads(c, A) {

@@ -8,7 +8,9 @@ import { fromEuler, toEuler, qmul, qinv, qrot, qaxis, slerp } from './math3.js';
 const S = 100, D2R = Math.PI / 180, overlap = planck.testOverlap || Distance.testOverlap, lerp = (a, b, t) => a + (b - a) * t;
 export const init3 = () => { const w = console.warn; console.warn = () => { }; return RAPIER.init().finally(() => { console.warn = w; }); };
 export const WORLD = { gravity: 1500, dir: 90, pitch: 0, floor: true, walls: true, ceiling: false, room: 0, start: 0, stagger: 0, release: 'time', steps: 8, thickness: 8 };
-export const BODY = { density: 1, friction: 0.4, bounce: 0.45, drag: 0, spinDrag: 0.3, gravity: 1, spin: 0, vx: 0, vy: 0, vz: 0, ...SOFT };
+export const BODY = { density: 1, friction: 0.4, bounce: 0.45, drag: 0, spinDrag: 0.3, gravity: 1, spin: 0, vx: 0, vy: 0, vz: 0, flash: null, ...SOFT };
+// What flashes on impact: the bodies that move, and any other one the user asks for, like a bumper.
+export const flashes = (type, m) => m.flash ?? (type === 'dynamic' || type === 'dormant');
 export const FORCES = ['None', 'Attract / Repel', 'Wind', 'Vortex', 'Drag', 'Speed', 'Gravity', 'Release', 'Flow', 'Gravity Direction', 'Spin', 'Align'], DRIFT = 12;
 export const FORCE_DEFAULT = [0, 3000, 2500, 2500, 5, 20, 0, 0, 600, 100, 720, 100];
 const rnd = (i, s) => { const x = Math.sin(i * 127.1 + s * 311.7 + 7.3) * 43758.5453; return (x - Math.floor(x)) * 2 - 1; };
@@ -138,7 +140,7 @@ export function simulate(sc) {
       E.step(dt, (a, b) => a.pin || b.pin || tied2(a, b) || skip.has(key(a, b)), (a, b, j) => { if (a && (a.pin || a.seg) || b && (b.pin || b.seg)) return;
         for (const [x, y] of [[a, b], [b, a]]) if (x && x.type === 'dormant' && !x.live && t1 >= x.t0 && y && y.live) wake.add(x);
         const m = Math.min(...[a, b].filter(z => z && z.live).map(E.mass), Infinity), v = j / m; if (!(v > 110)) return;
-        for (const [x, y] of [[a, b], [b, a]]) { if (!x || !x.live) continue; const l = last.get(x) ?? -9; if (f - l < 2) { const h = hits.findLast?.(h => h.i === x.i) || hits.filter(h => h.i === x.i).pop(); if (h && v > h.v) h.v = v; continue; } last.set(x, f); hits.push({ f: t1, i: x.i, v, with: y ? y.id : 0 }); }
+        for (const [x, y] of [[a, b], [b, a]]) { if (!x || !x.live && !x.m.flash) continue; const l = last.get(x) ?? -9; if (f - l < 2) { const h = hits.findLast?.(h => h.i === x.i) || hits.filter(h => h.i === x.i).pop(); if (h && v > h.v) h.v = v; continue; } last.set(x, f); hits.push({ f: t1, i: x.i, v, with: y ? y.id : 0 }); }
       });
       for (const J of joints) if (J.j && J.l.breakAt > 0 && !D && t1 > f0 + 2 && E.pull(J.j, dt) > J.l.breakAt * J.l.mass * G0) { E.cut(J.j); J.j = null; J.cut = t1; }
       for (const [k, [a, b]] of skip) if ((a.live || b.live) && !(near(a, b) && E.touching(a, b))) skip.delete(k);

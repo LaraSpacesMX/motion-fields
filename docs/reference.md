@@ -683,16 +683,15 @@ The layer and its cell are two different boxes. Select the layer: the panel show
 
 ### One picture across all the cells
 
-![The edges move, the image only changes its scale](img/60.gif)
-
-The picture is never stretched or bent.
+![Every part of the image follows the corners of its window](img/60.gif)
 
 | Across all cells | What it does |
 |---|---|
 | Still | The cells are windows to one picture. The edges move the windows, not the picture |
-| In pieces | Each cell carries its own part, also when rows and columns slide. When a cell changes, its part only changes its scale |
+| In pieces | Each cell carries its own part, also when rows and columns slide. When a cell changes, its part only changes its scale, and it is never stretched |
+| Fixed corners | Each part stays at the corners of its cell and stretches with it, without a limit |
 
-With Still, Gap at 0 shows the whole picture. Round corners close at the same time. In pieces shows it whole while the cells are where they were when you placed it.
+With Still, Gap at 0 shows the whole picture. Round corners close at the same time. In pieces and Fixed corners show it whole while the cells are where they were when you placed it.
 
 Three controls of the Bento move the picture in all the cells at once: **Picture Scale %**, **Picture X** and **Picture Y**. They can be keyframed. Under 100, the picture stops covering the cells.
 
@@ -734,12 +733,16 @@ It reads the selected layers, simulates the work area and writes keys. It has no
 | Container | Hollow. Keeps the others inside. Can be animated |
 | Off | Ignored |
 
+![Static bumpers and Kinematic flippers](img/73.gif)
+
+Here the letters and the circles are Static with a lot of Bounciness, and the flippers are Kinematic, with keys in their rotation.
+
 | Property | Meaning |
 |---|---|
 | Form | Hard keeps its shape. [Soft](#soft-bodies) bends |
 | Grow to, Over | [Size it grows or shrinks to](#grow), and in how many seconds |
 | Collision shape | Auto uses the real outline. Bounding box, Circle and Convex hull are simpler |
-| Bounciness | 0 does not bounce, 1 keeps its speed |
+| Bounciness | 0 does not bounce, 1 keeps its speed. Over 1 it throws bodies back faster than they came, like a bumper |
 | Friction | Grip against other bodies |
 | Density | Heavier bodies push harder |
 | Drag, Spin damping | Resistance to moving and turning, from 0 to 125 |
@@ -861,6 +864,16 @@ Sliding letters keep their spacing. While they ride, they pass through other bod
 | Length | From the pivot to the first body |
 | Links | How many bodies hang from each other. With 2, every pair of layers makes a double pendulum |
 | Start angle | Where the first body starts, measured from straight down. Place the layers in their raised position and set the same angle here |
+| Rigid | With one link. The line is a rod and the body turns with it. A layer that starts turned starts raised, on the side it is turned to |
+
+![One letter hits the row and the last one leaves](img/34.gif)
+
+For a row that passes the hit from end to end:
+
+1. Place the layers side by side, 3 pixels apart. Layers that touch at the start go through each other until they separate.
+2. Move the first one away and turn it, as if it hung from its line.
+3. Use Rigid lines with Collision on, and the Bounding box shape.
+4. Set Bounciness to 1, and Friction, Drag and Spin damping to 0. Give narrow layers more Density, so they all weigh the same.
 
 ### Path nodes
 
@@ -888,6 +901,8 @@ To bring a title back to its layout, copy the first physics key of each layer, p
 |---|---|
 | Attack, Decay | Seconds to full color and back |
 | Color Mode | Solid, or a gradient that runs once from the hit to the end of the decay |
+
+The bodies that move flash. In Body properties, **Flash** turns it on for the ones that don't, like a bumper, and off for any body.
 
 Each body also has an **Impact** slider, from 0 to 100, to link anything else.
 

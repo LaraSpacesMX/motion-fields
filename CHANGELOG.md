@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.6.1
+
+- Pendulums: with a rigid line each body turns with it. A row of them can pass a hit from end to end.
+- Impact color: bodies that don't move can flash too, and any body can be left out.
+- Bento: Fixed corners, a third way to put one picture across all the cells. Each part stretches with its cell, without a limit.
+- Bounciness goes up to 2, to throw bodies back like a bumper.
+- Demos: Pinball is new. Pendulums, Chain and One picture, many windows changed.
+
 ## 1.6.0
 
 - Soft bodies in Physics: each body is Hard or Soft, and both collide with each other. Softness, Volume and Recovery for each one. Shapes and text get keys in their paths. Images, video and compositions get a Bezier Warp.

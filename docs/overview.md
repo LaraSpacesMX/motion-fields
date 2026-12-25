@@ -105,7 +105,7 @@ Cells and circles that share their room, live.
 |---|---|
 | ![56 Move the edges](img/56.gif)<br>**56 Move the edges**<br>One edge moves and the cells next to it adapt. <br>[Reference](reference.md#edges) | ![57 Circles that make room](img/57.gif)<br>**57 Circles that make room**<br>When one grows, the others give it room. <br>[Reference](reference.md#circles) |
 | ![58 Focus](img/58.gif)<br>**58 Focus**<br>One cell grows and the others make room. <br>[Reference](reference.md#focus-and-grow) | ![59 Rows and columns that slide](img/59.gif)<br>**59 Rows and columns that slide**<br>What leaves one side comes back on the other. <br>[Reference](reference.md#slide) |
-| ![60 One picture, many windows](img/60.gif)<br>**60 One picture, many windows**<br>The edges move, the image only changes its scale. <br>[Reference](reference.md#one-picture-across-all-the-cells) | ![61 Cells that grow with a Field](img/61.gif)<br>**61 Cells that grow with a Field**<br>Cells are larger where the Field goes. <br>[Reference](reference.md#focus-and-grow) |
+| ![60 One picture, many windows](img/60.gif)<br>**60 One picture, many windows**<br>Every part of the image follows the corners of its window. <br>[Reference](reference.md#one-picture-across-all-the-cells) | ![61 Cells that grow with a Field](img/61.gif)<br>**61 Cells that grow with a Field**<br>Cells are larger where the Field goes. <br>[Reference](reference.md#focus-and-grow) |
 | ![62 Around a ring](img/62.gif)<br>**62 Around a ring**<br>Every handle follows its arc or its radius. <br>[Reference](reference.md#ring-1) | ![63 Type that fits](img/63.gif)<br>**63 Type that fits**<br>Letters stretch with their cells, up to a limit. <br>[Reference](reference.md#content) |
 
 ## Soft bodies and balloons
@@ -125,13 +125,14 @@ Cells and circles that share their room, live.
 | ![18 Field Force](img/18.gif)<br>**18 Field Force**<br>A Field attracts bodies as it passes. <br>[Fields as forces](reference.md#fields-as-forces) | ![19 Slow Motion Field](img/19.gif)<br>**19 Slow Motion Field**<br>Time slows down inside a box. <br>[Fields as forces](reference.md#fields-as-forces) |
 | ![30 Flow Along a Path](img/30.gif)<br>**30 Flow Along a Path**<br>Bodies follow a drawn curve. <br>[Fields as forces](reference.md#fields-as-forces) | ![29 Zero Gravity Orchestra](img/29.gif)<br>**29 Zero Gravity Orchestra**<br>Three sounds push bodies in space. <br>[Sound](reference.md#sound) |
 | ![20 Impact Color](img/20.gif)<br>**20 Impact Color**<br>Every hit runs through a gradient. <br>[Impact color](reference.md#impact-color) | ![21 3D Cards](img/21.gif)<br>**21 3D Cards**<br>Flat layers that tumble in 3D. <br>[3D physics](reference.md#3d-physics) |
+| ![73 Pinball](img/73.gif)<br>**73 Pinball**<br>Bumpers that throw the balls back, and flippers that follow their keys. <br>[Bodies](reference.md#bodies) |  |
 
 ## Threads
 
 | | |
 |---|---|
 | ![32 Chain](img/32.gif)<br>**32 Chain**<br>A word lands on a bar and hangs as one piece. <br>[Chain](reference.md#chain) | ![33 Text on a Path](img/33.gif)<br>**33 Text on a Path**<br>Letters ride on a hanging rope. <br>[Rope and Rail](reference.md#rope-and-rail) |
-| ![34 Pendulums](img/34.gif)<br>**34 Pendulums**<br>Each letter swings from its own point. <br>[Pendulums](reference.md#pendulums) | ![36 Double Pendulum](img/36.gif)<br>**36 Double Pendulum**<br>Two links per pendulum, and motion that never repeats. <br>[Pendulums](reference.md#pendulums) |
+| ![34 Pendulums](img/34.gif)<br>**34 Pendulums**<br>One letter hits the row and the last one leaves, again and again. <br>[Pendulums](reference.md#pendulums) | ![36 Double Pendulum](img/36.gif)<br>**36 Double Pendulum**<br>Two links per pendulum, and motion that never repeats. <br>[Pendulums](reference.md#pendulums) |
 | ![35 Path Nodes](img/35.gif)<br>**35 Path Nodes**<br>A line that only bends at the points of its path. <br>[Path nodes](reference.md#path-nodes) |  |
 
 ## All together
