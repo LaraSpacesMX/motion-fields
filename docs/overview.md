@@ -3,6 +3,7 @@
 Motion Fields has four panels.
 
 - **Motion Fields** adds Fields: areas that move, turn, scale, fade or color the layers inside them. They stay live, and you animate them in After Effects.
+- **Rigs**, in the same panel, blend saved states of any layer with a slider or a pad.
 - **Motion Fields Cloner** repeats layers in lines, circles, grids, paths, shapes and volumes, and keeps them live.
 - **Motion Fields Bento** makes layouts of cells that share their edges, or circles that share a container. Move one and the others adapt.
 - **Motion Fields Physics** simulates gravity, collisions and threads, and writes the result as a few keys.
@@ -22,6 +23,8 @@ They work together. A Field can move a whole grid of clones, carry letters gentl
 | React to sound | Audio signal, Audio Field |
 | Repeat layers in a pattern | Cloner |
 | Fill a word or a shape with small pieces | Cloner, Shape |
+| Go between several poses or designs with one handle | Rigs |
+| Control many values with one slider | Rigs, Slider |
 | Clone onto places I arranged by hand | Cloner, Shape, several layers selected |
 | Make a layout whose cells move and resize together | Bento |
 | Turn a grid I already have into a live one | Bento, Selected layers or Guides |
@@ -41,7 +44,7 @@ They work together. A Field can move a whole grid of clones, carry letters gentl
 5. **Add physics, if needed.** Load the layers, set bodies and threads, then **Render keys**.
 6. **Finish.** Edit the keys by hand, or **Bake** the Fields.
 
-Every example below is a composition with the same number: 01 to 36 in the demo project, 37 to 55 in the Cloner demo project, 56 to 63 in the Bento demo project.
+Every example below is a composition with the same number: 01 to 36 in the demo project, 37 to 55 in the Cloner demo project, 56 to 63 in the Bento demo project, 64 to 66 in the Rigs demo project.
 
 ## Shapes of influence
 
@@ -64,6 +67,15 @@ Each type decides where a Field acts.
 | ![26 Stacking](img/26.gif)<br>**26 Stacking**<br>A Ring moves the dots, a Map colors them. <br>[Stacking Fields](reference.md#stacking-fields) | ![11 Orient](img/11.gif)<br>**11 Orient**<br>Every layer aims at a point. <br>[Orient](reference.md#what-happens-to-the-layers) |
 | ![27 Field Motion](img/27.gif)<br>**27 Field Motion**<br>The Field drags layers the way it moves. <br>[Direction](reference.md#direction) | ![31 Video Vectors](img/31.gif)<br>**31 Video Vectors**<br>A moving noise carries the arrows away from their starting points. <br>[Drift](reference.md#drift) |
 | ![12 3D Layers](img/12.gif)<br>**12 3D Layers**<br>Cards that flip in space. <br>[3D](reference.md#3d-fields) | ![13 Any Layer](img/13.gif)<br>**13 Any Layer**<br>One Field over five kinds of layer. <br>[Layer types](reference.md#layer-types) |
+
+## Rigs
+
+One handle that blends saved states of any layer.
+
+| | |
+|---|---|
+| ![64 One pad, four posters](img/64.gif)<br>**64 One pad, four posters**<br>Four poses of the same layers, and everything between them. <br>[Reference](reference.md#rigs) | ![65 Shapes on a slider](img/65.gif)<br>**65 Shapes on a slider**<br>Five states in a row, with a stop at each one. <br>[Reference](reference.md#the-rigs-tab) |
+| ![66 Three directions](img/66.gif)<br>**66 Three directions**<br>Turn on X, size on Y and distance on Z. <br>[Reference](reference.md#the-rigs-tab) | |
 
 ## Clones
 

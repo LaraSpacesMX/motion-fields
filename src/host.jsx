@@ -63,7 +63,7 @@ var MF = (function () {
     if (cloneOf(L)) return rigClone(c, L); N = c.layers.addNull(); N.source.name = N.name = L.name + " Control"; N.threeDLayer = true; N.moveBefore(L); if (q) N.setParentWithJump(q); tf(N, "Anchor Point").setValue([50, 50, 0]); tf(N, "Position").setValue(v); L.parent = N; return N;
   }
   function target(L, make) { if (!isModel(L)) return L; if (L.parent && modelOf(L.parent)) return L.parent; return make ? rig(L) : L; }
-  function usable(L) { return (L instanceof AVLayer || L instanceof ShapeLayer || L instanceof TextLayer) && (!L.nullLayer || !!modelOf(L)) && !isField(L) && !isThread(L) && !isCloner(L) && !bentoPart(L); }
+  function usable(L) { return (L instanceof AVLayer || L instanceof ShapeLayer || L instanceof TextLayer) && (!L.nullLayer || !!modelOf(L)) && !isField(L) && !isThread(L) && !isCloner(L) && !bentoPart(L) && !rigPart(L); }
   function picked(c, make) { var o = [], i, k, L, on, S = []; for (i = 0; i < c.selectedLayers.length; i++) { L = c.selectedLayers[i]; if (isCloner(L)) S = S.concat(kids(L)); else S.push(L); } for (i = 0; i < S.length; i++) { L = target(S[i], make); on = false; for (k = 0; k < o.length; k++) if (o[k].index === L.index) on = true; if (!on) o.push(L); } return o; }
   var checked = {};
   function expr(p, s) { if (p.expression !== s) p.expression = s; if (s && !checked[p.matchName + s.length]) { checked[p.matchName + s.length] = 1; var m = ""; try { p.valueAtTime(0, false); } catch (e) { m = e.message; } m = p.expressionError || m; if (m) fail("Expression error on " + p.name + ": " + m.substr(0, 200)); } }
@@ -168,7 +168,7 @@ var MF = (function () {
     for (i = 1; i <= n; i++) expr(ensure(L, "Field Signal " + i, "ADBE Point3D Control").property(1), fill(X.signal, n, i)); while (find(L, "Field Signal " + i)) { drop(L, "Field Signal " + i); i++; }
     expr(ensure(L, "Field Offset", "ADBE Point3D Control").property(1), fill(X.offset, n)); expr(ensure(L, "Field Rotation", "ADBE Point3D Control").property(1), fill(X.rotation, n)); expr(ensure(L, "Field Orient", "ADBE Point3D Control").property(1), fill(X.orient, n)); expr(ensure(L, "Field Output", "ADBE Point3D Control").property(1), fill(X.output, n)); expr(ensure(L, "Field Color", "ADBE Color Control").property(1), fill(X.color, n));
     var Y = modelOf(L); if (Y && isMesh(Y)) { meshWire(Y, true); } else { var T = ensure(L, "Field Tint", "ADBE Tint"); for (i = 1; i <= 2; i++) expr(T.property("ADBE Tint-000" + i), X.tint); expr(T.property("ADBE Tint-0003"), X.tintAmount); }
-    expr(tf(L, "Anchor Point"), D ? X.anchor3 : X.anchor2); put(L, "Rotate Z", X.rz); if (D) { put(L, "Rotate X", X.rx); put(L, "Rotate Y", X.ry); } put(L, "Scale", modelOf(L) ? X.scale.replace("value[1]*k,value[2]]", "value[1]*k,value[2]*k]") : X.scale); put(L, "Opacity", X.opacity);
+    put(L, "Anchor Point", D ? X.anchor3 : X.anchor2); put(L, "Rotate Z", X.rz); if (D) { put(L, "Rotate X", X.rx); put(L, "Rotate Y", X.ry); } put(L, "Scale", modelOf(L) ? X.scale.replace("value[1]*k,value[2]]", "value[1]*k,value[2]*k]") : X.scale); put(L, "Opacity", X.opacity);
   }
   function layerOff(L) { var a = ["Anchor Point", "Rotate Z", "Scale", "Opacity"], i; if (L.threeDLayer) a.push("Rotate X", "Rotate Y"); for (i = 0; i < a.length; i++) { var p = tf(L, a[i]); if (/effect\("Field /.test(p.expression)) p.expression = clonePart(p.expression) ? clonePart(p.expression) + "cv;" : ""; } if (modelOf(L)) meshWire(modelOf(L), false); a = ["Field Tint", "Field Color", "Field Output", "Field Orient", "Field Rotation", "Field Offset"]; for (i = 0; i < a.length; i++) drop(L, a[i]); i = 1; while (find(L, "Field Signal " + i)) { drop(L, "Field Signal " + i); i++; } }
   // Native text: animators with Expression Selectors, one evaluation per character.
@@ -241,6 +241,7 @@ var MF = (function () {
   function recenter(L, a) { var A = tf(L, "Anchor Point"), P = tf(L, "Position"), o = A.value, p = P.value, s = tf(L, "Scale").value, r = tf(L, "Rotate Z").value * Math.PI / 180, x = (a[0] - o[0]) * s[0] / 100, y = (a[1] - o[1]) * s[1] / 100, v = [p[0] + x * Math.cos(r) - y * Math.sin(r), p[1] + x * Math.sin(r) + y * Math.cos(r)]; A.setValue(o.length > 2 ? [a[0], a[1], o[2]] : a); P.setValue(p.length > 2 ? [v[0], v[1], p[2]] : v); }
 /*CLONER*/
 /*BENTO*/
+/*RIG*/
 /*PHYS*/
 /*MORE*/
   return { api: api, run: function (f, a) { try { return str({ ok: api[f](a) }); } catch (e) { return str({ error: e.message + (e.line && !e.mf ? " (line " + e.line + ")" : "") }); } } };

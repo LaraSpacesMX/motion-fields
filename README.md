@@ -1,6 +1,6 @@
 # Motion Fields
 
-Fields, clones, bento layouts and physics for After Effects. For 2D layers, flat 3D layers and After Effects meshes.
+Fields, rigs, clones, bento layouts and physics for After Effects. For 2D layers, flat 3D layers and After Effects meshes.
 
 ![Letters float, get released by a Field, fall and flash](docs/img/22.gif)
 
@@ -11,6 +11,7 @@ Everything it creates is native. Fields, Cloners and Bentos are shape layers wit
 - **Attraction, push and aim without scripts.** The usual route is outlines, one layer per letter, a null and an `atan2` expression. Here it is a text layer and a Field.
 - **Clones that stay live.** Repeat layers in grids, circles, paths, shapes or volumes, and keyframe the pattern itself.
 - **Layouts that hold together.** Cells of different sizes share their edges: move one and the rest adapts. Draw the layout in the panel, or start from the layers and guides you already have.
+- **One handle for many values.** Pose the same layers in several ways, and a slider or a pad takes them from one to another.
 - **Everything works together.** A Field can move a whole grid of clones. It can also float a title, release it into physics, slow it down or pull it back.
 - **Keys you can edit.** A bounce is one key, not thirty.
 - **Sound and video as input.** A beat can travel through a composition as a wave, and the motion in a clip can steer other layers.
@@ -18,11 +19,11 @@ Everything it creates is native. Fields, Cloners and Bentos are shape layers wit
 ## Documentation
 
 1. [Overview](docs/overview.md): what it does, with every example and when to use it
-2. [Reference](docs/reference.md): every Field, Cloner mode, Bento control, body, force and thread
+2. [Reference](docs/reference.md): every Field, rig, Cloner mode, Bento control, body, force and thread
 
 Also: [roadmap](docs/roadmap.md) and [changelog](CHANGELOG.md).
 
-`demo/Motion Fields Demo.zip`, `demo/Motion Fields Cloner Demo.zip` and `demo/Motion Fields Bento Demo.zip` are After Effects projects with one composition for each example. The sound used in 28 and 29 is not included.
+`demo/Motion Fields Demo.zip`, `demo/Motion Fields Cloner Demo.zip`, `demo/Motion Fields Bento Demo.zip` and `demo/Motion Fields Rigs Demo.zip` are After Effects projects with one composition for each example. The sound used in 28 and 29 is not included.
 
 ## Install
 

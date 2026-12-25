@@ -1,0 +1,7 @@
+// Bentos made by version 1.4, in the open project: "old3" with three layouts and the second one in use, "old9" with one.
+function pv(L, n, t) { return R(fx(L, n).valueAtTime(t || 0, false)); } function open(n) { for (var i = 1; i <= app.project.numItems; i++) if (app.project.item(i).name === n) { C = app.project.item(i); C.openInViewer(); } }
+function all() { var s = [], i; for (i = 1; i <= C.numLayers; i++) if (/MFBC/.test(C.layer(i).comment)) s.push(C.layer(i).name.replace("Bento Cell ", "") + ":" + pv(C.layer(i), "Place") + "/" + pv(C.layer(i), "Size")); s.sort(); return s.join(" "); }
+function has(n) { try { fx(byName("Bento"), n).value; return 1; } catch (e) { return 0; } }
+T("several layouts", function () { open("old3"); var a = all(), b = run("bentoInfo").bentos[0], r = run("bentoMake", { id: b.id, tree: b.tree, x: BX.five.x, w: 1280, h: 720 }); return "many " + b.many + " at " + b.at + " kids " + b.tree.kids.length + " same " + (all() === a) + " layers " + C.numLayers + " Layout " + has("Layout") + " Stagger " + has("Stagger %") + " err " + errors() + (all() === a ? "" : "\r\n" + a + "\r\n" + all()); });
+T("one layout", function () { open("old9"); var a = all(), b = run("bentoInfo").bentos[0], r = run("bentoMake", { id: b.id, tree: b.tree, x: BX.nine.x, w: 1280, h: 720 }); return "many " + b.many + " first width " + R(b.tree.w[0]) + " cells " + r.cells + " made " + r.made + " slide " + fx(byName("Bento Edge 2.1"), "Slide").value + " Layout " + has("Layout") + " err " + errors(); });
+OUT.join("\r\n");

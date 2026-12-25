@@ -4,9 +4,11 @@ New here? Start with the [overview](overview.md).
 
 **Fields:** [Panel](#the-motion-fields-panel) · [Types](#field-types) · [Results](#what-happens-to-the-layers) · [Strength](#shaping-the-strength) · [Color](#color) · [Direction](#direction) · [Drift](#drift) · [Stacking](#stacking-fields) · [Bake](#bake) · [3D](#3d-fields) · [Layer types](#layer-types) · [Sound](#sound)
 
+**Rigs:** [Tab](#the-rigs-tab) · [With everything else](#rigs-and-everything-else)
+
 **Cloner:** [Panel](#the-cloner-panel) · [Modes](#modes) · [Fixed and scatter](#fixed-and-scatter) · [Align](#align) · [Every clone](#changing-every-clone) · [Sources](#sources) · [Text](#text-on-each-clone) · [Time](#time) · [Fields and physics](#fields-and-physics-on-clones) · [Bake and release](#bake-and-release)
 
-**Bento:** [Panel](#the-bento-panel) · [Your own grid](#from-your-own-grid) · [Edges](#edges) · [Circles](#circles) · [Ring](#ring-1) · [Slide](#slide) · [Focus and grow](#focus-and-grow) · [Content](#content) · [Layouts](#layouts) · [Values](#values-for-other-properties)
+**Bento:** [Panel](#the-bento-panel) · [Your own grid](#from-your-own-grid) · [Edges](#edges) · [Circles](#circles) · [Ring](#ring-1) · [Slide](#slide) · [Focus and grow](#focus-and-grow) · [Content](#content) · [Values](#values-for-other-properties)
 
 **Physics:** [Panel](#the-physics-panel) · [Bodies](#bodies) · [Start](#when-physics-starts) · [Forces](#fields-as-forces) · [Threads](#threads) · [Keys](#keys) · [Impact color](#impact-color) · [3D](#3d-physics)
 
@@ -272,6 +274,56 @@ Fields work on flat 3D layers. Circle becomes a sphere, Ring a hollow sphere and
 Use it in an [Audio Field](#audio), or link Level to anything with the pick whip.
 
 For sound inside a precomp, run Convert Audio to Keyframes in After Effects, select the null it makes and click Make audio signal. The level is the volume of the whole file. To separate instruments, use one file for each.
+
+# Rigs
+
+![Four poses of the same layers, and everything between them](img/64.gif)
+
+A rig blends saved states of any layer. You pose the layers once per state, and one handle takes them from any state to any other.
+
+## The Rigs tab
+
+It is the second tab of the Motion Fields panel.
+
+![The Rigs tab](img/panel-rigs.png)
+
+1. Select the layers and choose a rig.
+2. Click a state in the panel. The layers show that state alone. Change them in After Effects: move, turn, scale, colors, effects, paths.
+3. Click the next state and repeat. What you changed is kept. There is no save button.
+4. Click **Done**. Drag the handle in the composition, or the dot in the panel. Keyframe the Position of the handle to animate it.
+
+| Rig | States |
+|---|---|
+| Slider | 2 to 9 in a row. Add state and Remove state change how many |
+| XY pad | 4 corners. **Center** adds a fifth |
+| XYZ pad | 8 corners: 1 to 4 in front, 5 to 8 at the back. A second handle moves the depth |
+
+| Action | What it does |
+|---|---|
+| Blend | Linear, or Smooth, which slows down near each state |
+| Add layers, Take out | Changes which layers belong to the rig. The ones taken out stay as they look |
+| Select handle, Select layers | Selects them in the timeline |
+| Follow audio signal | The first direction follows the Level of the selected [audio signal](#sound) |
+| Remove rig | Removes it. The layers stay as they look |
+
+A rig only takes what differs between states. It can drive Transform, effects, colors, masks, the contents of shape layers, cameras and lights.
+
+![Five states in a row](img/65.gif)
+
+- Paths blend point by point when they have the same number of points. Otherwise the nearest state wins.
+- Menus and checkboxes do not blend: the nearest state wins.
+- Properties with keyframes or with an expression of yours stay out, and the panel says how many.
+- An effect added while a state is open belongs to all of them. Change its values in another state to blend them.
+
+![Turn on X, size on Y and distance on Z](img/66.gif)
+
+## Rigs and everything else
+
+A rig can drive Fields, Cloners and Bentos, because their controls are effects like any other: select the Field and choose a rig. It can also drive the handle of another rig.
+
+A Field can act on layers that follow a rig. The Field works on what the rig gives. Bake keeps both.
+
+**X %**, **Y %** and **Z %** in the rig layer hold the values. Keyframe them, or link them to anything with the pick whip: the handle shows where they are. **Pad Width** and **Pad Height** change the size of the pad.
 
 # Cloner
 
@@ -644,10 +696,6 @@ Three controls of the Bento move the picture in all the cells at once: **Picture
 
 Content needs After Effects 2023 or later. Masks are not considered when measuring a layer.
 
-## Layouts
-
-Under **More than one layout**, **Add** copies the current one so you can change the copy. **Layout** in Effect Controls goes from one to the next: 1.5 is halfway. **Animate to next** adds the two keys. **Stagger %** makes the cells start one after another. Between two very different layouts, cells pass over each other.
-
 ## Values for other properties
 
 Each cell writes its real place and size in Effect Controls, in **Place** and **Size**: width, height and area as a percentage of the whole. Use the pick whip to drive anything with them. For the angle of the diagonal:
@@ -810,7 +858,9 @@ Each affected layer has a Layer Control per Field and expressions that read them
 
 Clones are parented to their Cloner and read its controls directly. Each one works out its own place from its number, so nothing is stored frame by frame. The list of sources is kept in the comment of the Cloner layer, and the number of each clone in its own comment: do not delete them.
 
-The cells of a Bento read the handles of their edges, from the outside in. In Circles, one path in the Bento layer works out all the places, and each cell reads its own. The layouts are kept in the comment of the Bento layer, and the number of each cell in its own comment.
+The cells of a Bento read the handles of their edges, from the outside in. In Circles, one path in the Bento layer works out all the places, and each cell reads its own. The layout is kept in the comment of the Bento layer, and the number of each cell in its own comment.
+
+The states of a rig are written in the expression of each property it drives. The rig layer works out how much of each state there is, and every property reads that.
 
 2D physics uses Planck, a Box2D port. Flat 3D layers use Rapier. 100 pixels are one meter.
 
@@ -823,6 +873,7 @@ Keys use 33.33 % influence. With that value the curve between two keys is a cubi
 - Up to about 300 live clones stay comfortable. With 1,000, making them takes a while and previews are slow. Bake or Release them when the arrangement is final.
 - Clones do not notice changes in their source. Click Rebuild.
 - A Bento is comfortable up to about 30 cells. Rename its layers by hand, not with a script: After Effects only updates expressions when you rename by hand. Any change in the panel repairs them.
+- A state can only be opened in the panel, but a finished rig works without the extension.
 - Physics does not move letters inside a text layer. Use Split letters.
 - Rendering physics replaces expressions on Position.
 - If a parent is scaled unevenly and rotated, the result is approximate.

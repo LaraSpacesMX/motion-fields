@@ -54,7 +54,7 @@
     if (!x) return; g = R.addProperty("ADBE Vector Group"); g.name = "Points"; v = R.property(R.numProperties).property("ADBE Vectors Group"); v.addProperty("ADBE Vector Shape - Group"); v.addProperty("ADBE Vector Graphic - Fill"); v.property(2).property("ADBE Vector Fill Color").setValue(red); expr(v.property(1).property("ADBE Vector Shape"), x);
   }
   // ----- Clones -----
-  function plain(L) { return !L.nullLayer && !bentoPart(L) && !isField(L) && !isThread(L) && !cloneOf(L) && (L instanceof AVLayer || L instanceof ShapeLayer || L instanceof TextLayer || isMesh(L)); }
+  function plain(L) { return !L.nullLayer && !bentoPart(L) && !rigPart(L) && !isField(L) && !isThread(L) && !cloneOf(L) && (L instanceof AVLayer || L instanceof ShapeLayer || L instanceof TextLayer || isMesh(L)); }
   // Width and height of a mesh, around its center.
   function meshRect(L) { var o = L.parametricMeshOptions, m = {}, k, w, h; for (k = 1; k <= o.numProperties; k++) m[o.property(k).matchName.replace(/^ADBE |Strm$/g, "")] = o.property(k).value; k = m.SphereRadius || m.CylinderRadius || Math.max(m.ConeTopRadius || 0, m.ConeBottomRadius || 0) || (m.TorusRingRadius ? m.TorusRingRadius + m.TorusPipeRadius : 0); w = k ? k * 2 : m.CubeWidth || m.PlaneWidth || 200; h = k ? m.CylinderHeight || m.ConeHeight || (m.TorusRingRadius ? m.TorusPipeRadius * 2 : k * 2) : m.CubeHeight || 20; return { left: -w / 2, top: -h / 2, width: w, height: h }; }
   function sizeOf(c, L) {
@@ -65,7 +65,7 @@
   function hasTime(L) { try { return !!L.source && !L.nullLayer && L.canSetTimeRemapEnabled && (L.source instanceof CompItem || (L.source.mainSource && !L.source.mainSource.isStill && !(L.source.mainSource instanceof SolidSource))); } catch (e) { return false; } }
   // Expression of a clone, with or without a Field after it. `value` of the Field becomes what the Cloner gives.
   function clonePart(s) { var m = "var cv=MFC(value);\n", k = s.indexOf(m), z; if (k < 0) { m = "var cv=value;\n"; k = s.indexOf(m); } return k < 0 ? "" : s.substr(0, k + m.length); }
-  function put(L, n, s) { var p = tf(L, n), h = cloneOf(L) || /MFB[CI]\[/.test(L.comment) ? clonePart(p.expression) : ""; expr(p, h ? h + (s ? s.replace(/(^|[^.\w])value\b/g, "$1cv") : "cv;") : s); }
+  function put(L, n, s) { var p = tf(L, n), h = cloneOf(L) || /MFB[CI]\[/.test(L.comment) || p.expression.indexOf("// Motion Fields Rig") === 0 ? clonePart(p.expression) : ""; expr(p, h ? h + (s ? s.replace(/(^|[^.\w])value\b/g, "$1cv") : "cv;") : s); }
   function setClone(p, s) { var x = p.expression, h = clonePart(x), rest = h ? x.substr(h.length) : ""; expr(p, s + (rest && rest !== "cv;" ? rest : "cv;")); }
   // Physics and Bake write keys over what the Cloner does: the clone stops following it, and can go back.
   function hold(L, on) { var n = ["Position", "Rotate Z", "Rotate X", "Rotate Y", "Orientation"], i, p; for (i = 0; i < n.length; i++) { p = tf(L, n[i]); if (!p || (n[i] === "Position" && p.dimensionsSeparated)) continue; var s = p.expression, r = on ? s.replace("var cv=MFC(value);\n", "var cv=value;\n") : s.replace("var cv=value;\n", "var cv=MFC(value);\n"); if (r !== s) p.expression = r; } }

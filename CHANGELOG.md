@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.5.0
+
+- Rigs: a new tab in the Motion Fields panel. A slider, an XY pad or an XYZ pad blends saved states of any layer. Click a state, change the layers, click the next one.
+- They drive Transform, effects, colors, masks, shape contents, cameras and lights, and also Fields, Cloners and Bentos.
+- The handle can be keyframed, or follow an audio signal.
+- Removed: several layouts in one Bento. The ones made in 1.4 keep working. If you change one in the panel, the layout in use stays.
+
 ## 1.4.2
 
 - Bento: a fourth panel that makes layouts of cells that share their edges. Move one handle and the rest adapts, free or in proportion. Every handle only moves along its axis, its arc or its radius.

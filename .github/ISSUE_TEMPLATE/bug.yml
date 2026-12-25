@@ -4,7 +4,7 @@ labels: [bug]
 body:
   - type: input
     id: version
-    attributes: { label: Versions, description: "Motion Fields, After Effects and operating system", placeholder: "Motion Fields 1.4.2, After Effects 2027, macOS 26" }
+    attributes: { label: Versions, description: "Motion Fields, After Effects and operating system", placeholder: "Motion Fields 1.5.0, After Effects 2027, macOS 26" }
     validations: { required: true }
   - type: textarea
     id: steps
