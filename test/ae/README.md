@@ -7,4 +7,5 @@ Run `bash test/ae/build.sh` from the repository root, then `node dist/run2.mjs t
 - `demolib.jsx`: palette, type and helpers of every demo. `cloner/job.mjs` joins it to the script
 - `demo.jsx`, `jobs.mjs`, `demo2.jsx`, `demo3.jsx`, `shots.jsx`: build the Fields and Physics demo and its frames
 - `beat.jsx`: numbers of the Beat Grid and the Envelope, joined after the host code. `beat/`: `job.mjs` joins the demo with its hits, `e2e.mjs` runs the real tab against After Effects
+- `web/`: Palette, Web, Trails and Presets. `job.mjs` joins the host, the expressions, the included presets and a script: `a1.jsx` and `a2.jsx` check numbers, `a3.jsx` uses every included preset in a vertical composition, `speed.jsx` measures, `presets.jsx` reads the included presets out of the demos. `e2e.mjs` runs the real tabs against After Effects
 - `cloner/`: the Cloner. `job.mjs` joins the host, the expressions and a test (`a1.jsx` to `a8.jsx`), `keysjob.mjs` works out keys and places, `e2e.mjs` runs the real panel against After Effects, `same.jsx` compares two versions of the host, `demo*.jsx` and `shots.jsx` build the Cloner demo

@@ -1,5 +1,19 @@
 # Changelog
 
+## 1.9.0
+
+- Trails: the path that a layer or a clone leaves behind, as an ordinary stroke, in frames, in beats or since the start. Keep as path turns it into a fixed path that a Cloner can follow.
+- Presets: a Cloner with its Fields, Palette, Envelopes, rigs, Webs and trails, saved as a file and ready for other layers and other formats. 16 are included.
+- Two examples of trails.
+
+## 1.8.0
+
+- Palette: up to 10 colors on a null, for clones and for ordinary layers. In order, at random with exact amounts, by row, column, source or Field, or as a gradient. The colors can move with an Envelope.
+- Web: lines between clones or layers, near, nearest, in sequence or back to one point, with fade, sag and reveal. Spider web rings are an option.
+- The Cloner panel has tabs.
+- Changing the mode of a Cloner keeps the controls made by an Envelope and the delay in beats.
+- Two examples of lines.
+
 ## 1.7.0
 
 - Signals: a new tab in the Motion Fields panel.

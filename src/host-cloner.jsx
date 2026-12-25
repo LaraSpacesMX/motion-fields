@@ -43,7 +43,7 @@
   // Controls of another mode are removed; the ones both modes share keep their value and keys.
   function controls(K, m, D, z, was, timed) {
     var S = spec(m, D, z), i, k, e, own = {}; for (i = S.length - 1; i >= 0; i--) if (!timed && /^Time /.test(S[i][0])) S.splice(i, 1); for (i = 0; i < S.length; i++) own[S[i][0]] = 1;
-    for (i = fxs(K).numProperties; i >= 1; i--) { e = fxs(K).property(i); if (!own[e.name] || (was && was !== m && /^(Step Position|Distribute|Spacing.*|Form|Plane)$/.test(e.name))) e.remove(); }
+    for (i = fxs(K).numProperties; i >= 1; i--) { e = fxs(K).property(i); k = e.name; if (k.indexOf("Palette") === 0 || k.indexOf("Beat - ") === 0 || k.indexOf(" in Beats") > 0) continue; if (!own[e.name] || (was && was !== m && /^(Step Position|Distribute|Spacing.*|Form|Plane)$/.test(e.name))) e.remove(); }
     for (i = 0; i < S.length; i++) { if (find(K, S[i][0])) continue; if (S[i][1] instanceof Array) menu(K, S[i][0], S[i][1], S[i][2]); else control(K, S[i][0], S[i][1] || "ADBE Slider Control", S[i][2]); }
     for (i = 0; i < S.length; i++) { e = find(K, S[i][0]); if (e.propertyIndex !== i + 1) e.moveTo(i + 1); }
   }
@@ -54,7 +54,7 @@
     if (!x) return; g = R.addProperty("ADBE Vector Group"); g.name = "Points"; v = R.property(R.numProperties).property("ADBE Vectors Group"); v.addProperty("ADBE Vector Shape - Group"); v.addProperty("ADBE Vector Graphic - Fill"); v.property(2).property("ADBE Vector Fill Color").setValue(red); expr(v.property(1).property("ADBE Vector Shape"), x);
   }
   // ----- Clones -----
-  function plain(L) { return !L.nullLayer && !bentoPart(L) && !rigPart(L) && !isField(L) && !isThread(L) && !cloneOf(L) && (L instanceof AVLayer || L instanceof ShapeLayer || L instanceof TextLayer || isMesh(L)); }
+  function plain(L) { return !L.nullLayer && !bentoPart(L) && !rigPart(L) && !isField(L) && !isThread(L) && !isWeb(L) && !isTrail(L) && !cloneOf(L) && (L instanceof AVLayer || L instanceof ShapeLayer || L instanceof TextLayer || isMesh(L)); }
   // Width and height of a mesh, around its center.
   function meshRect(L) { var o = L.parametricMeshOptions, m = {}, k, w, h; for (k = 1; k <= o.numProperties; k++) m[o.property(k).matchName.replace(/^ADBE |Strm$/g, "")] = o.property(k).value; k = m.SphereRadius || m.CylinderRadius || Math.max(m.ConeTopRadius || 0, m.ConeBottomRadius || 0) || (m.TorusRingRadius ? m.TorusRingRadius + m.TorusPipeRadius : 0); w = k ? k * 2 : m.CubeWidth || m.PlaneWidth || 200; h = k ? m.CylinderHeight || m.ConeHeight || (m.TorusRingRadius ? m.TorusPipeRadius * 2 : k * 2) : m.CubeHeight || 20; return { left: -w / 2, top: -h / 2, width: w, height: h }; }
   function sizeOf(c, L) {
@@ -105,7 +105,8 @@
   }
   function same(T, L) { if (!(L instanceof TextLayer) || find(T, "Field Offset")) return true; var a = T.property("ADBE Text Properties").property("ADBE Text Document").value, b = L.property("ADBE Text Properties").property("ADBE Text Document").value; return a.text === b.text && a.font === b.font; }
   function attachAll(c, T, F, mode) {
-    var first = {}, i, j, x, k, ids = [], out = [], L; for (i = 0; i < T.length; i++) ids.push(T[i].id); for (i = 0; i < ids.length; i++) { L = byId(c, ids[i]); x = cloneOf(L); k = x && L.parent ? L.parent.id + "/" + x.s : ""; if (k && first[k] && fxs(L).numProperties === 0 && !L.nullLayer && !tf(L, "Position").numKeys && !tf(L, "Position").dimensionsSeparated && same(first[k], L)) { out.push(graft(c, first[k], L)); continue; } var clean = fxs(L).numProperties === 0; for (j = 0; j < F.length; j++) attach(c, L, F[j], mode); out.push(L); if (k && clean && !first[k] && !L.nullLayer) first[k] = L; } return out;
+    var first = {}, i, j, x, k, ids = [], out = [], L; for (i = 0; i < T.length; i++) ids.push(T[i].id); for (i = 0; i < ids.length; i++) { L = byId(c, ids[i]); x = cloneOf(L); k = x && L.parent ? L.parent.id + "/" + x.s : ""; if (k && first[k] && fxs(L).numProperties === 0 && !L.nullLayer && !tf(L, "Position").numKeys && !tf(L, "Position").dimensionsSeparated && same(first[k], L)) { out.push(graft(c, first[k], L)); continue; } var clean = fxs(L).numProperties === 0; for (j = 0; j < F.length; j++) attach(c, L, F[j], mode); out.push(L); if (k && clean && !first[k] && !L.nullLayer) first[k] = L; }
+    var done = {}; for (k in first) if (first.hasOwnProperty(k)) { L = byId(c, parseInt(k, 10)); if (!L || !isCloner(L) || done[L.id]) continue; done[L.id] = 1; x = data(L); if (x.paint) inkCloner(c, L, x); } return out;
   }
   // Sources stay as hidden models. A Cloner used as a source hides its clones too.
   function rest(L, on) { var a = kids(L), i; L.enabled = on; L.shy = !on; for (i = 0; i < a.length; i++) { a[i].enabled = on; a[i].shy = true; } }
@@ -128,7 +129,7 @@
     for (i = 0; i < have.length; i++) { L = have[i]; if (!L || mark(L)) continue; if (L.threeDLayer !== D && !isMesh(L)) L.threeDLayer = D; wireClone(c, K, L, x, spots ? spots[i] || [0, 0, 0, 0, 0, 0] : cloneOf(L).q); }
     for (i = 0; i < made.length; i++) { L = have[made[i]]; var l = keep[made[i]] || link; if (l && l.length && !isCloner(L)) { if (isMesh(L)) { L = rigClone(c, L); have[made[i]] = L; } setLinks(c, L, l); wire(c, L, L instanceof TextLayer && !D && !find(L, "Field Offset") && !!animator(L, "MF Position") ? "char" : "layer"); if (find(L, "Seed")) find(L, "Seed").property(1).setValue(made[i] + 1); } else if (!l && links(L).length && find(L, "Field Offset")) wire(c, L); }
     if (all) { delete d.push; for (i = 0; i < moved.length; i++) if (moved[i] && have[i] && shove(have[i], moved[i])) d.push = 1; }
-    d.count = want.length; d.kind = x.kind; data(K, d); var tp = ensure(K, "Clone Place", "ADBE Point3D Control"); tp.property(1).expression = "[0,0,0]/*" + x.position + "*/"; tp.property(1).expressionEnabled = false;
+    d.count = want.length; d.kind = x.kind; data(K, d); if (d.paint) inkCloner(c, K, d); var tp = ensure(K, "Clone Place", "ADBE Point3D Control"); tp.property(1).expression = "[0,0,0]/*" + x.position + "*/"; tp.property(1).expressionEnabled = false;
     return { made: made.length, cut: cut, count: want.length, kind: kind(K, d) };
   }
   function dress(c, K, d, was, x, spots) { // controls, drawing and clones for the mode in d
@@ -169,7 +170,7 @@
       for (i = 0; i < a.length; i++) {
         L = a[i]; if (tf(L, "Opacity").valueAtTime(t, false) <= 0 && tf(L, "Opacity").value > -1 && val2(L, t)) { gone(c, L); continue; }
         for (k = 0; k < n.length; k++) { p = tf(L, n[k]); if (!p || (!L.threeDLayer && k > 3) || (k === 0 && p.dimensionsSeparated)) continue; h = clonePart(p.expression); if (!h) continue; var rest = p.expression.substr(h.length); if (rest !== "cv;") p.expression = h + "cv;"; v = p.valueAtTime(t, false); p.expression = ""; while (p.numKeys) p.removeKey(p.numKeys); p.setValue(v); if (rest !== "cv;") p.expression = rest.replace(/\bcv\b/g, "value"); }
-        if (modelOf(L)) { p = tf(modelOf(L), "Opacity"); v = p.valueAtTime(t, false); p.expression = ""; p.setValue(v); } L.comment = L.comment.replace(/\s*MFC\[[^\]]*\]/, "").replace(/\s*MFCP\[[^\]]*\]/, "").replace(/\s*MFC[TB]/g, ""); L.setParentWithJump(N); L.shy = false; out++;
+        if (modelOf(L)) { p = tf(modelOf(L), "Opacity"); v = p.valueAtTime(t, false); p.expression = ""; p.setValue(v); } if (o.paint) inkOff(L, true); L.comment = L.comment.replace(/\s*MFC\[[^\]]*\]/, "").replace(/\s*MFCP\[[^\]]*\]/, "").replace(/\s*MFC[TB]/g, ""); L.setParentWithJump(N); L.shy = false; out++;
       } K.remove(); for (i = 0; i < o.src.length; i++) { L = byId(c, o.src[i].id); if (L) L.shy = false; } return { layers: out, group: N.name };
     }); });
   };

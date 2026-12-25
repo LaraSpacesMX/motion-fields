@@ -1,0 +1,4 @@
+// Joins the host code, the expressions and a script: node dist/webjob.mjs <script.jsx> <out.jsx>
+import fs from 'fs'; import { WEB } from '../../../src/web.js'; import { kindExpr } from '../../../src/cloner.js'; import { host } from '../../../src/hostbuild.mjs';
+const X = {}; for (const m of ['Linear', 'Radial', 'Grid', 'Honeycomb', 'Path', 'Primitive']) { X[m + 2] = kindExpr(m, false); X[m + 3] = kindExpr(m, true); }
+fs.writeFileSync(process.argv[3], host() + '\nvar KX=' + JSON.stringify(X) + ',WX=' + JSON.stringify(WEB) + ',PRE=' + JSON.stringify(JSON.parse(fs.readFileSync('presets/index.json', 'utf8')).map(p => ({ name: p.name, kind: p.preset.kind, d: p.preset.main.three ? 3 : 2, preset: JSON.stringify(p.preset) }))) + ';\n' + ['test/ae/cloner/lib.jsx', 'test/ae/demolib.jsx', 'test/ae/web/lib.jsx', ...process.argv[2].split(',')].map(f => fs.readFileSync(f, 'utf8')).join('\n'));

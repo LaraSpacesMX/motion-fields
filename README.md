@@ -14,6 +14,9 @@ Everything it creates is native. Fields, Cloners and Bentos are shape layers wit
 - **One handle for many values.** Pose the same layers in several ways, and a slider or a pad takes them from one to another.
 - **Soft bodies.** Shapes, type and pictures squash, bend and get their form back, next to hard ones. They can also grow until they fill the frame.
 - **Balloon.** Shapes and letters that swell and fold, all flat. Every point of the path is a fold. Light is optional.
+- **One palette for everything.** Up to 10 colors on a null, with an amount for each. Change one and every clone follows.
+- **Lines that follow.** Webs between clones, and trails that become paths.
+- **Presets.** Save a whole arrangement and use it on other layers, in another format.
 - **Everything works together.** A Field can move a whole grid of clones. It can also float a title, release it into physics, slow it down or pull it back.
 - **Keys you can edit.** A bounce is one key, not thirty.
 - **Sound and video as input.** A beat can travel through a composition as a wave, and the motion in a clip can steer other layers.
@@ -21,11 +24,11 @@ Everything it creates is native. Fields, Cloners and Bentos are shape layers wit
 ## Documentation
 
 1. [Overview](docs/overview.md): what it does, with every example and when to use it
-2. [Reference](docs/reference.md): every Field, rig, Cloner mode, Bento control, body, force and thread
+2. [Reference](docs/reference.md): every Field, rig, Cloner mode, palette, Bento control, body, force and thread
 
 Also: [roadmap](docs/roadmap.md) and [changelog](CHANGELOG.md).
 
-`demo/Motion Fields Demo.zip`, `demo/Motion Fields Cloner Demo.zip`, `demo/Motion Fields Bento Demo.zip`, `demo/Motion Fields Rigs Demo.zip`, `demo/Motion Fields Soft Demo.zip` and `demo/Motion Fields Signals Demo.zip` are After Effects projects with one composition for each example. The sound used in 28 and 29, and the song used in 74 to 79, are not included.
+`demo/Motion Fields Demo.zip`, `demo/Motion Fields Cloner Demo.zip`, `demo/Motion Fields Bento Demo.zip`, `demo/Motion Fields Rigs Demo.zip`, `demo/Motion Fields Soft Demo.zip`, `demo/Motion Fields Signals Demo.zip` and `demo/Motion Fields Lines Demo.zip` are After Effects projects with one composition for each example. The sound used in 28 and 29, and the song used in 74 to 79, are not included.
 
 Music in 74 to 79: Kaytranada Type Beat "Posh", by [Wonderlust Beats](https://www.youtube.com/@WonderlustBeats), free for non-profit use. [Listen to it](https://www.youtube.com/watch?v=Q4AYzBhttOk).
 

@@ -10,6 +10,8 @@ New here? Start with the [overview](overview.md).
 
 **Cloner:** [Panel](#the-cloner-panel) · [Modes](#modes) · [Fixed and scatter](#fixed-and-scatter) · [Align](#align) · [Every clone](#changing-every-clone) · [Sources](#sources) · [Text](#text-on-each-clone) · [Time](#time) · [Fields and physics](#fields-and-physics-on-clones) · [Bake and release](#bake-and-release)
 
+**Palette, lines and presets:** [Palette](#palette) · [Web](#web) · [Trails](#trails) · [Presets](#presets)
+
 **Bento:** [Panel](#the-bento-panel) · [Your own grid](#from-your-own-grid) · [Edges](#edges) · [Circles](#circles) · [Ring](#ring-1) · [Slide](#slide) · [Focus and grow](#focus-and-grow) · [Content](#content) · [Values](#values-for-other-properties)
 
 **Physics:** [Panel](#the-physics-panel) · [Bodies](#bodies) · [Soft bodies](#soft-bodies) · [Grow](#grow) · [Start](#when-physics-starts) · [Forces](#fields-as-forces) · [Threads](#threads) · [Keys](#keys) · [Impact color](#impact-color) · [3D](#3d-physics)
@@ -675,6 +677,100 @@ With **3D**, clones get the 3D switch and the modes work in depth. If any source
 ![Spheres and cubes in a ring](img/51.gif)
 
 The sphere, cube, plane, cylinder, cone and torus of After Effects can be sources from version 26.3. They need the Advanced 3D renderer. After Effects does not allow effects on them, so adding a Field creates a null per clone that carries it, and the mesh takes its color and opacity from there.
+
+# Palette, lines and presets
+
+These are tabs of the Cloner panel. Palette, Web and Trails also work on ordinary layers.
+
+![The Palette tab](img/panel-palette.png)
+
+## Palette
+
+A Palette is a null with up to 10 colors. Everything that uses it changes with it.
+
+1. In the **Palette** tab, click a saved palette, paste hex codes, or select some layers and click **From selection**.
+2. Select a Cloner, or the layers to color.
+3. Click **Color**.
+
+Shapes and text take the color in their real fill or stroke, so they stay clean vectors. Images, video and compositions get a tint, from black to the color. **Images in one color** makes them flat.
+
+In a shape with several colors, the one at the back is the main one. The others take the next colors of the palette. **Only the main color** leaves the rest as they are.
+
+| Colors go | Which color each clone takes |
+|---|---|
+| In Order | The next one. **Step** skips colors |
+| Random | Any of them, with the amounts under each color: 7, 2 and 1 give 70, 20 and 10%. **New mix** deals them again |
+| By Row, By Column | One color for each row or column. In a Radial, each ring or each spoke |
+| By Source | One for each source |
+| By Field | From the first to the last with the strength of the Fields on the clone |
+| Gradient | From the first clone to the last |
+
+**Blend one into the next** mixes neighbor colors instead of jumping.
+
+Every color, amount and **Shift** is a control of the null, ready for keys. Shift moves all the colors along. The Cloner has its own **Palette Shift**, **Palette Step** and **Palette Seed**. An ordinary layer has **Palette Color**, the number of its color.
+
+**Next color on** moves the colors with every hit of an [Envelope](#envelope).
+
+**Save** keeps a palette as a file. **Own colors** gives the layers their own colors back.
+
+## Web
+
+![Points that find each other](img/80.gif)
+
+Lines between clones, or between any layers. They follow live, also with Fields and physics.
+
+Select a Cloner, or two or more layers, and choose how to join them:
+
+| Type | What it joins |
+|---|---|
+| Near | Every clone with the ones inside **Distance** |
+| Nearest | Each clone with its closest ones. **Lines for each** says how many |
+| Sequence | Each clone with the next one |
+| Origin | Every clone with one point: the Cloner, or the layer you choose with **Use selected layer** |
+
+![Every line goes back to one point](img/81.gif)
+
+**Spider web rings** is an option of Origin. It adds curved rings between the lines.
+
+| Control | What it does |
+|---|---|
+| Fade | Long lines get thinner until they disappear at the distance, so they come and go softly |
+| Sag | The lines hang. With rings, the rings bend to the origin |
+| Reveal | Draws the lines. With **One by one**, each line waits for the one before |
+| Point size | A dot on each clone |
+
+A Web is one shape layer. Its color is an ordinary fill, so a Palette can color it too.
+
+It takes longer with more clones. If previews are slow, click **Bake**: it writes the path on every frame of the work area. **Back to live** undoes it.
+
+## Trails
+
+![Everything leaves a mark](img/82.gif)
+
+The path that a layer leaves behind, as an ordinary stroke. Select layers or a Cloner and click **Make trail**. **A layer for each one** gives every trail its own color and stroke.
+
+**Length** is in frames, or in beats when there is a Beat Grid. **Whole path** keeps everything since the start. Width, color, dashes and taper are in the Stroke of the layer, and you can add Trim Paths.
+
+![Draw it with a move, follow it with clones](img/83.gif)
+
+**Keep as path** turns the trail of this moment into a fixed path, on another layer. To put clones on it, select it with a Path Cloner and click **Use selected path**.
+
+## Presets
+
+![The Presets tab](img/panel-presets.png)
+
+A preset is a whole arrangement, ready for other layers. 16 come with the panel.
+
+- **To use one**, select your layers and click it. Your layers are scaled to fit the arrangement. Turn on **Layers keep their size** to leave them as they are.
+- **To save one**, select a Cloner, write a name and click **Save**. The picture is the current frame.
+
+It keeps the controls and keys of the Cloner, and also its Fields, Palette, Envelopes, rigs, Webs and trails. If the clones had physics, it keeps the settings, and you simulate again in the Physics panel.
+
+Sizes adapt to the composition. In a grid, the numbers of rows and columns change with the format.
+
+Your presets are files, in `Documents/Adobe/Motion Fields/Presets`. Each one is a `.json` and a `.png` with the same name: copy both to share it. The ✕ moves them to a folder named Removed.
+
+A preset does not keep your layers, other expressions, or a Matrix Cloner.
 
 # Bento
 

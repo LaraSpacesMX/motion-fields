@@ -6,6 +6,7 @@ Motion Fields has four panels.
 - **Rigs**, in the same panel, blend saved states of any layer with a slider or a pad.
 - **Signals**, in the same panel, follow one instrument of a song and move anything with it.
 - **Motion Fields Cloner** repeats layers in lines, circles, grids, paths, shapes and volumes, and keeps them live.
+- **Palette, Web, Trails and Presets**, in the same panel, color the clones, join them, draw their paths and keep whole arrangements for later.
 - **Motion Fields Bento** makes layouts of cells that share their edges, or circles that share a container. Move one and the others adapt.
 - **Motion Fields Physics** simulates gravity, collisions, soft bodies and threads, and writes the result as a few keys.
 
@@ -26,6 +27,10 @@ They work together. A Field can move a whole grid of clones, carry letters gentl
 | Put keys on the beat | Signals, Snap keys |
 | Repeat layers in a pattern | Cloner |
 | Fill a word or a shape with small pieces | Cloner, Shape |
+| Color many layers from one place | Palette |
+| Join points with lines | Web |
+| Draw the path of something that moves | Trails |
+| Use an arrangement again with other layers | Presets |
 | Go between several poses or designs with one handle | Rigs |
 | Control many values with one slider | Rigs, Slider |
 | Clone onto places I arranged by hand | Cloner, Shape, several layers selected |
@@ -94,6 +99,15 @@ Six moments of one song, each one following an instrument.
 | ![78 Goes on](img/78.gif)<br>**78 Goes on**<br>The clones turn with the bass and shrink with the claps. <br>[Reference](reference.md#what-an-envelope-moves) | ![79 Waves](img/79.gif)<br>**79 Waves**<br>The bass sends waves from the center, the claps from the edge. <br>[Reference](reference.md#audio) |
 
 Music: Kaytranada Type Beat "Posh", by [Wonderlust Beats](https://www.youtube.com/@WonderlustBeats). [Listen to it](https://www.youtube.com/watch?v=Q4AYzBhttOk).
+
+## Lines
+
+| | |
+|---|---|
+| ![80 Web](img/80.gif)<br>**80 Web**<br>Points that find each other. <br>[Reference](reference.md#web) | ![81 Origin](img/81.gif)<br>**81 Origin**<br>Every line goes back to one point. <br>[Reference](reference.md#web) |
+| ![82 Trails](img/82.gif)<br>**82 Trails**<br>Everything leaves a mark. <br>[Reference](reference.md#trails) | ![83 Keep as path](img/83.gif)<br>**83 Keep as path**<br>A move becomes a path for clones. <br>[Reference](reference.md#trails) |
+
+[Palette](reference.md#palette) and [presets](reference.md#presets) have no example of their own.
 
 ## Clones
 

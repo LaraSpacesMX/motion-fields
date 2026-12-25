@@ -1,0 +1,77 @@
+  // ---------- Palette ----------
+  // A guide null with up to 10 colors. Clones read it through their Cloner, other layers through their own "Palette" control. The color goes in the real fill or stroke of shapes and text; images and compositions get a tint.
+  // What is painted is kept in the data of the Cloner: paint {what: 1 fills, 2 strokes, 3 both, main: only the first color, flat: images in one color}.
+  var PA = /*PA*/null, PAHEAD = "// Motion Fields Palette";
+  function isPalette(L) { return L.nullLayer && !!find(L, "Colors") && !!find(L, "Color 1"); }
+  function paletteOf(c, id) { var P = byId(c, id); if (!P || !isPalette(P)) fail("That Palette is not in this composition."); return P; }
+  function anyPalette(c) { for (var i = 1; i <= c.numLayers; i++) if (isPalette(c.layer(i))) return c.layer(i); return null; }
+  function setNow(c, p, v) { if (p.numKeys) p.setValueAtTime(c.time, v); else p.setValue(v); }
+  api.paletteSet = function (d) { // makes one, or changes its colors
+    needJS(); var c = comp(), P = d.id ? paletteOf(c, d.id) : null, i, made = !P; return undo("palette", function () { return keepSelection(c, function () { return quiet(c, function () {
+      if (made) { P = guideNull(c, "Palette"); slider(P, "Colors", 1); slider(P, "Shift", 0); for (i = 1; i <= 10; i++) { control(P, "Color " + i, "ADBE Color Control", [0.5, 0.5, 0.5, 1]); slider(P, "Amount " + i, 1); } }
+      if (d.colors) { for (i = 0; i < Math.min(10, d.colors.length); i++) setNow(c, find(P, "Color " + (i + 1)).property(1), d.colors[i].concat([1])); setNow(c, find(P, "Colors").property(1), Math.min(10, d.colors.length)); if (!d.keep) for (i = 0; i < 10; i++) find(P, "Amount " + (i + 1)).property(1).setValue(d.amounts && d.amounts[i] !== undefined ? d.amounts[i] : 1); }
+      if (d.color) setNow(c, find(P, "Color " + d.color[0]).property(1), d.color[1].concat([1])); if (d.amount) setNow(c, find(P, "Amount " + d.amount[0]).property(1), d.amount[1]); if (d.shift !== undefined) setNow(c, find(P, "Shift").property(1), d.shift); return { id: P.id, name: P.name, made: made };
+    }); }); });
+  };
+  // Every color of a shape layer: f(property, "fill" or "stroke").
+  function eachInk(L, f) { (function go(g) { for (var i = 1; i <= g.numProperties; i++) { var q = g.property(i), n = q.matchName; if (n === "ADBE Vector Graphic - Fill") f(q.property("ADBE Vector Fill Color"), 1); else if (n === "ADBE Vector Graphic - Stroke") f(q.property("ADBE Vector Stroke Color"), 2); else if (q.propertyType !== PropertyType.PROPERTY && q.numProperties) go(q); } })(L.property("ADBE Root Vectors Group")); }
+  function mine(p) { return p.expression.indexOf(PAHEAD) === 0; }
+  function inkSet(p, x) { if (p.expression && !mine(p)) return 0; expr(p, x); return 1; }
+  // Puts expression x, with @K@ for the number of the color, in everything that has color in a layer. Returns how many colors changed. In a shape with several colors, the one at the back is the main one.
+  function inkLayer(L, x, o) {
+    var n = 0, M = modelOf(L) || L, t = L.containingComp.time; function at(k) { return x.split("@K@").join(String(k)); } if (isMesh(M)) { var B = baseColor(M); return B ? inkSet(B, at(0)) : 0; } if (L.nullLayer) return 0;
+    if (L instanceof ShapeLayer) {
+      var A = [], what = o.what || 1, own = 0, seen = [], i, k, v; eachInk(L, function (p, kind) { A.push([p, kind]); if (kind === 1) own++; }); if (what === 1 && !own) what = 2;
+      for (i = A.length - 1; i >= 0; i--) { if (!(A[i][1] & what)) { if (mine(A[i][0])) A[i][0].expression = ""; continue; } v = A[i][0].valueAtTime(t, true); v = Math.round(v[0] * 255) + "," + Math.round(v[1] * 255) + "," + Math.round(v[2] * 255); for (k = 0; k < seen.length && seen[k] !== v; k++); if (k === seen.length) seen.push(v); if (o.main && k) { if (mine(A[i][0])) A[i][0].expression = ""; continue; } n += inkSet(A[i][0], at(k)); } return n;
+    }
+    if (L instanceof TextLayer) { var T = animator(L, "Palette"), q; if (!T) { T = animators(L).addProperty("ADBE Text Animator"); T.name = "Palette"; T = animator(L, "Palette"); T.property("ADBE Text Animator Properties").addProperty("ADBE Text Fill Color"); T = animator(L, "Palette"); if (T.propertyIndex > 1) { T.moveTo(1); T = animator(L, "Palette"); } } q = T.property("ADBE Text Animator Properties").property("ADBE Text Fill Color"); return inkSet(q, at(0)); }
+    if (!fxs(L) || L.adjustmentLayer) return 0; var E = find(L, "Palette Tint"), flat = o.flat || typeOf(L) === "solid"; if (!E) { E = ensure(L, "Palette Tint", "ADBE Tint"); if (E.propertyIndex > 1) E.moveTo(1); E = find(L, "Palette Tint"); } expr(E.property("ADBE Tint-0002"), at(0)); if (flat) expr(E.property("ADBE Tint-0001"), at(0)); else { E.property("ADBE Tint-0001").expression = ""; E.property("ADBE Tint-0001").setValue([0, 0, 0, 1]); } E.property("ADBE Tint-0003").setValue(100); return 1;
+  }
+  // keep: the colors stay as they look now.
+  function inkOff(L, keep) {
+    var n = 0, M = modelOf(L) || L, t = L.containingComp.time, v; function off(p) { if (!mine(p)) return; v = keep ? p.valueAtTime(t, false) : null; p.expression = ""; if (keep && !p.numKeys) p.setValue(v); n++; }
+    if (isMesh(M)) { if (baseColor(M)) off(baseColor(M)); return n; } if (L instanceof ShapeLayer) eachInk(L, off); else if (L instanceof TextLayer) { var T = animator(L, "Palette"); if (T) { if (keep) off(T.property("ADBE Text Animator Properties").property("ADBE Text Fill Color")); else T.remove(); n = 1; } } else if (fxs(L) && find(L, "Palette Tint")) { if (keep) { off(find(L, "Palette Tint").property("ADBE Tint-0002")); off(find(L, "Palette Tint").property("ADBE Tint-0001")); } else drop(L, "Palette Tint"); n = 1; } return n;
+  }
+  // The clones of a Cloner, and the clones inside a cloned Cloner that has no palette of its own.
+  function inkCloner(c, K, d) {
+    var A = clonesOf(c, K), i, j, n = 0, S = {}, N = live(A).length, x, y, q; if (!d.paint) return 0; for (i = 0; i < d.src.length; i++) S[d.src[i].id] = i;
+    for (i = 0; i < A.length; i++) { if (!A[i]) continue; x = PA.clone.split("@I@").join(String(i)).split("@N@").join(String(N)).split("@S@").join(String(S[cloneOf(A[i]).s] || 0)); if (isCloner(A[i])) { if (find(A[i], "Palette Assign")) continue; q = kids(A[i]); for (j = 0; j < q.length; j++) if (inkLayer(q[j], x, d.paint)) n++; } else if (inkLayer(A[i], x, d.paint)) n++; } return n;
+  }
+  var PACT = ["Palette", "Palette Assign", "Palette Step", "Palette Shift", "Palette Smooth", "Palette Seed"];
+  // Selected Cloners, clones or layers take their colors from a palette. d: {id, assign, step, smooth, seed, what, main, flat}
+  api.palettePaint = function (d) {
+    needJS(); var c = comp(), P = d.id ? paletteOf(c, d.id) : anyPalette(c), S = c.selectedLayers, K = {}, F = [], i, k, L, n = 0, busy = 0; if (!P) fail("Make a Palette first.");
+    for (i = 0; i < S.length; i++) { L = S[i]; if (isCloner(L)) K[L.id] = L; else if (cloneOf(L) && L.parent && isCloner(L.parent)) K[L.parent.id] = L.parent; else if (!isPalette(L) && !isGrid(L) && !isEnv(L) && !isField(L) && !rigPart(L) && (!L.nullLayer || modelOf(L))) F.push(L); }
+    return undo("paint", function () { return quiet(c, function () {
+      var ids = [], fid = [], out = { cloners: 0, layers: 0, clones: 0 }, o = { what: d.what || 1, main: d.main ? 1 : 0, flat: d.flat ? 1 : 0 }, w = [], y; for (k in K) if (K.hasOwnProperty(k)) ids.push(K[k].id); for (i = 0; i < F.length; i++) fid.push(F[i].id); if (!ids.length && !fid.length) fail("Select a Cloner, or the layers to color.");
+      for (i = 0; i < ids.length; i++) { L = byId(c, ids[i]); y = data(L); ensure(L, "Palette", "ADBE Layer Control"); find(L, "Palette").property(1).setValue(P.index); if (!find(L, "Palette Assign")) { menu(L, "Palette Assign", PA.assign, 1); slider(L, "Palette Step", 1); slider(L, "Palette Shift", 0); control(L, "Palette Smooth", "ADBE Checkbox Control", 0); slider(L, "Palette Seed", 1); } if (d.assign) find(L, "Palette Assign").property(1).setValue(d.assign); if (d.step !== undefined) find(L, "Palette Step").property(1).setValue(d.step); if (d.smooth !== undefined) find(L, "Palette Smooth").property(1).setValue(d.smooth ? 1 : 0); if (d.seed) find(L, "Palette Seed").property(1).setValue(d.seed); y.paint = o; data(L, y); out.clones += inkCloner(c, L, y); out.cloners++; }
+      for (i = 0; i < fid.length; i++) w.push(i); if (d.assign === 2) for (i = w.length - 1; i > 0; i--) { k = Math.floor(rnd(i, d.seed || 1) * (i + 1)); y = w[i]; w[i] = w[k]; w[k] = y; }
+      for (i = 0; i < fid.length; i++) { L = byId(c, fid[i]); k = !!find(L, "Palette Color"); if (!inkLayer(L, PA.layer, o)) { busy++; continue; } ensure(L, "Palette", "ADBE Layer Control"); find(L, "Palette").property(1).setValue(P.index); if (!k || d.assign) slider(L, "Palette Color", w[i] % Math.max(1, Math.round(amount(P, "Colors", 1))) + 1); if (!find(L, "Palette Smooth")) control(L, "Palette Smooth", "ADBE Checkbox Control", d.smooth ? 1 : 0); else if (d.smooth !== undefined) find(L, "Palette Smooth").property(1).setValue(d.smooth ? 1 : 0); out.layers++; }
+      if (!out.clones && !out.layers) fail("Those layers have no color to change."); out.busy = busy; return out;
+    }); });
+  };
+  api.paletteOff = function () { // the own colors come back
+    var c = comp(), S = c.selectedLayers, i, j, L, n = 0, y, A; return undo("own colors", function () { return quiet(c, function () { var ids = [], seen = {}; for (i = 0; i < S.length; i++) { L = cloneOf(S[i]) && S[i].parent && isCloner(S[i].parent) ? S[i].parent : S[i]; if (!seen[L.id]) { seen[L.id] = 1; ids.push(L.id); } } for (i = 0; i < ids.length; i++) { L = byId(c, ids[i]); if (isCloner(L)) { y = data(L); A = kids(L); for (j = 0; j < A.length; j++) { if (isCloner(A[j])) { var q = kids(A[j]); if (!find(A[j], "Palette Assign")) for (var z = 0; z < q.length; z++) inkOff(q[z]); } else inkOff(A[j]); } for (j = 0; j < PACT.length; j++) drop(L, PACT[j]); delete y.paint; data(L, y); n++; } else if (inkOff(L)) { drop(L, "Palette"); drop(L, "Palette Color"); drop(L, "Palette Smooth"); n++; } } if (!n) fail("Those layers do not use a Palette."); return { count: n }; }); });
+  };
+  api.paletteBeat = function (d) { var c = comp(), P = paletteOf(c, d.id), p = find(P, "Shift").property(1), E = d.env ? envOf(c, d.env) : null; undo("palette on the beat", function () { if (E) expr(p, PA.beat.replace("@E@", quote(E.name)).replace("@C@", d.smooth ? "Smooth Count" : "Count")); else p.expression = ""; }); return { name: E ? E.name : "" }; };
+  // The colors the selected layers have, without repeating.
+  api.paletteRead = function () {
+    var c = comp(), S = c.selectedLayers, i, o = [], seen = {}; function put(v) { if (!v) return; var k = Math.round(v[0] * 255) + "," + Math.round(v[1] * 255) + "," + Math.round(v[2] * 255); if (seen[k] || o.length > 9) return; seen[k] = 1; o.push([v[0], v[1], v[2]]); }
+    for (i = 0; i < S.length; i++) { var L = S[i], n, d; if (L instanceof ShapeLayer) eachInk(L, function (p) { put(p.valueAtTime(c.time, false)); }); else if (L instanceof TextLayer) { d = L.property("ADBE Text Properties").property("ADBE Text Document").value; if (d.applyFill) put(d.fillColor); if (d.applyStroke) put(d.strokeColor); } else if (isPalette(L)) for (n = 1; n <= Math.round(amount(L, "Colors", 1)); n++) put(amount(L, "Color " + n)); else try { if (L.source.mainSource instanceof SolidSource) put(L.source.mainSource.color); } catch (e) { } } if (!o.length) fail("The selected layers have no plain colors. Use shapes, text or solids."); return { colors: o };
+  };
+  api.paletteSelect = function (d) { var c = comp(), P = paletteOf(c, d.id); undo("select", function () { only(c, [P]); }); return {}; };
+  api.paletteInfo = function () {
+    var c = app.project ? app.project.activeItem : null, o = { comp: null, palettes: [], sel: [], envs: [], fills: 0 }, i, k, L, S, q, K = null; if (!(c instanceof CompItem)) return o; o.comp = c.name;
+    for (i = 1; i <= c.numLayers; i++) { L = c.layer(i); if (!L.nullLayer) continue; if (isEnv(L)) o.envs.push({ id: L.id, name: L.name }); if (!isPalette(L)) continue; q = { id: L.id, name: L.name, picked: L.selected, colors: [], amounts: [], n: Math.max(1, Math.min(10, Math.round(amount(L, "Colors", 1)))) }; for (k = 1; k <= 10; k++) { var v = find(L, "Color " + k).property(1).valueAtTime(c.time, false); q.colors.push([v[0], v[1], v[2]]); q.amounts.push(amount(L, "Amount " + k, 1)); } v = /layer\("((?:[^"\\]|\\.)*)"\)/.exec(find(L, "Shift").property(1).expression); q.env = v ? v[1].replace(/\\(.)/g, "$1") : ""; o.palettes.push(q); }
+    S = c.selectedLayers; for (i = 0; i < S.length; i++) { L = S[i]; if (isPalette(L) || isGrid(L) || isEnv(L) || isField(L)) continue; if (cloneOf(L) && L.parent && isCloner(L.parent)) L = L.parent; q = { id: L.id, name: L.name, cloner: isCloner(L), uses: 0 }; for (k = 0; k < o.sel.length; k++) if (o.sel[k].id === L.id) q = null; if (!q) continue; if (fxs(L) && find(L, "Palette")) { k = find(L, "Palette").property(1).value; q.uses = k && k <= c.numLayers ? c.layer(k).id : 0; } if (q.cloner && q.uses) { k = data(L).paint || {}; q.assign = amount(L, "Palette Assign", 1); q.step = amount(L, "Palette Step", 1); q.smooth = amount(L, "Palette Smooth", 0); q.seed = amount(L, "Palette Seed", 1); q.what = k.what || 1; q.main = k.main || 0; q.flat = k.flat || 0; } if (!q.cloner && L.nullLayer && !modelOf(L)) continue; o.sel.push(q); } return o;
+  };
+  // ---------- Files of the artist: palettes and presets ----------
+  function library(kind) { var F = new Folder(Folder.myDocuments.fsName + "/Adobe/Motion Fields/" + kind), P = F.parent; if (!P.parent.exists) P.parent.create(); if (!P.exists) P.create(); if (!F.exists && !F.create()) fail("The folder " + F.fsName + " could not be made."); return F; }
+  function safe(s) { s = String(s).replace(/[\\\/:*?"<>|\x00-\x1f]/g, " ").replace(/\s+/g, " ").replace(/^[ .]+|[ .]+$/g, ""); return s || "Untitled"; }
+  function readText(f) { var s; f.encoding = "UTF-8"; if (!f.open("r")) fail("Could not open " + decodeURI(f.name)); s = f.read(); f.close(); return s; }
+  function writeText(f, s) { f.encoding = "UTF-8"; if (!f.open("w")) fail("Could not write " + decodeURI(f.name) + ". Allow scripts to write files in Settings > Scripting & Expressions."); f.write(s); f.close(); }
+  function parse(s) { if (!/^\s*[\[{]/.test(s) || /[;=`]|\b(function|new|this|app|File|Folder|system|eval)\b/.test(s.replace(/"(?:[^"\\]|\\.)*"/g, '""'))) return null; try { return eval("(" + s + ")"); } catch (e) { return null; } }
+  api.paletteSave = function (d) { var f = new File(library("Palettes").fsName + "/" + safe(d.name) + ".json"); writeText(f, str({ name: d.name, colors: d.colors, amounts: d.amounts })); return { name: d.name }; };
+  api.paletteFiles = function () { var A = library("Palettes").getFiles("*.json"), o = [], i, x; for (i = 0; i < A.length; i++) { x = parse(readText(A[i])); if (x && x.colors) o.push({ name: x.name || decodeURI(A[i].name).replace(/\.json$/, ""), file: decodeURI(A[i].name), colors: x.colors, amounts: x.amounts || [] }); } return { files: o }; };
+  api.libraryTrash = function (d) { var F = library(d.kind), f = new File(F.fsName + "/" + d.file), T = new Folder(F.fsName + "/Removed"), g; if (!f.exists) fail("That file is gone."); if (!T.exists) T.create(); g = new File(T.fsName + "/" + d.file); if (g.exists) g.remove(); f.copy(g.fsName); f.remove(); return {}; };
+  api.libraryShow = function (d) { library(d.kind).execute(); return {}; };

@@ -1,0 +1,14 @@
+// Helpers of the examples of Palette, Web and trails.
+function pal(cs, am) { var i, a = [], r; for (i = 0; i < cs.length; i++) a.push(hx(cs[i])); sel([]); r = run("paletteSet", { colors: a, amounts: am }); return byId(r.id); }
+function dye(L, p, o) { o.id = p.id; sel(L instanceof Array ? L : [L]); var r = run("palettePaint", o); if (r.error) OUT.push("dye " + r.error); return r; }
+function ringShape(n, z, cols) { // square tile, circle and dot: three colors
+  var L = C.layers.addShape(), R = L.property("ADBE Root Vectors Group"), i, v, q = [["o", 0.34], ["o", 0.8], ["r", 1]]; L.name = n; for (i = 0; i < 3; i++) { v = R.addProperty("ADBE Vector Group"); v = R.property(R.numProperties).property("ADBE Vectors Group"); if (q[i][0] === "o") v.addProperty("ADBE Vector Shape - Ellipse").property("ADBE Vector Ellipse Size").setValue([z * q[i][1], z * q[i][1]]); else v.addProperty("ADBE Vector Shape - Rect").property("ADBE Vector Rect Size").setValue([z, z]); v.addProperty("ADBE Vector Graphic - Fill"); v.property(2).property("ADBE Vector Fill Color").setValue(hx(cols[i])); } return L; }
+function hold(p, t, v) { p.setValuesAtTimes(t, v); for (var i = 1; i <= p.numKeys; i++) p.setInterpolationTypeAtKey(i, KeyframeInterpolationType.HOLD, KeyframeInterpolationType.HOLD); }
+function web(L, ty, o) { sel(L instanceof Array ? L : [L]); var r = run("webAdd", { connect: ty }), X, k; if (r.error) throw new Error(r.error); X = byId(r.id); for (k in o) if (o.hasOwnProperty(k)) fx(X, k).setValue(o[k]); return X; }
+function trail(L, o, each) { sel(L instanceof Array ? L : [L]); var r = run("trailAdd", { each: each ? 1 : 0 }), a = [], i, k; if (r.error) throw new Error(r.error); for (i = 0; i < C.selectedLayers.length; i++) { a.push(C.selectedLayers[i]); for (k in o) if (o.hasOwnProperty(k)) fx(a[i], k).setValue(o[k]); } return a; }
+function pen(X) { var R = X.property("ADBE Root Vectors Group"), i; for (i = 1; i <= R.numProperties; i++) if (R.property(i).matchName === "ADBE Vector Graphic - Stroke") return R.property(i); return null; }
+function fillOf(X, c) { X.property("ADBE Root Vectors Group").property(1).property("ADBE Vectors Group").property(2).property("ADBE Vector Fill Color").setValue(hx(c)); return X; }
+function quietGuides() { for (var i = 1; i <= C.numLayers; i++) if (fx(C.layer(i), "Show Points")) fx(C.layer(i), "Show Points").setValue(0); }
+function keepUp() { var i; for (i = 1; i <= C.numLayers; i++) if (/^(Caption|Credit)$/.test(C.layer(i).name)) { C.layer(i).locked = false; C.layer(i).moveToBeginning(); C.layer(i).locked = true; } }
+function mid(L, x, y) { var r = L.sourceRectAtTime(0, false); tf(L, "Anchor Point").setValue([r.left + r.width / 2, r.top + r.height / 2]); tf(L, "Position").setValue([x, y]); return L; }
+function STAR(n, a, b) { var v = [], i; for (i = 0; i < n * 2; i++) { var r = i % 2 ? b : a, t = i / n * Math.PI - Math.PI / 2; v.push([Math.cos(t) * r, Math.sin(t) * r]); } return v; }

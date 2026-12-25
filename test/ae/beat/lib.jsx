@@ -1,0 +1,18 @@
+// Helpers of the examples that follow a song. The song sits in Demo Assets, next to the project.
+var SONG = null; function song() { SONG = app.project.importFile(new ImportOptions(new File(new Folder(DIR).parent.parent.fsName + "/Demo Assets/Kaytranada Type Beat - Posh.mp3"))); SONG.parentFolder = fold("Assets"); }
+// The drop, and the length of 8 beats in whole frames.
+var DROP = 35.3667, PART = 4.4, T0 = 0; function after(beats) { return DROP + beats * 60 / BPM; }
+// A comp that starts at a second of the song, with its Beat Grid.
+function beat(name, line, bg, from, secs) { comp(name, line, bg); C.duration = secs; T0 = from; var L = C.layers.add(SONG), d = 60 / BPM, k, t; L.name = "Song"; L.startTime = -from; L.moveToEnd(); for (k = 1; k <= C.numLayers; k++) if (C.layer(k) !== L && !C.layer(k).hasAudio) { C.layer(k).locked = false; C.layer(k).outPoint = secs; C.layer(k).locked = true; } t = type("Music: Wonderlust Beats", W - 32, 48, 30, over(bg)); t.name = "Credit"; k = t.property("ADBE Text Properties").property("ADBE Text Document"); d = k.value; d.justification = ParagraphJustification.RIGHT_JUSTIFY; k.setValue(d); t.moveAfter(byName("Caption")); t.locked = true; k = (DROP - from) % (240 / BPM); if (k < -0.001) k += 240 / BPM; k = Math.max(0, k); k = run("gridSet", { bpm: BPM, first: Math.round(k * 10000) / 10000, bar: 4, sound: L.id, marks: 1 }); return byId(k.id); }
+// An Envelope that follows an instrument.
+function hear(part, o, name) { var a = [], i, H = HITS[part], r, k, s = { }; for (i = 0; i < H.length; i++) if (H[i][0] >= T0 - 0.05 && H[i][0] < T0 + C.duration) a.push([Math.max(0, H[i][0] - T0), H[i][1]]); r = run("envMake", { name: "Envelope - " + (name || part), trigger: 5, part: part === "Piano" ? "Melody" : part, hits: a, pattern: "x---", list: [1, 0, 0, 0], d: o.d || 0.9 }); s.id = r.id; s.strength = 0; for (k in o) if (o.hasOwnProperty(k)) s[k] = o[k]; run("envSet", s); return byId(r.id); }
+// Links one property, given by its place from the layer, and sets how much it moves.
+function link(L, way, E, much, go) { var p = L, i, r; sel([L]); for (i = 0; i < way.length; i++) p = p.property(way[i]); p.selected = true; r = run("beatLink", { id: E.id, go: go ? 1 : 0 }); if (r.count !== 1) OUT.push("no link " + L.name + " " + way.join("/")); fx(L, r.names[0]).setValue(much); return r.names[0]; }
+function keepUp() { var i; for (i = 1; i <= C.numLayers; i++) if (/^(Caption|Credit)$/.test(C.layer(i).name)) { C.layer(i).locked = false; C.layer(i).moveToBeginning(); C.layer(i).locked = true; } }
+var TR = "ADBE Transform Group", SC = [TR, "ADBE Scale"], RO = [TR, "ADBE Rotate Z"], PO = [TR, "ADBE Position"], OP = [TR, "ADBE Opacity"], FILL = ["ADBE Root Vectors Group", 1, "ADBE Vectors Group", 2, "ADBE Vector Fill Color"], SZ = ["ADBE Root Vectors Group", 1, "ADBE Vectors Group", 1, "ADBE Vector Rect Size"];
+function mid(L, x, y) { var r = L.sourceRectAtTime(0, false); tf(L, "Anchor Point").setValue([r.left + r.width / 2, r.top + r.height / 2]); tf(L, "Position").setValue([x, y]); return L; }
+function round(L, r) { L.property("ADBE Root Vectors Group").property(1).property("ADBE Vectors Group").property(1).property("ADBE Vector Rect Roundness").setValue(r); return L; }
+// Letters of a word in a row, each one a layer of its own, with their real spacing.
+function row(s, z, col, y) { // col: one color, or one for each letter
+  var i, a = [], w = 0, L, r, g = z * 0.02, x; for (i = 0; i < s.length; i++) { L = word(s.charAt(i), z, col instanceof Array ? P[col[i]] : col); r = L.sourceRectAtTime(0, false); a.push([L, r.width]); w += r.width + (i ? g : 0); } x = W / 2 - w / 2; for (i = 0; i < a.length; i++) { mid(a[i][0], x + a[i][1] / 2, y); x += a[i][1] + g; a[i] = a[i][0]; } return a; }
+
