@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.6.0
+
+- Soft bodies in Physics: each body is Hard or Soft, and both collide with each other. Softness, Volume and Recovery for each one. Shapes and text get keys in their paths. Images, video and compositions get a Bezier Warp.
+- Grow to: bodies grow or shrink while they collide. Hard ones stop when they jam, soft ones close the gaps.
+- Balloon: a button that inflates shapes and text. Every point of the path is a fold, so you place them, and each segment swells between two. It is flat, with a 3D look as an option, and it works with soft bodies.
+- Physics reads the real outline of star and polygon shapes.
+- Physics settings take less room in the composition, so more bodies fit.
+- Demos and documentation: every example has new colors, type and words.
+
 ## 1.5.0
 
 - Rigs: a new tab in the Motion Fields panel. A slider, an XY pad or an XYZ pad blends saved states of any layer. Click a state, change the layers, click the next one.

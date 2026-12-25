@@ -10,7 +10,9 @@ New here? Start with the [overview](overview.md).
 
 **Bento:** [Panel](#the-bento-panel) · [Your own grid](#from-your-own-grid) · [Edges](#edges) · [Circles](#circles) · [Ring](#ring-1) · [Slide](#slide) · [Focus and grow](#focus-and-grow) · [Content](#content) · [Values](#values-for-other-properties)
 
-**Physics:** [Panel](#the-physics-panel) · [Bodies](#bodies) · [Start](#when-physics-starts) · [Forces](#fields-as-forces) · [Threads](#threads) · [Keys](#keys) · [Impact color](#impact-color) · [3D](#3d-physics)
+**Physics:** [Panel](#the-physics-panel) · [Bodies](#bodies) · [Soft bodies](#soft-bodies) · [Grow](#grow) · [Start](#when-physics-starts) · [Forces](#fields-as-forces) · [Threads](#threads) · [Keys](#keys) · [Impact color](#impact-color) · [3D](#3d-physics)
+
+**Balloon:** [Make one](#balloon) · [3D look](#3d-look)
 
 **More:** [How it works](#how-it-works) · [Limits](#limits)
 
@@ -727,13 +729,15 @@ It reads the selected layers, simulates the work area and writes keys. It has no
 |---|---|
 | Dynamic | Falls and collides |
 | Dormant | Waits until something hits it |
-| Kinematic | Follows its After Effects animation and pushes the others |
+| Kinematic | Follows its After Effects animation and pushes the others. For flippers, paddles or a hand that hits |
 | Static | Never moves |
 | Container | Hollow. Keeps the others inside. Can be animated |
 | Off | Ignored |
 
 | Property | Meaning |
 |---|---|
+| Form | Hard keeps its shape. [Soft](#soft-bodies) bends |
+| Grow to, Over | [Size it grows or shrinks to](#grow), and in how many seconds |
 | Collision shape | Auto uses the real outline. Bounding box, Circle and Convex hull are simpler |
 | Bounciness | 0 does not bounce, 1 keeps its speed |
 | Friction | Grip against other bodies |
@@ -741,6 +745,47 @@ It reads the selected layers, simulates the work area and writes keys. It has no
 | Drag, Spin damping | Resistance to moving and turning, from 0 to 125 |
 | Gravity scale | 0 floats, negative rises |
 | Start velocity, Random spin | Initial movement |
+
+## Soft bodies
+
+![Soft shapes and hard ones falling together](img/67.gif)
+
+Set **Form** to Soft and the body bends when it lands or when something presses it. Soft and hard bodies collide with each other in the same simulation.
+
+| Property | Meaning |
+|---|---|
+| Softness | From firm rubber to jelly |
+| Volume | How much it widens when it is squashed. At 0 it only gets smaller |
+| Recovery | How much of its form it gets back. Under 100, hits leave a mark |
+
+How the bend is written depends on the layer:
+
+| Layer | What gets keys |
+|---|---|
+| Shape layers | Each path. The original path stays in the layer, hidden, next to the new **Soft Path** |
+| Text | A shape copy, parented to the text. The text is hidden but stays editable. Render again after changing it |
+| Images, video, compositions, solids | The After Effects effect Bezier Warp, with twelve points |
+
+![Two words that bend where they land](img/68.gif)
+
+![Compositions that bend](img/69.gif)
+
+**Clear keys** gives back the original paths, text and pictures. A lower **Accuracy** follows the simulation more closely, with more keys.
+
+To throw a soft body back, like the bumper of a pinball, give a Static or Kinematic body a **Bounciness** over 0.6. At 1 the soft body leaves with the speed it came with.
+
+Soft bodies are 2D. Threaded bodies, 3D layers and shapes with a Repeater stay hard.
+
+## Grow
+
+![Shapes that grow until they fill the frame](img/70.gif)
+
+**Grow to** changes the size of a body while it collides, starting when its physics starts. Over 100, bodies stop by themselves when there is no more room. To fill the frame, turn on Floor, Walls and Ceiling, set Gravity to 0 and use a high value, such as 900.
+
+- Hard bodies stop when they jam, and leave gaps. They get Scale keys.
+- Soft bodies change form and close most of the gaps. Use a Softness over 70.
+
+A layer with its own Scale keys cannot grow. Precompose it first.
 
 ## When physics starts
 
@@ -852,6 +897,35 @@ Each body also has an **Impact** slider, from 0 to 100, to link anything else.
 
 If any body is a 3D layer, every layer becomes a thin card. **Depth limit** adds a front and a back wall. Cards end up lying flat, as real ones do.
 
+# Balloon
+
+![Inflated letters that bounce](img/71.gif)
+
+Select shape or text layers and click **Balloon** in the Motion Fields panel. The paths swell and fold as if they were full of air, all flat, in one color.
+
+**Every point of the path is a fold.** The balloon adds one more point in the middle of each segment, and that one swells. So you decide how many folds there are and where. With the balloon selected, click **Edit points** and work on them in the viewer: move them, delete them, or add more with the Pen tool. The balloon follows.
+
+| Control | What it does |
+|---|---|
+| Inflate % | How much it swells. At 0 the path is the original one |
+| Cushion % | Pulls in the middle of each segment instead of swelling it, so the points stick out like the corners of a pillow |
+| Wrinkles % | How sharp and deep the folds are. At 0 the outline is smooth |
+| Folds at Points | On, the folds are at your points. Off, they spread by themselves along the outline |
+| Show Folds | Draws each fold as a cut that goes into the shape. Off, only the outline folds |
+| Fold Color | Color inside the cuts. Black at first |
+
+- Points that are close together make small folds.
+- A balloon can be a [soft body](#soft-bodies). Its folds go with it. After you edit points or sliders, render the physics again.
+- The points are in a group of the layer named **Balloon Points**. If the original path has keys or an expression, there is no such group: the balloon follows the original path.
+- Text turns into a shape layer. The text stays below, hidden.
+- **Remove balloon** gives back the original.
+
+## 3D look
+
+![The same letters with light](img/72.gif)
+
+With a balloon selected, **3D look** adds light, shadow and shine over the same folds. **Flat look** takes them away. There is no 3D layer: it is the After Effects effect CC Plastic, named **Balloon Light**. It reads a hidden layer, named after the balloon with **Relief** at the end. Keep that layer while the light is on.
+
 # How it works
 
 Each affected layer has a Layer Control per Field and expressions that read them. The movement goes to the **Anchor Point**, so Position stays free for your keyframes. The strength of each Field is worked out once per layer, in an effect named Field Signal, and the other properties read it.
@@ -861,6 +935,8 @@ Clones are parented to their Cloner and read its controls directly. Each one wor
 The cells of a Bento read the handles of their edges, from the outside in. In Circles, one path in the Bento layer works out all the places, and each cell reads its own. The layout is kept in the comment of the Bento layer, and the number of each cell in its own comment.
 
 The states of a rig are written in the expression of each property it drives. The rig layer works out how much of each state there is, and every property reads that.
+
+A soft body is a net of up to a few dozen points that carries the outline. Each point and its neighbors try to keep their form while the outline collides.
 
 2D physics uses Planck, a Box2D port. Flat 3D layers use Rapier. 100 pixels are one meter.
 

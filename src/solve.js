@@ -1,7 +1,8 @@
 // From After Effects layers to a scene, and from simulated frames back to a handful of keys.
 import { shapeFrom, simplify, convexPieces, flatten } from './geometry.js';
 import { fromEuler, toEuler, qmul, qinv, qrot, slerp } from './math3.js';
-import { fitKeys, findContacts } from './fit.js';
+import { fitKeys, evalKeys, findContacts } from './fit.js';
+import { softKeys, formKind, sizeAt, canBend } from './softkeys.js';
 const D = 180 / Math.PI, sub = (a, b) => a.map((v, i) => v - b[i]), len = a => Math.hypot(...a), cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 const quat = (X, Y, Z) => { const t = X[0] + Y[1] + Z[2]; let q; if (t > 0) { const s = Math.sqrt(t + 1) * 2; q = [(Y[2] - Z[1]) / s, (Z[0] - X[2]) / s, (X[1] - Y[0]) / s, s / 4]; } else if (X[0] > Y[1] && X[0] > Z[2]) { const s = Math.sqrt(1 + X[0] - Y[1] - Z[2]) * 2; q = [s / 4, (Y[0] + X[1]) / s, (Z[0] + X[2]) / s, (Y[2] - Z[1]) / s]; } else if (Y[1] > Z[2]) { const s = Math.sqrt(1 + Y[1] - X[0] - Z[2]) * 2; q = [(Y[0] + X[1]) / s, s / 4, (Z[1] + Y[2]) / s, (Z[0] - X[2]) / s]; } else { const s = Math.sqrt(1 + Z[2] - X[0] - Y[1]) * 2; q = [(Z[0] + X[2]) / s, (Z[1] + Y[2]) / s, s / 4, (X[1] - Y[0]) / s]; } return q; };
 // Probe rows (origin, +X, +Y in world space) -> poses and signed scale. Mirrored layers get a negative Y scale.
@@ -12,6 +13,8 @@ export function readTrack(rows, three) {
     else { let Y = y.map(v => v / sy); const k = dot(X, Y); Y = Y.map((v, i) => v - k * X[i]); const l = len(Y) || 1; Y = Y.map(v => v / l); poses.push([...o, ...quat(X, Y, cross(X, Y)), 0]); scale.push([sx, sy, 1]); } }
   return { poses, scale };
 }
+// The settings travel in the comment of the composition, where there is little room: only what is not the default is kept.
+export const toSave = (set, base) => JSON.stringify({ ...set, bodies: Object.fromEntries(Object.entries(set.bodies).map(([id, b]) => [id, Object.fromEntries(Object.entries(b).filter(([k, v]) => v !== base[k]))])) });
 export const SHAPES = ['Auto', 'Bounding box', 'Circle', 'Convex hull'];
 const line = pts => ({ v: pts, i: pts.map(() => [0, 0]), o: pts.map(() => [0, 0]) });
 const hull = P => { P = [...P].sort((a, b) => a[0] - b[0] || a[1] - b[1]); const c = (o, a, b) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]), half = Q => { const h = []; for (const p of Q) { while (h.length > 1 && c(h[h.length - 2], h[h.length - 1], p) <= 0) h.pop(); h.push(p); } h.pop(); return h; }; return [...half(P), ...half(P.reverse())]; };
@@ -37,7 +40,7 @@ export function bodyShape(L, mode, s, three) { // in world size, centered on the
 export const readFields = (R, three) => R.fields.map(F => { const T = readTrack(F.track, three), P = F.params, first = v => Array.isArray(v) ? v[0] : v; return { id: F.id, name: F.name, on: first(P.Enabled ?? 1) === 1, mask: first(P.Blend ?? 1) === 2, force: P.Force === undefined ? first(P.Blend ?? 1) === 2 ? -1 : 0 : first(P.Force) - 1, in: F.in, out: F.out, t0: R.range.start, params: P, track: T.poses, scale: T.scale, map: F.map && { w: F.map.w, h: F.map.h, step: F.map.step, frames: F.map.all.map(d => Uint8Array.from(d.match(/../g), v => parseInt(v, 16))) }, path: F.path, level: F.level, pre: F.pre }; });
 export function toScene(R, set) { // R: what After Effects returned. set: { world, bodies: {id: {type, shape, ...}} }
   const three = R.bodies.some(b => b.three), start = Math.max(0, Math.min(R.range.frames - 1, Math.round(set.world.start)));
-  const bodies = R.bodies.map(L => { const T = readTrack(L.track, three), b = set.bodies[L.id], s = T.scale[Math.min(T.scale.length - 1, start)]; return { id: L.id, type: b.type, mat: b, shape: bodyShape(L, b.shape, s, three), track: T.poses, scale: s, L }; });
+  const bodies = R.bodies.map(L => { const T = readTrack(L.track, three), b = set.bodies[L.id], s = T.scale[Math.min(T.scale.length - 1, start)]; return { id: L.id, type: b.type, mat: b.soft && !canBend(L) ? { ...b, soft: false } : b, shape: bodyShape(L, b.shape, s, three), track: T.poses, scale: s, L }; });
   const fields = readFields(R, three);
   const TH = buildThreads(R, set, bodies, start, three);
   return { w: R.comp.w, h: R.comp.h, fps: R.range.fps, frames: R.range.frames, three, world: { ...set.world, start }, bodies, links: TH.links, threads: TH.threads, ropes: TH.ropes, fields: fields.map(f => ({ ...f, force: f.force < 0 ? 1 : f.force })), rawFields: fields };
@@ -78,10 +81,10 @@ function ropeKeys(R, sc, T, frames) {
 export const threadData = (R, sc, sim) => sc.threads.map(t => ({ key: t.key, show: t.show, ...(t.rope !== undefined ? { path: ropeKeys(R, sc, t, sim.ropes[t.rope].frames), parent: t.par, under: sc.ropes[t.rope].riders.map(i => sc.bodies[i].id) } : {}), points: t.points, lines: t.lines.map((l, i) => { const c = sim.cuts[t.link[i]]; return [l[0], l[1], l[2], l[3], c === null || c === undefined ? null : +(R.range.start + c / sc.fps).toFixed(4)]; }) }));
 const at = (T, f) => T[Math.min(T.length - 1, f)];
 // Layer transform values for every simulated frame, in the space of the parent.
-export function layerPath(L, sc, body, frames, i, from) {
+export function layerPath(L, sc, body, frames, i, from, big = () => 1) {
   const three = sc.three, par = L.parent && readTrack(L.parent, three), s = body.scale, off = [(L.anchor[0] - L.c[0]) * s[0], (L.anchor[1] - L.c[1]) * s[1], three ? L.anchor[2] : 0], p = [], r = []; const io = qinv(fromEuler(...L.ori)); let prev = [...L.rot];
   const a0 = body.track[Math.min(body.track.length - 1, 0)][7], pa0 = par ? par.poses[0][7] : 0;
-  for (let f = from; f < frames.length; f++) { const P = frames[f][i], q = P.slice(3, 7), o = qrot(q, off), w = [P[0] + o[0], P[1] + o[1], P[2] + o[2]]; let l = w, pq = [0, 0, 0, 1], pa = 0; if (par) { const pp = at(par.poses, f), ps = at(par.scale, f); pq = pp.slice(3, 7); pa = pp[7]; l = qrot(qinv(pq), sub(w, pp)).map((v, k) => v / (ps[k] || 1)); }
+  for (let f = from; f < frames.length; f++) { const P = frames[f][i], q = P.slice(3, 7), z = big(f), o = qrot(q, z === 1 ? off : off.map(v => v * z)), w = [P[0] + o[0], P[1] + o[1], P[2] + o[2]]; let l = w, pq = [0, 0, 0, 1], pa = 0; if (par) { const pp = at(par.poses, f), ps = at(par.scale, f); pq = pp.slice(3, 7); pa = pp[7]; l = qrot(qinv(pq), sub(w, pp)).map((v, k) => v / (ps[k] || 1)); }
     p.push(l); if (three && L.three) { prev = toEuler(qmul(io, qmul(qinv(pq), q)), prev); r.push(prev); } else { const mir = par && at(par.scale, f)[1] < 0 ? -1 : 1; r.push([L.rot[0], L.rot[1], L.rot[2] + mir * (P[7] - a0 - (pa - pa0))]); } }
   return { p, r };
 }
@@ -89,11 +92,14 @@ export function toKeys(R, sc, sim, tol = 3) {
   const fps = sc.fps, layers = []; let total = 0, max = 0;
   sc.bodies.forEach((b, i) => {
     const from = sim.from[i], base = { id: b.id, name: b.L.name }; if (b.type !== 'dynamic' && b.type !== 'dormant' || from === null) { layers.push(base); return; }
-    const { p, r } = layerPath(b.L, sc, b, sim.frames, i, from), t = p.map((_, k) => R.range.start + (from + k) / fps), H = sim.hits.filter(h => h.i === i && h.f > from), hf = H.map(h => Math.round(h.f - from)), cs = [0, 1, 2].map(a => findContacts(p.map(v => v[a]), hf, 1.6)), cor = []; // one shared list of contacts so X, Y and rotation keys line up
+    const Z = sim.bend && sim.bend[i] && sim.bend[i].grow.length ? sim.bend[i] : null, { p, r } = layerPath(b.L, sc, b, sim.frames, i, from, Z && formKind(b.L, Z) !== 'path' ? f => sizeAt(Z, f) : undefined), t = p.map((_, k) => R.range.start + (from + k) / fps), H = sim.hits.filter(h => h.i === i && h.f > from), hf = H.map(h => Math.round(h.f - from)), cs = [0, 1, 2].map(a => findContacts(p.map(v => v[a]), hf, 1.6)), cor = []; // one shared list of contacts so X, Y and rotation keys line up
     for (const [a, C] of cs.entries()) for (const c of C) { const d = Math.abs((p[c.i + 2]?.[a] ?? 0) - 2 * p[c.i][a] + (p[c.i - 2]?.[a] ?? 0)), e = cor.find(o => Math.abs(o.i - c.i) < 3); if (!e) cor.push({ i: c.i, d, v: { [a]: c.v } }); else { if (d > e.d) { if (e.i !== c.i) e.v = {}; e.i = c.i; e.d = d; } if (e.i === c.i) e.v[a] = c.v; } }
     cor.sort((a, b) => a.i - b.i); const ch = (g, k, T) => { const v = g, C = cor.map(c => ({ i: c.i, v: c.v[k] })), K = fitKeys(t, v, T, C); total += K.length; max += v.length; return K.map(k => [+k.t.toFixed(5), +k.v.toFixed(3), +k.in.toFixed(3), +k.out.toFixed(3)]); };
-    const keys = { x: ch(p.map(v => v[0]), 0, tol), y: ch(p.map(v => v[1]), 1, tol), rz: ch(r.map(v => v[2]), 9, tol * .7) }; if (sc.three) { keys.z = ch(p.map(v => v[2]), 2, tol); keys.rx = ch(r.map(v => v[0]), 9, tol * .7); keys.ry = ch(r.map(v => v[1]), 9, tol * .7); }
-    const top = Math.max(600, ...sim.hits.map(h => h.v)); layers.push({ ...base, keys, jump: b.L.live > 0, hits: H.map(h => [+(R.range.start + Math.round(h.f) / fps).toFixed(5), Math.round(Math.min(1, h.v / top * 1.4) * 100)]), n: cor.length });
+    const keys = { x: ch(p.map(v => v[0]), 0, tol), y: ch(p.map(v => v[1]), 1, tol), rz: ch(r.map(v => v[2]), 9, Z ? Math.min(tol * .7, tol * D / Math.max(b.shape.w, b.shape.h)) : tol * .7) }; if (sc.three) { keys.z = ch(p.map(v => v[2]), 2, tol); keys.rx = ch(r.map(v => v[0]), 9, tol * .7); keys.ry = ch(r.map(v => v[1]), 9, tol * .7); }
+    // Position and Rotation have a few keys, so they are a little off. The form is written for where they really are, and makes up for it.
+    const now = (c, k) => evalKeys(c.map(q => ({ t: q[0], v: q[1], in: q[2], out: q[3] })), t[k]), settle = k => { const j = Math.min(k, p.length - 1), dx = p[j][0] - now(keys.x, j), dy = p[j][1] - now(keys.y, j), a = r[j][2] / D, h = -now(keys.rz, j) / D, A = b.L.anchor, s = b.scale; return (q, g = 1, G = 1) => { const x = (q[0] - A[0]) * s[0] * g, y = (q[1] - A[1]) * s[1] * g, X = dx + x * Math.cos(a) - y * Math.sin(a), Y = dy + x * Math.sin(a) + y * Math.cos(a); return [A[0] + (X * Math.cos(h) - Y * Math.sin(h)) / s[0] / G, A[1] + (X * Math.sin(h) + Y * Math.cos(h)) / s[1] / G]; }; };
+    const form = Z ? softKeys(b.L, b.scale, Z, R.range.start, fps, tol, k => settle(k)) : null; if (form) { total += form.total; max += form.max; }
+    const top = Math.max(600, ...sim.hits.map(h => h.v)); layers.push({ ...base, keys, jump: b.L.live > 0, hits: H.map(h => [+(R.range.start + Math.round(h.f) / fps).toFixed(5), Math.round(Math.min(1, h.v / top * 1.4) * 100)]), n: cor.length, ...(form ? { form } : {}) });
   });
   return { layers, total, max };
 }

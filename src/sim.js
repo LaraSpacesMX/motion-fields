@@ -3,11 +3,12 @@ import { World, Polygon, Circle, Chain, Box, Vec2, Distance, RevoluteJoint, Rope
 import * as planck from 'planck';
 import RAPIER from '@dimforge/rapier3d-compat';
 import { FW } from './live.js';
+import { SOFT, SoftBody, lattice, softStep, hardShape, hardInside, calm } from './soft.js';
 import { fromEuler, toEuler, qmul, qinv, qrot, qaxis, slerp } from './math3.js';
 const S = 100, D2R = Math.PI / 180, overlap = planck.testOverlap || Distance.testOverlap, lerp = (a, b, t) => a + (b - a) * t;
 export const init3 = () => { const w = console.warn; console.warn = () => { }; return RAPIER.init().finally(() => { console.warn = w; }); };
 export const WORLD = { gravity: 1500, dir: 90, pitch: 0, floor: true, walls: true, ceiling: false, room: 0, start: 0, stagger: 0, release: 'time', steps: 8, thickness: 8 };
-export const BODY = { density: 1, friction: 0.4, bounce: 0.45, drag: 0, spinDrag: 0.3, gravity: 1, spin: 0, vx: 0, vy: 0, vz: 0 };
+export const BODY = { density: 1, friction: 0.4, bounce: 0.45, drag: 0, spinDrag: 0.3, gravity: 1, spin: 0, vx: 0, vy: 0, vz: 0, ...SOFT };
 export const FORCES = ['None', 'Attract / Repel', 'Wind', 'Vortex', 'Drag', 'Speed', 'Gravity', 'Release', 'Flow', 'Gravity Direction', 'Spin', 'Align'], DRIFT = 12;
 export const FORCE_DEFAULT = [0, 3000, 2500, 2500, 5, 20, 0, 0, 600, 100, 720, 100];
 const rnd = (i, s) => { const x = Math.sin(i * 127.1 + s * 311.7 + 7.3) * 43758.5453; return (x - Math.floor(x)) * 2 - 1; };
@@ -39,16 +40,21 @@ function planar(sc) {
   const W = sc.world, w = new World({ gravity: new Vec2(0, 0), allowSleep: false }), all = new Map();
   const wall = (x, y, a, b) => { const f = w.createBody(); f.createFixture({ shape: new Box(a, b, new Vec2(x, y), 0), friction: .5, restitution: 0 }); }, X = sc.w / S, Y = sc.h / S, T = 4;
   if (W.floor) wall(X / 2, Y + T, X * 3, T); if (W.ceiling) wall(X / 2, -T, X * 3, T); if (W.walls) { wall(-T, Y / 2, T, Y * 6); wall(X + T, Y / 2, T, Y * 6); }
-  const E = {
+  const soft = [], room = [W.walls ? 0 : -1e9, W.ceiling ? 0 : -1e9, W.walls ? sc.w : 1e9, W.floor ? sc.h : 1e9];
+  const E = { soft,
     add(b, p, type) { const m = b.m, B = w.createBody({ type, position: new Vec2(p[0] / S, p[1] / S), angle: p[7] * D2R, userData: b, bullet: b.small }), mat = { density: Math.max(.001, m.density), friction: m.friction, restitution: m.bounce }; b.B = B; const s = b.shape;
       if (b.hollow) for (const r of s.rings) B.createFixture({ shape: new Chain(r.map(q => new Vec2(q[0] / S, q[1] / S)), true), ...mat }); else { if (s.circle) B.createFixture({ shape: new Circle(s.circle / S), ...mat }); for (const q of s.pieces) B.createFixture({ shape: new Polygon(q.map(v => new Vec2(v[0] / S, v[1] / S))), ...mat }); } },
-    get(b) { const p = b.B.getPosition(), a = b.B.getAngle(); return [p.x * S, p.y * S, 0, 0, 0, Math.sin(a / 2), Math.cos(a / 2), a / D2R]; },
-    vel: b => { const v = b.B.getLinearVelocity(); return [v.x * S, v.y * S, 0]; }, ang: b => [0, 0, b.B.getAngularVelocity()], setVel(b, v, a) { b.B.setLinearVelocity(new Vec2(v[0] / S, v[1] / S)); b.B.setAngularVelocity(a[2]); }, mass: b => b.B.getMass(),
-    free(b) { b.B.setDynamic(); }, drive(b, p, dt) { const q = b.B.getPosition(); b.B.setLinearVelocity(new Vec2((p[0] / S - q.x) / dt, (p[1] / S - q.y) / dt)); b.B.setAngularVelocity((p[7] * D2R - b.B.getAngle()) / dt); },
-    touching(a, b) { for (let f = a.B.getFixtureList(); f; f = f.getNext()) for (let g = b.B.getFixtureList(); g; g = g.getNext()) for (let i = 0; i < f.getShape().getChildCount(); i++) for (let j = 0; j < g.getShape().getChildCount(); j++) if (overlap(f.getShape(), i, g.getShape(), j, a.B.getTransform(), b.B.getTransform())) return true; return false; },
+    get(b) { if (b.Q) { const q = b.Q.get(), a = q[2]; return [q[0], q[1], 0, 0, 0, Math.sin(a / 2), Math.cos(a / 2), a / D2R]; } const p = b.B.getPosition(), a = b.B.getAngle(); return [p.x * S, p.y * S, 0, 0, 0, Math.sin(a / 2), Math.cos(a / 2), a / D2R]; },
+    vel: b => { if (b.Q) { const s = b.Q.speed(); return [s[0], s[1], 0]; } const v = b.B.getLinearVelocity(); return [v.x * S, v.y * S, 0]; }, ang: b => [0, 0, b.Q ? b.Q.speed()[2] : b.B.getAngularVelocity()], setVel(b, v, a) { if (b.Q) return b.Q.setSpeed(v, a[2]); b.B.setLinearVelocity(new Vec2(v[0] / S, v[1] / S)); b.B.setAngularVelocity(a[2]); }, mass: b => b.Q ? b.Q.M : b.B.getMass(),
+    // A soft body is hard until it starts. Then its lattice takes over.
+    free(b) { if (b.soft) { const p = E.get(b), v = E.vel(b), a = E.ang(b); b.L = b.L || lattice(b.shape.rings); b.Q = new SoftBody(b, b.L, b.m, [p[0], p[1], p[7]], v, a[2]); b.B.setActive(false); soft.push(b.Q); return; } b.B.setDynamic(); }, drive(b, p, dt) { const q = b.B.getPosition(); b.B.setLinearVelocity(new Vec2((p[0] / S - q.x) / dt, (p[1] / S - q.y) / dt)); b.B.setAngularVelocity((p[7] * D2R - b.B.getAngle()) / dt); },
+    touching(a, b) { if (a.Q || b.Q) return softTouch(a, b); for (let f = a.B.getFixtureList(); f; f = f.getNext()) for (let g = b.B.getFixtureList(); g; g = g.getNext()) for (let i = 0; i < f.getShape().getChildCount(); i++) for (let j = 0; j < g.getShape().getChildCount(); j++) if (overlap(f.getShape(), i, g.getShape(), j, a.B.getTransform(), b.B.getTransform())) return true; return false; },
     link(a, b, pa, pb, len, weld) { const v = p => new Vec2(p[0] / S, p[1] / S), d = { collideConnected: false, localAnchorA: v(pa), localAnchorB: v(pb), referenceAngle: b.B.getAngle() - a.B.getAngle() }; return w.createJoint(weld ? new WeldJoint(d, a.B, b.B) : len > 0 ? new RopeJoint({ ...d, maxLength: len / S }, a.B, b.B) : new RevoluteJoint(d, a.B, b.B)); },
     pull: (j, dt) => j.getReactionForce(1 / dt).length(), cut: j => w.destroyJoint(j),
-    step(dt, skip, hit) { E.skip = skip; E.hit = hit; w.setContinuousPhysics?.(true); w.step(dt, sc.links?.length || sc.ropes?.length ? 30 : 8, sc.links?.length || sc.ropes?.length ? 12 : 4); }, end() { } };
+    step(dt, skip, hit) { E.skip = skip; E.hit = hit; w.setContinuousPhysics?.(true); w.step(dt, sc.links?.length || sc.ropes?.length ? 30 : 8, sc.links?.length || sc.ropes?.length ? 12 : 4); if (soft.length) { const hard = []; for (let B = w.getBodyList(); B; B = B.getNext()) { const b = B.getUserData(); if (!b || !b.shape || b.pin || !B.isActive()) continue; const p = B.getPosition(), v = B.getLinearVelocity(), c = B.getWorldCenter(), d = B.isDynamic() && b.live; b.H = b.H || hardShape(b.shape, b.hollow); hard.push({ b, B, H: b.H, x: p.x * S, y: p.y * S, a: B.getAngle(), vx: v.x * S, vy: v.y * S, w: B.getAngularVelocity(), cx: c.x * S, cy: c.y * S, im: d ? 1 / B.getMass() : 0, ii: d ? 1 / ((B.getInertia() - B.getMass() * Vec2.lengthSquared(B.getLocalCenter())) * S * S) : 0 }); }
+      softStep(soft, hard, room, dt, skip, hit); for (const q of hard) if (q.kick) { q.B.setLinearVelocity(new Vec2(q.vx / S, q.vy / S)); q.B.setAngularVelocity(q.w); } } }, end() { } };
+  // Do two outlines cross? Points of each one inside the other.
+  const softTouch = (a, b) => { const pts = o => { if (o.Q) return o.Q.S.map(s => [s.x, s.y]); const p = E.get(o), c = Math.cos(p[7] * D2R), s = Math.sin(p[7] * D2R); o.H = o.H || hardShape(o.shape, o.hollow); return o.H.pts.map(q => [p[0] + q[0] * c - q[1] * s, p[1] + q[0] * s + q[1] * c]); }, has = (o, P) => { if (o.Q) return P.some(q => o.Q.inside(q[0], q[1])); const p = E.get(o), c = Math.cos(p[7] * D2R), s = Math.sin(p[7] * D2R); return P.some(q => { const x = q[0] - p[0], y = q[1] - p[1]; return hardInside(o.H, x * c + y * s, -x * s + y * c); }); }; const A = pts(a), B = pts(b); return has(a, B) || has(b, A); };
   w.on('pre-solve', c => { const a = c.getFixtureA().getBody().getUserData(), b = c.getFixtureB().getBody().getUserData(); if (a && b && E.skip(a, b)) c.setEnabled(false); });
   w.on('post-solve', (c, j) => { const n = Math.max(...j.normalImpulses.slice(0, 2)); if (n > 0) E.hit(c.getFixtureA().getBody().getUserData(), c.getFixtureB().getBody().getUserData(), n * S); });
   return E;
@@ -78,14 +84,14 @@ function spatial(sc) {
 export function simulate(sc) {
   const W = { ...WORLD, ...sc.world }; sc = { ...sc, world: W }; const D = sc.three, E = D ? spatial(sc) : planar(sc), sub = W.steps, dt = 1 / sc.fps / sub, frames = [], hits = [];
   const cp = D ? Math.cos(W.pitch * D2R) : 1, G = [Math.cos(W.dir * D2R) * cp, Math.sin(W.dir * D2R) * cp, D ? Math.sin(W.pitch * D2R) : 0].map(v => v * W.gravity);
-  const bs = sc.bodies.map((q, i) => ({ i, id: q.id, q, m: { ...BODY, ...q.mat }, shape: q.shape, hollow: q.type === 'container', type: q.type, live: false, small: Math.min(q.shape.w, q.shape.h) < 60, from: null, t0: W.start + (q.type === 'dynamic' || q.type === 'dormant' ? i * W.stagger : 0) }));
+  const bs = sc.bodies.map((q, i) => ({ i, id: q.id, q, m: { ...BODY, ...q.mat }, shape: q.shape, hollow: q.type === 'container', type: q.type, live: false, soft: !D && !!(q.mat?.soft || (q.mat?.grow ?? 100) !== 100) && !q.tie && (q.type === 'dynamic' || q.type === 'dormant'), small: Math.min(q.shape.w, q.shape.h) < 60, from: null, t0: W.start + (q.type === 'dynamic' || q.type === 'dormant' ? i * W.stagger : 0) }));
   const on = bs.filter(b => b.type !== 'off'); for (const b of on) { b.still = b.type === 'dormant' && b.q.track.length === 1; E.add(b, pose(b.q.track, 0), b.type === 'static' ? 'static' : b.still ? 'dynamic' : 'kinematic'); }
   D && on.length && E.step(1e-6, () => true, () => { });
   const tied2 = (a, b) => a.seg && b.seg ? a.seg === b.seg : a.seg || b.seg ? (a.seg ? b : a).rope === (a.seg || b.seg) && !(a.seg ? b : a).live : !!(a.q && b.q && a.q.tie && b.q.tie && a.q.tie.key === b.q.tie.key && !a.q.tie.collide && !(a.rope && a.live && b.rope && b.live && a.q.tie.loose));
   const key = (a, b) => a.i < b.i ? a.i * 4096 + b.i : b.i * 4096 + a.i, skip = new Map(), last = new Map(), rad = b => Math.hypot(b.shape.w, b.shape.h) / 2 + W.thickness, near = (a, b) => { const p = E.get(a), q = E.get(b); return Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]) < rad(a) + rad(b); };
   const check = b => { for (const c of on) if (c !== b && !b.hollow && !c.hollow && near(b, c) && E.touching(b, c)) skip.set(key(b, c), [b, c]); };
   for (const b of on) if (b.still) check(b);
-  const start = (b, t) => { if (b.live) return; if (b.from === null && !b.still) check(b); b.live = true; if (!b.ride) b.from = t; else if (!D) check(b); const p = E.get(b); if (!b.still) E.free(b); const v = E.vel(b), a = E.ang(b), s = b.m.spin * D2R; E.setVel(b, [v[0] + b.m.vx, v[1] + b.m.vy, v[2] + b.m.vz], [a[0] + (D ? rnd(b.i, 1) * s : 0), a[1] + (D ? rnd(b.i, 2) * s : 0), a[2] + rnd(b.i, 3) * s]); return p; };
+  const start = (b, t) => { if (b.live) return; if (b.from === null && !b.still) check(b); b.live = true; if (!b.ride) b.from = t; else if (!D) check(b); const p = E.get(b); if (!b.still || b.soft) E.free(b); const v = E.vel(b), a = E.ang(b), s = b.m.spin * D2R; E.setVel(b, [v[0] + b.m.vx, v[1] + b.m.vy, v[2] + b.m.vz], [a[0] + (D ? rnd(b.i, 1) * s : 0), a[1] + (D ? rnd(b.i, 2) * s : 0), a[2] + rnd(b.i, 3) * s]); return p; };
   // Threads. Points are given in world space at the frame physics starts, and turned into local points here.
   const none = { w: 1, h: 1, circle: 0, pieces: [], rings: [] }, pins = [], f0 = Math.min(W.start, 1e9), loc = (P, q) => qrot(qinv(P.slice(3, 7)), [q[0] - P[0], q[1] - P[1], (q[2] || 0) - (D ? P[2] : 0)]), joints = [];
   for (const l of sc.links || []) {
@@ -111,7 +117,7 @@ export function simulate(sc) {
   const letGo = (Z, z, F, t) => z.drop || Z.r.release === 'At frame' && t >= Z.r.frame + z.k * Z.r.stagger || Z.r.release === 'Release Field' && F && F.release > .5;
   let tied = false; const tie = () => { tied = true; ropes.forEach(launch); for (const J of joints) if (!J.j) J.j = E.link(J.A, J.B, J.pa, J.pb, J.l.len, J.l.weld); }, G0 = Math.hypot(...G) / S || 15;
   const angle = new Map(), rec = f => (frames.push(bs.map(b => { if (b.type === 'off' || !b.live && !b.ride) return pose(b.q.track, f); const p = E.get(b); if (D) { const e = toEuler(p.slice(3, 7), angle.get(b)); angle.set(b, e); p.e = e; } return p; })), ropes.forEach(Z => { Z.rec = Z.rec || []; Z.rec.push(tied && f > f0 ? Z.now.map(p => [...p]) : carried(Z, f)); }));
-  const wake = new Set(); rec(0); if (f0 <= 0) tie();
+  const wake = new Set(), bend = bs.map(b => b.soft ? { L: b.L || (b.L = lattice(b.shape.rings)), from: null, frames: [], grow: [], rigid: !b.m.soft } : null); rec(0); if (f0 <= 0) tie();
   for (let f = 1; f < sc.frames; f++) {
     for (let s = 0; s < sub; s++) {
       if (!tied && f - 1 >= f0 && !s) tie(); const t = f - 1 + s / sub, t1 = f - 1 + (s + 1) / sub, FF = fieldForces(sc.fields || [], t1, sc.fps, D);
@@ -137,7 +143,8 @@ export function simulate(sc) {
       for (const J of joints) if (J.j && J.l.breakAt > 0 && !D && t1 > f0 + 2 && E.pull(J.j, dt) > J.l.breakAt * J.l.mass * G0) { E.cut(J.j); J.j = null; J.cut = t1; }
       for (const [k, [a, b]] of skip) if ((a.live || b.live) && !(near(a, b) && E.touching(a, b))) skip.delete(k);
     }
-    rec(f);
+    rec(f); for (const b of bs) if (b.Q) { const z = bend[b.i]; if (z.from === null) z.from = f; z.frames.push(b.Q.local()); z.grow.push(b.Q.grow); }
   }
-  E.end(); return { frames, hits, from: bs.map(b => b.from), cuts: joints.map(J => J.cut), ropes: ropes.map(Z => ({ key: Z.r.key, frames: Z.rec })) };
+  bend.forEach((z, i) => { if (!z || z.from === null) return; const F = frames.slice(z.from).map(f => f[i]), big = Math.max(bs[i].shape.w, bs[i].shape.h), P = calm(F.map(p => [p[0], p[1], p[7]]), [1.5, 1.5, 1.5 / big * 2 / D2R]); P.forEach((q, k) => { const a = q[2] * D2R / 2; Object.assign(F[k], { 0: q[0], 1: q[1], 5: Math.sin(a), 6: Math.cos(a), 7: q[2] }); }); if (z.frames[0]) calm(z.frames, 2); });
+  E.end(); return { bend, frames, hits, from: bs.map(b => b.from), cuts: joints.map(J => J.cut), ropes: ropes.map(Z => ({ key: Z.r.key, frames: Z.rec })) };
 }

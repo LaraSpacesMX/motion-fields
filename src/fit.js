@@ -1,12 +1,12 @@
 // Smart keys: turns dense samples into few keys with in/out speed, the way an animator would.
 // With 33.33 % influence, an After Effects segment is a cubic in time, so free fall needs only its two contacts.
-const lsq = (t, v, a, b, pa, pb) => { // best end speeds for fixed end values, time normalized to 0…1
+export const lsq = (t, v, a, b, pa, pb) => { // best end speeds for fixed end values, time normalized to 0…1
   let A = 0, B = 0, D = 0, E = 0, F = 0; const L = t[b] - t[a];
   for (let i = a + 1; i < b; i++) { const u = (t[i] - t[a]) / L, h0 = u * (1 - u) ** 2, h1 = -u * u * (1 - u), r = v[i] - (pa * (1 + 2 * u) * (1 - u) ** 2 + pb * u * u * (3 - 2 * u)); A += h0 * h0; B += h0 * h1; D += h1 * h1; E += h0 * r; F += h1 * r; }
   if (b - a < 2) return [pb - pa, pb - pa]; if (b - a === 2) return [4 * v[a + 1] - 3 * pa - pb, 3 * pb + pa - 4 * v[a + 1]]; // parabola through the mid sample
   const det = A * D - B * B; return Math.abs(det) < 1e-12 ? [pb - pa, pb - pa] : [(E * D - B * F) / det, (A * F - B * E) / det];
 };
-const herm = (u, p0, m0, p1, m1) => p0 * (1 + 2 * u) * (1 - u) ** 2 + m0 * u * (1 - u) ** 2 + p1 * u * u * (3 - 2 * u) - m1 * u * u * (1 - u);
+export const herm = (u, p0, m0, p1, m1) => p0 * (1 + 2 * u) * (1 - u) ** 2 + m0 * u * (1 - u) ** 2 + p1 * u * u * (3 - 2 * u) - m1 * u * u * (1 - u);
 // t: seconds. v: values. corners: [{ i, v? }] sample indices where speed may break (contacts), optional exact value.
 export function fitKeys(t, v, tol, corners = []) {
   const n = v.length, C = new Map(corners.filter(c => c.i > 0 && c.i < n - 1).map(c => [c.i, c.v])), cut = [0, ...[...C.keys()].sort((a, b) => a - b), n - 1], val = i => C.has(i) && C.get(i) !== undefined ? C.get(i) : v[i], keys = [];

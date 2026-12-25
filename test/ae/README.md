@@ -4,5 +4,6 @@ Run `bash test/ae/build.sh` from the repository root, then `node dist/run2.mjs t
 
 - `ae1.jsx`, `drive.mjs`, `ae2.jsx`: read layers, simulate, write keys, compare every frame
 - `ae3.jsx`: every function the panels call
-- `demo.jsx`, `jobs.mjs`, `demo2.jsx`, `shots.jsx`: build the demo project and its frames
+- `demolib.jsx`: palette, type and helpers of every demo. `cloner/job.mjs` joins it to the script
+- `demo.jsx`, `jobs.mjs`, `demo2.jsx`, `demo3.jsx`, `shots.jsx`: build the Fields and Physics demo and its frames
 - `cloner/`: the Cloner. `job.mjs` joins the host, the expressions and a test (`a1.jsx` to `a8.jsx`), `keysjob.mjs` works out keys and places, `e2e.mjs` runs the real panel against After Effects, `same.jsx` compares two versions of the host, `demo*.jsx` and `shots.jsx` build the Cloner demo

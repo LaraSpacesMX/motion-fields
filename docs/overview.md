@@ -6,7 +6,7 @@ Motion Fields has four panels.
 - **Rigs**, in the same panel, blend saved states of any layer with a slider or a pad.
 - **Motion Fields Cloner** repeats layers in lines, circles, grids, paths, shapes and volumes, and keeps them live.
 - **Motion Fields Bento** makes layouts of cells that share their edges, or circles that share a container. Move one and the others adapt.
-- **Motion Fields Physics** simulates gravity, collisions and threads, and writes the result as a few keys.
+- **Motion Fields Physics** simulates gravity, collisions, soft bodies and threads, and writes the result as a few keys.
 
 They work together. A Field can move a whole grid of clones, carry letters gently, then let physics take over, or push bodies as a force.
 
@@ -32,6 +32,9 @@ They work together. A Field can move a whole grid of clones, carry letters gentl
 | Show one picture through all the cells | Bento, Across all cells |
 | Run an effect through layers one after another | Step Field |
 | Make a word fall and bounce | Split letters, Physics |
+| Make shapes squash like rubber or jelly | Physics, Form: Soft |
+| Fill the frame with shapes that grow | Physics, Grow to |
+| Make flat letters look inflated | Balloon |
 | Hang a word from a line | Physics, Threads |
 | Preview faster once a move is approved | Bake |
 
@@ -44,7 +47,7 @@ They work together. A Field can move a whole grid of clones, carry letters gentl
 5. **Add physics, if needed.** Load the layers, set bodies and threads, then **Render keys**.
 6. **Finish.** Edit the keys by hand, or **Bake** the Fields.
 
-Every example below is a composition with the same number: 01 to 36 in the demo project, 37 to 55 in the Cloner demo project, 56 to 63 in the Bento demo project, 64 to 66 in the Rigs demo project.
+Every example below is a composition with the same number: 01 to 36 in the demo project, 37 to 55 in the Cloner demo project, 56 to 63 in the Bento demo project, 64 to 66 in the Rigs demo project, 67 to 71 in the Soft demo project.
 
 ## Shapes of influence
 
@@ -104,6 +107,14 @@ Cells and circles that share their room, live.
 | ![58 Focus](img/58.gif)<br>**58 Focus**<br>One cell grows and the others make room. <br>[Reference](reference.md#focus-and-grow) | ![59 Rows and columns that slide](img/59.gif)<br>**59 Rows and columns that slide**<br>What leaves one side comes back on the other. <br>[Reference](reference.md#slide) |
 | ![60 One picture, many windows](img/60.gif)<br>**60 One picture, many windows**<br>The edges move, the image only changes its scale. <br>[Reference](reference.md#one-picture-across-all-the-cells) | ![61 Cells that grow with a Field](img/61.gif)<br>**61 Cells that grow with a Field**<br>Cells are larger where the Field goes. <br>[Reference](reference.md#focus-and-grow) |
 | ![62 Around a ring](img/62.gif)<br>**62 Around a ring**<br>Every handle follows its arc or its radius. <br>[Reference](reference.md#ring-1) | ![63 Type that fits](img/63.gif)<br>**63 Type that fits**<br>Letters stretch with their cells, up to a limit. <br>[Reference](reference.md#content) |
+
+## Soft bodies and balloons
+
+| | |
+|---|---|
+| ![67 Soft and hard](img/67.gif)<br>**67 Soft and hard**<br>Twenty soft shapes and twenty hard ones in the same fall. <br>[Reference](reference.md#soft-bodies) | ![68 Type that squashes](img/68.gif)<br>**68 Type that squashes**<br>Words that bend where they land. <br>[Reference](reference.md#soft-bodies) |
+| ![69 Pictures bend too](img/69.gif)<br>**69 Pictures bend too**<br>Compositions, images and video take a warp. <br>[Reference](reference.md#soft-bodies) | ![70 Until it is full](img/70.gif)<br>**70 Until it is full**<br>Shapes that grow and close the gaps. <br>[Reference](reference.md#grow) |
+| ![71 Balloons](img/71.gif)<br>**71 Balloons**<br>Letters that swell and fold, all flat. <br>[Reference](reference.md#balloon) | ![72 Balloons, 3D look](img/72.gif)<br>**72 Balloons, 3D look**<br>The same folds with light. <br>[Reference](reference.md#3d-look) |
 
 ## Physics
 

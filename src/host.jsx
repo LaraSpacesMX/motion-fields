@@ -28,10 +28,11 @@ var MF = (function () {
     return mul([c * x, n * x, -n * y, c * y, p[0], p[1]], [1, 0, 0, 1, -a[0], -a[1]]);
   }
   function addPath(out, v, i, o, m) { var V = [], I = [], O = [], k; for (k = 0; k < v.length; k++) { V.push(pt(m, v[k])); I.push(ve(m, i[k])); O.push(ve(m, o[k])); } out.paths.push({ v: V, i: I, o: O }); }
-  function walk(g, m, t, out) {
-    for (var k = 1; k <= g.numProperties; k++) {
-      var q = g.property(k), n = q.matchName; if (!q.enabled) continue;
-      if (n === "ADBE Vector Group") walk(q.property("ADBE Vectors Group"), mul(m, groupMatrix(q, t)), t, out);
+  // out.items, when it exists, gets where each path is: the numbers that lead to it, and the matrix of its groups.
+  function walk(g, m, t, out, way) {
+    way = way || []; for (var k = 1; k <= g.numProperties; k++) {
+      var q = g.property(k), n = q.matchName, had = out.paths.length, hadO = out.open ? out.open.length : 0; if (!q.enabled || q.name === "Balloon Folds" || q.name === "Balloon Points") continue;
+      if (n === "ADBE Vector Group") walk(q.property("ADBE Vectors Group"), mul(m, groupMatrix(q, t)), t, out, way.concat([k]));
       else if (n === "ADBE Vector Shape - Group") { var sh = q.property("ADBE Vector Shape").valueAtTime(t, false); if (sh.closed && sh.vertices.length > 1) addPath(out, sh.vertices, sh.inTangents, sh.outTangents, m); else if (sh.vertices.length > 1) { var op = { paths: [] }; addPath(op, sh.vertices, sh.inTangents, sh.outTangents, m); if (!out.open) out.open = []; out.open.push(op.paths[0]); } }
       else if (n === "ADBE Vector Shape - Rect") {
         var z = q.property("ADBE Vector Rect Size").valueAtTime(t, false), p = q.property("ADBE Vector Rect Position").valueAtTime(t, false), w = z[0] / 2, h = z[1] / 2, r = Math.min(q.property("ADBE Vector Rect Roundness").valueAtTime(t, false), w, h), e = r * 0.5523, u = p[0], y = p[1], O = [0, 0];
@@ -43,8 +44,14 @@ var MF = (function () {
         if (Math.abs(a - b) < 0.01) out.round++;
       } else if (n === "ADBE Vector Graphic - Fill") { if (!out.color) out.color = q.property("ADBE Vector Fill Color").valueAtTime(t, false); }
       else if (n === "ADBE Vector Graphic - Stroke") { out.width = Math.max(out.width || 0, q.property("ADBE Vector Stroke Width").valueAtTime(t, false)); if (!out.stroke) out.stroke = q.property("ADBE Vector Stroke Color").valueAtTime(t, false); }
-      else if (n === "ADBE Vector Shape - Star" || n === "ADBE Vector Filter - Repeater") out.ok = false;
+      else if (n === "ADBE Vector Shape - Star") star(q, m, t, out);
+      else if (n === "ADBE Vector Filter - Repeater") out.ok = false;
+      if (out.items && n !== "ADBE Vector Group") { if (out.paths.length > had) out.items.push({ way: way.concat([k]), m: m }); else if (out.open && out.open.length > hadO) out.items.push({ way: way.concat([k]), m: m, open: true }); }
     }
+  }
+  function star(q, m, t, out) {
+    function g(n) { return q.property("ADBE Vector Star " + n).valueAtTime(t, false); } var kind = q.property("ADBE Vector Star Type").value, n = Math.round(g("Points")), p = g("Position"), R = g("Outer Radius"), a0 = (g("Rotation") - 90) * Math.PI / 180, N = kind === 1 ? n * 2 : n, V = [], I = [], O = [], k, r = kind === 1 ? g("Inner Radius") : R, f = kind === 1 ? g("Inner Roundess") / 100 : 0, F = g("Outer Roundess") / 100;
+    for (k = 0; k < N; k++) { var odd = kind === 1 && k % 2, x = odd ? r : R, a = a0 + k * 2 * Math.PI / N, e = 2 * Math.PI * x / (N * (kind === 1 ? 2 : 4)) * (odd ? f : F), c = Math.cos(a), s = Math.sin(a); V.push([p[0] + c * x, p[1] + s * x]); I.push([s * e, -c * e]); O.push([-s * e, c * e]); } addPath(out, V, I, O, m);
   }
   function vec3(v) { return [v[0], v[1], v.length > 2 ? v[2] : 0]; }
   function tf(L, n) { return L.property("ADBE Transform Group").property("ADBE " + n); }
@@ -63,7 +70,7 @@ var MF = (function () {
     if (cloneOf(L)) return rigClone(c, L); N = c.layers.addNull(); N.source.name = N.name = L.name + " Control"; N.threeDLayer = true; N.moveBefore(L); if (q) N.setParentWithJump(q); tf(N, "Anchor Point").setValue([50, 50, 0]); tf(N, "Position").setValue(v); L.parent = N; return N;
   }
   function target(L, make) { if (!isModel(L)) return L; if (L.parent && modelOf(L.parent)) return L.parent; return make ? rig(L) : L; }
-  function usable(L) { return (L instanceof AVLayer || L instanceof ShapeLayer || L instanceof TextLayer) && (!L.nullLayer || !!modelOf(L)) && !isField(L) && !isThread(L) && !isCloner(L) && !bentoPart(L) && !rigPart(L); }
+  function usable(L) { return (L instanceof AVLayer || L instanceof ShapeLayer || L instanceof TextLayer) && (!L.nullLayer || !!modelOf(L)) && !isField(L) && !isThread(L) && !isCloner(L) && !bentoPart(L) && !rigPart(L) && !isRelief(L); }
   function picked(c, make) { var o = [], i, k, L, on, S = []; for (i = 0; i < c.selectedLayers.length; i++) { L = c.selectedLayers[i]; if (isCloner(L)) S = S.concat(kids(L)); else S.push(L); } for (i = 0; i < S.length; i++) { L = target(S[i], make); on = false; for (k = 0; k < o.length; k++) if (o[k].index === L.index) on = true; if (!on) o.push(L); } return o; }
   var checked = {};
   function expr(p, s) { if (p.expression !== s) p.expression = s; if (s && !checked[p.matchName + s.length]) { checked[p.matchName + s.length] = 1; var m = ""; try { p.valueAtTime(0, false); } catch (e) { m = e.message; } m = p.expressionError || m; if (m) fail("Expression error on " + p.name + ": " + m.substr(0, 200)); } }
@@ -212,7 +219,7 @@ var MF = (function () {
     var c = app.project ? app.project.activeItem : null, out = { comp: null, fields: [], sel: [] }, i, j; if (!(c instanceof CompItem)) { var v = app.activeViewer; if (!v || v.type !== ViewerType.VIEWER_COMPOSITION) return out; return out; }
     out.comp = c.name; out.id = c.id; var F = {}; for (i = 1; i <= c.numLayers; i++) if (isField(c.layer(i))) { F[i] = out.fields.length; out.fields.push({ id: c.layer(i).id, name: c.layer(i).name, type: TYPES[find(c.layer(i), "Field Type").property(1).value - 1], mask: find(c.layer(i), "Blend") ? find(c.layer(i), "Blend").property(1).value === 2 : false, on: find(c.layer(i), "Enabled").property(1).value === 1, targets: 0, baked: 0, sel: false, picked: c.layer(i).selected }); }
     for (i = 1; i <= c.numLayers; i++) { if (!usable(c.layer(i))) continue; var l = links(c.layer(i)); for (j = 0; j < l.length; j++) if (F[l[j]] !== undefined) { out.fields[F[l[j]]].targets++; if (isBaked(c.layer(i))) out.fields[F[l[j]]].baked++; if (c.layer(i).selected || (c.layer(i).parent && c.layer(i).parent.selected && isCloner(c.layer(i).parent))) out.fields[F[l[j]]].sel = true; } }
-    for (i = 0; i < c.selectedLayers.length; i++) { var s = c.selectedLayers[i]; if (isModel(s) && s.parent && modelOf(s.parent)) { s = s.parent; if (s.selected) continue; } if (isCloner(s)) { var kd = kids(s); if (kd.length) out.sel.push({ id: s.id, name: s.name, type: "cloner", fields: links(kd[0]).length, baked: isBaked(kd[0]), audio: false, chars: false }); continue; } out.sel.push({ id: s.id, name: s.name, type: isField(s) ? "field" : typeOf(s), fields: usable(s) ? links(s).length : 0, baked: usable(s) && isBaked(s), audio: isAudio(s), chars: s instanceof TextLayer && !!animator(s, "MF Position") }); }
+    for (i = 0; i < c.selectedLayers.length; i++) { var s = c.selectedLayers[i]; if (isModel(s) && s.parent && modelOf(s.parent)) { s = s.parent; if (s.selected) continue; } if (isCloner(s)) { var kd = kids(s); if (kd.length) out.sel.push({ id: s.id, name: s.name, type: "cloner", fields: links(kd[0]).length, baked: isBaked(kd[0]), audio: false, chars: false }); continue; } out.sel.push({ id: s.id, name: s.name, type: isField(s) ? "field" : typeOf(s), balloon: balloonMark(s) ? (find(s, "Balloon Light") ? 2 : 1) : 0, fields: usable(s) ? links(s).length : 0, baked: usable(s) && isBaked(s), audio: isAudio(s), chars: s instanceof TextLayer && !!animator(s, "MF Position") }); }
     return out;
   };
   api.selectField = function (d) { var c = comp(), F = byId(c, d.field), i, j; if (!F) fail("That Field no longer exists."); undo("select", function () { for (i = 1; i <= c.numLayers; i++) c.layer(i).selected = false; if (d.targets) { for (i = 1; i <= c.numLayers; i++) if (usable(c.layer(i))) { var l = links(c.layer(i)); for (j = 0; j < l.length; j++) if (l[j] === F.index) c.layer(i).selected = true; } } else F.selected = true; }); return {}; };
@@ -243,6 +250,7 @@ var MF = (function () {
 /*BENTO*/
 /*RIG*/
 /*PHYS*/
+/*BALLOON*/
 /*MORE*/
   return { api: api, run: function (f, a) { try { return str({ ok: api[f](a) }); } catch (e) { return str({ error: e.message + (e.line && !e.mf ? " (line " + e.line + ")" : "") }); } } };
 })();
