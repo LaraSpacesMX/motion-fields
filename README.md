@@ -36,7 +36,7 @@ Music in 74 to 79: Kaytranada Type Beat "Posh", by [Wonderlust Beats](https://ww
 
 Requires After Effects 2024 or later. Developed and tested on After Effects 2027, macOS. The Windows installation is new and has not been tested in After Effects for Windows yet: if something fails, please [open an issue](https://github.com/LaraSpacesMX/motion-fields/issues).
 
-Download the latest zip from [Releases](https://github.com/LaraSpacesMX/motion-fields/releases) and extract all of it. Quit After Effects before you install.
+[Download MotionFields.zip](https://github.com/LaraSpacesMX/motion-fields/raw/main/download/MotionFields.zip), version 1.9.0, and extract all of it. Quit After Effects before you install.
 
 The installation turns on `PlayerDebugMode`, which lets After Effects load panels that are not signed. It applies to every CEP panel in your user account.
 
