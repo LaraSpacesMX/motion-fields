@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.4.2
+
+- Bento: a fourth panel that makes layouts of cells that share their edges. Move one handle and the rest adapts, free or in proportion. Every handle only moves along its axis, its arc or its radius.
+- Circles in a container: when one grows, the others give it room. Live and without physics.
+- A ring version of the same layouts.
+- Gap, margins and corners, rows and columns that slide, a focus that makes one cell grow, and several layouts.
+- Start from your own grid: the selected layers, one shape layer with several boxes, or the guides of the composition.
+- Content: images, video, text and compositions inside the cells, with size, place, inner margin and stretch limit by hand.
+- One picture across all the cells, never stretched. It is whole when the gap closes, and its scale and place can be animated for all of them at once.
+- Fields can make cells grow, and move, turn or color them.
+- Cloner: in Shape mode, several layers or a Bento can be used as places, with one clone on each.
+
 ## 1.3.2
 
 - Physics no longer shows "null" before layers are loaded.

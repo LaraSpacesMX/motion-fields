@@ -1,15 +1,16 @@
 # Motion Fields
 
-Fields, clones and physics for After Effects. For 2D layers, flat 3D layers and After Effects meshes.
+Fields, clones, bento layouts and physics for After Effects. For 2D layers, flat 3D layers and After Effects meshes.
 
 ![Letters float, get released by a Field, fall and flash](docs/img/22.gif)
 
-Everything it creates is native. Fields and Cloners are shape layers with Effect Controls, and clones are ordinary layers. Physics is written as a few position and rotation keys, one per bounce. If you remove the extension, the project keeps working.
+Everything it creates is native. Fields, Cloners and Bentos are shape layers with Effect Controls, and clones and cells are ordinary layers. Physics is written as a few position and rotation keys, one per bounce. If you remove the extension, the project keeps working.
 
 ## Why
 
 - **Attraction, push and aim without scripts.** The usual route is outlines, one layer per letter, a null and an `atan2` expression. Here it is a text layer and a Field.
 - **Clones that stay live.** Repeat layers in grids, circles, paths, shapes or volumes, and keyframe the pattern itself.
+- **Layouts that hold together.** Cells of different sizes share their edges: move one and the rest adapts. Draw the layout in the panel, or start from the layers and guides you already have.
 - **Everything works together.** A Field can move a whole grid of clones. It can also float a title, release it into physics, slow it down or pull it back.
 - **Keys you can edit.** A bounce is one key, not thirty.
 - **Sound and video as input.** A beat can travel through a composition as a wave, and the motion in a clip can steer other layers.
@@ -17,11 +18,11 @@ Everything it creates is native. Fields and Cloners are shape layers with Effect
 ## Documentation
 
 1. [Overview](docs/overview.md): what it does, with every example and when to use it
-2. [Reference](docs/reference.md): every Field, Cloner mode, control, body, force and thread
+2. [Reference](docs/reference.md): every Field, Cloner mode, Bento control, body, force and thread
 
 Also: [roadmap](docs/roadmap.md) and [changelog](CHANGELOG.md).
 
-`demo/Motion Fields Demo.zip` and `demo/Motion Fields Cloner Demo.zip` are After Effects projects with one composition for each example. The sound used in 28 and 29 is not included.
+`demo/Motion Fields Demo.zip`, `demo/Motion Fields Cloner Demo.zip` and `demo/Motion Fields Bento Demo.zip` are After Effects projects with one composition for each example. The sound used in 28 and 29 is not included.
 
 ## Install
 
@@ -59,7 +60,7 @@ reg add "HKCU\Software\Adobe\CSXS.12" /v PlayerDebugMode /t REG_SZ /d 1 /f
 
 ### Open the panels
 
-In the Window menu, under Extensions, there are three panels: **Motion Fields**, **Motion Fields Cloner** and **Motion Fields Physics**.
+In the Window menu, under Extensions, there are four panels: **Motion Fields**, **Motion Fields Cloner**, **Motion Fields Bento** and **Motion Fields Physics**.
 
 ### Uninstall
 
@@ -80,6 +81,13 @@ Quit After Effects and delete the `MotionFields` folder from `%APPDATA%\Adobe\CE
 2. In Motion Fields Cloner, click **Grid**.
 3. Change Count and Spacing in Effect Controls. If you ask for more clones than there are, click **Update** in the panel.
 4. With the Cloner selected, click **Circle** in Motion Fields. The Field reaches every clone.
+
+**Make a bento**
+
+1. In Motion Fields Bento, choose a layout under **Start from**, or select the layers of your own grid and click **Selected layers**.
+2. Click **Make Bento** if you chose a layout. Drag the red handles in the composition, or the edges in the panel.
+3. Select your images or texts and click **Place layers**.
+4. Keyframe the handles.
 
 **Make letters fall**
 

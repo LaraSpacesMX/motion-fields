@@ -1,9 +1,10 @@
 # Overview
 
-Motion Fields has three panels.
+Motion Fields has four panels.
 
 - **Motion Fields** adds Fields: areas that move, turn, scale, fade or color the layers inside them. They stay live, and you animate them in After Effects.
 - **Motion Fields Cloner** repeats layers in lines, circles, grids, paths, shapes and volumes, and keeps them live.
+- **Motion Fields Bento** makes layouts of cells that share their edges, or circles that share a container. Move one and the others adapt.
 - **Motion Fields Physics** simulates gravity, collisions and threads, and writes the result as a few keys.
 
 They work together. A Field can move a whole grid of clones, carry letters gently, then let physics take over, or push bodies as a force.
@@ -21,6 +22,11 @@ They work together. A Field can move a whole grid of clones, carry letters gentl
 | React to sound | Audio signal, Audio Field |
 | Repeat layers in a pattern | Cloner |
 | Fill a word or a shape with small pieces | Cloner, Shape |
+| Clone onto places I arranged by hand | Cloner, Shape, several layers selected |
+| Make a layout whose cells move and resize together | Bento |
+| Turn a grid I already have into a live one | Bento, Selected layers or Guides |
+| Circles that push each other to make room | Bento, Circles |
+| Show one picture through all the cells | Bento, Across all cells |
 | Run an effect through layers one after another | Step Field |
 | Make a word fall and bounce | Split letters, Physics |
 | Hang a word from a line | Physics, Threads |
@@ -35,7 +41,7 @@ They work together. A Field can move a whole grid of clones, carry letters gentl
 5. **Add physics, if needed.** Load the layers, set bodies and threads, then **Render keys**.
 6. **Finish.** Edit the keys by hand, or **Bake** the Fields.
 
-Every example below is a composition with the same number: 01 to 36 in the demo project, 37 to 55 in the Cloner demo project.
+Every example below is a composition with the same number: 01 to 36 in the demo project, 37 to 55 in the Cloner demo project, 56 to 63 in the Bento demo project.
 
 ## Shapes of influence
 
@@ -75,6 +81,17 @@ A Cloner repeats layers and keeps the arrangement live.
 | ![48 Ring in 3D](img/48.gif)<br>**48 Ring in 3D**<br>Cards that face out of a carousel. <br>[Reference](reference.md#3d-and-meshes) | ![49 Sphere](img/49.gif)<br>**49 Sphere**<br>Dots spread evenly over a sphere. <br>[Reference](reference.md#primitive) |
 | ![50 Grid in 3D](img/50.gif)<br>**50 Grid in 3D**<br>A block of tiles in the form of a sphere. <br>[Reference](reference.md#grid) | ![51 After Effects meshes](img/51.gif)<br>**51 After Effects meshes**<br>Spheres and cubes as sources. <br>[Reference](reference.md#3d-and-meshes) |
 | ![53 Physics on clones](img/53.gif)<br>**53 Physics on clones**<br>A pattern that falls and piles up. <br>[Reference](reference.md#fields-and-physics-on-clones) |  |
+
+## Bento
+
+Cells and circles that share their room, live.
+
+| | |
+|---|---|
+| ![56 Move the edges](img/56.gif)<br>**56 Move the edges**<br>One edge moves and the cells next to it adapt. <br>[Reference](reference.md#edges) | ![57 Circles that make room](img/57.gif)<br>**57 Circles that make room**<br>When one grows, the others give it room. <br>[Reference](reference.md#circles) |
+| ![58 Focus](img/58.gif)<br>**58 Focus**<br>One cell grows and the others make room. <br>[Reference](reference.md#focus-and-grow) | ![59 Rows and columns that slide](img/59.gif)<br>**59 Rows and columns that slide**<br>What leaves one side comes back on the other. <br>[Reference](reference.md#slide) |
+| ![60 One picture, many windows](img/60.gif)<br>**60 One picture, many windows**<br>The edges move, the image only changes its scale. <br>[Reference](reference.md#one-picture-across-all-the-cells) | ![61 Cells that grow with a Field](img/61.gif)<br>**61 Cells that grow with a Field**<br>Cells are larger where the Field goes. <br>[Reference](reference.md#focus-and-grow) |
+| ![62 Around a ring](img/62.gif)<br>**62 Around a ring**<br>Every handle follows its arc or its radius. <br>[Reference](reference.md#ring-1) | ![63 Type that fits](img/63.gif)<br>**63 Type that fits**<br>Letters stretch with their cells, up to a limit. <br>[Reference](reference.md#content) |
 
 ## Physics
 

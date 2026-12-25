@@ -63,7 +63,7 @@ var MF = (function () {
     if (cloneOf(L)) return rigClone(c, L); N = c.layers.addNull(); N.source.name = N.name = L.name + " Control"; N.threeDLayer = true; N.moveBefore(L); if (q) N.setParentWithJump(q); tf(N, "Anchor Point").setValue([50, 50, 0]); tf(N, "Position").setValue(v); L.parent = N; return N;
   }
   function target(L, make) { if (!isModel(L)) return L; if (L.parent && modelOf(L.parent)) return L.parent; return make ? rig(L) : L; }
-  function usable(L) { return (L instanceof AVLayer || L instanceof ShapeLayer || L instanceof TextLayer) && (!L.nullLayer || !!modelOf(L)) && !isField(L) && !isThread(L) && !isCloner(L); }
+  function usable(L) { return (L instanceof AVLayer || L instanceof ShapeLayer || L instanceof TextLayer) && (!L.nullLayer || !!modelOf(L)) && !isField(L) && !isThread(L) && !isCloner(L) && !bentoPart(L); }
   function picked(c, make) { var o = [], i, k, L, on, S = []; for (i = 0; i < c.selectedLayers.length; i++) { L = c.selectedLayers[i]; if (isCloner(L)) S = S.concat(kids(L)); else S.push(L); } for (i = 0; i < S.length; i++) { L = target(S[i], make); on = false; for (k = 0; k < o.length; k++) if (o[k].index === L.index) on = true; if (!on) o.push(L); } return o; }
   var checked = {};
   function expr(p, s) { if (p.expression !== s) p.expression = s; if (s && !checked[p.matchName + s.length]) { checked[p.matchName + s.length] = 1; var m = ""; try { p.valueAtTime(0, false); } catch (e) { m = e.message; } m = p.expressionError || m; if (m) fail("Expression error on " + p.name + ": " + m.substr(0, 200)); } }
@@ -240,6 +240,7 @@ var MF = (function () {
   }
   function recenter(L, a) { var A = tf(L, "Anchor Point"), P = tf(L, "Position"), o = A.value, p = P.value, s = tf(L, "Scale").value, r = tf(L, "Rotate Z").value * Math.PI / 180, x = (a[0] - o[0]) * s[0] / 100, y = (a[1] - o[1]) * s[1] / 100, v = [p[0] + x * Math.cos(r) - y * Math.sin(r), p[1] + x * Math.sin(r) + y * Math.cos(r)]; A.setValue(o.length > 2 ? [a[0], a[1], o[2]] : a); P.setValue(p.length > 2 ? [v[0], v[1], p[2]] : v); }
 /*CLONER*/
+/*BENTO*/
 /*PHYS*/
 /*MORE*/
   return { api: api, run: function (f, a) { try { return str({ ok: api[f](a) }); } catch (e) { return str({ error: e.message + (e.line && !e.mf ? " (line " + e.line + ")" : "") }); } } };

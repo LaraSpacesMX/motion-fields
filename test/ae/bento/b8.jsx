@@ -1,0 +1,4 @@
+C = app.project.items.addComp("b8", 1280, 720, 1, 4, 30); C.addGuide(1, 100); C.addGuide(0, 200); var G = C.guides, g = G[0];
+T("n", function () { return G.length + " " + typeof g; }); T("keys", function () { var s = [], k; for (k in g) s.push(k); return s.join(); }); T("ot", function () { return G[0].orientationType + " / " + G[1].orientationType; }); T("ot s", function () { return String(G[0].orientationType) + typeof G[0].orientationType; }); T("pos", function () { return G[0].position + " / " + G[1].position; }); T("refl", function () { return G[0].reflect.properties.join(); });
+T("src", function () { return G[0].toSource(); }); T("cmp", function () { return (G[0].orientationType == 1) + " " + (G[1].orientationType == 1) + " " + (G[0].orientationType === GuideOrientationType.VERTICAL); });
+C.remove(); OUT.join("\r\n");

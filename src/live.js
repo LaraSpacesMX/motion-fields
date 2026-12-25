@@ -115,3 +115,5 @@ export const impactExpr = { level: HIT + 'a>at+dc?0:100*v*e*e;', color: HIT + 'v
   amount: HIT + 'var m=I.effect("Color Mode")(1).value;a>at+dc?0:m==1?100*v*e*e:100*Math.min(1,v*1.6)*Math.min(1,at>0?a/at:1)*Math.min(1,(1-p)/0.15);' };
 export const LIVE = { layer: layerExpr, text: textExpr, textColor, audio: audioExpr, impact: impactExpr, types: TYPES, directions: DIRECTIONS };
 export const FW = new Function(BASE + WEIGHT + '\nreturn FW;')(), NEAR = new Function(BASE + WEIGHT + '\nreturn NEAR;')();
+// For the cells of a Bento: how much the Fields in @L@ make a cell grow, from its place @H@ at rest. It goes on a plain slider.
+export const growExpr = '// Motion Fields Bento\n' + BASE + READ + WEIGHT + SIGNAL + '\nvar Q=[@L@],h=parent.toWorld([@H@]),o=1,i,s,b;h=[h[0],h[1]];for(i=0;i<Q.length;i++){b=G(Q[i],"Scale %",100)/100;if(b==1)continue;s=SIGNAL(Q[i],h,@I@);o*=X(1,b,s[0]);}Math.max(1,value*Math.max(0.05,o));';

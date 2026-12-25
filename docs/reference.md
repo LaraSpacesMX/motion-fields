@@ -6,6 +6,8 @@ New here? Start with the [overview](overview.md).
 
 **Cloner:** [Panel](#the-cloner-panel) · [Modes](#modes) · [Fixed and scatter](#fixed-and-scatter) · [Align](#align) · [Every clone](#changing-every-clone) · [Sources](#sources) · [Text](#text-on-each-clone) · [Time](#time) · [Fields and physics](#fields-and-physics-on-clones) · [Bake and release](#bake-and-release)
 
+**Bento:** [Panel](#the-bento-panel) · [Your own grid](#from-your-own-grid) · [Edges](#edges) · [Circles](#circles) · [Ring](#ring-1) · [Slide](#slide) · [Focus and grow](#focus-and-grow) · [Content](#content) · [Layouts](#layouts) · [Values](#values-for-other-properties)
+
 **Physics:** [Panel](#the-physics-panel) · [Bodies](#bodies) · [Start](#when-physics-starts) · [Forces](#fields-as-forces) · [Threads](#threads) · [Keys](#keys) · [Impact color](#impact-color) · [3D](#3d-physics)
 
 **More:** [How it works](#how-it-works) · [Limits](#limits)
@@ -372,6 +374,8 @@ Fills a shape, a mask or a text. Select it together with the Cloner and click **
 
 These places are worked out once. After changing the shape, Count or Shape Distribute, click **Update**.
 
+**Your own arrangement.** Place some layers by hand, select them together with the Cloner and click **Use layers as places**. There is one clone at the middle of each layer. If any of them is rotated, Align turns on and the clones follow the angle. A Bento also works: one clone per cell. The places are copied, so use it again after moving them.
+
 ### Primitive
 
 ![Dots over a sphere](img/49.gif)
@@ -496,6 +500,162 @@ With **3D**, clones get the 3D switch and the modes work in depth. If any source
 ![Spheres and cubes in a ring](img/51.gif)
 
 The sphere, cube, plane, cylinder, cone and torus of After Effects can be sources from version 26.3. They need the Advanced 3D renderer. After Effects does not allow effects on them, so adding a Field creates a null per clone that carries it, and the mesh takes its color and opacity from there.
+
+# Bento
+
+A Bento is a layout of cells that share their edges, or of circles that share a container. Its cells are real shape layers, parented to a guide layer with all the controls. Every edge and every circle has a red handle in the composition: move it, or keyframe it, and the rest adapts.
+
+## The Bento panel
+
+![The Bento panel](img/panel-bento.png)
+
+1. Choose **Rectangle**, **Ring** or **Circles**, and a layout under **Start from**. You can also build one: click a cell and split it.
+2. Click **Make Bento**.
+3. Drag the handles in the composition or the edges in the panel, and edit the rest in Effect Controls.
+
+| Action | What it does |
+|---|---|
+| Rectangle, Ring, Circles | Changes the form. The cells keep their number and their content |
+| Split ⇆, Split ⇅ | Divides the selected cell side by side, or one above the other |
+| Remove cell | Removes the selected cells. The ones next to them take the room |
+| Slide ← → ↑ ↓ | Adds two keys that slide the row or column of the selected cell |
+| Selected layers, Guides | See [From your own grid](#from-your-own-grid) |
+| Place, Across all cells, Take out | See [Content](#content) |
+| Select all cells | Selects them in the timeline, to add a Field that moves, turns or colors them |
+| Grow with Field | See [Focus and grow](#focus-and-grow) |
+| Remove | Removes the Bento. The content stays in the composition |
+
+| Control | What it does |
+|---|---|
+| Gap | Space between cells |
+| Margin | Space around the cells. Margin Left, Top, Right and Bottom add to it |
+| Corner Radius | Round corners |
+| Width, Height | Size of the whole Bento, in pixels |
+
+All of them can be keyframed. Change the form in the panel, not in Effect Controls, so the handles change with it.
+
+## From your own grid
+
+**Selected layers** reads the place, size and color of the layers you select and makes a Bento with the same look. It accepts:
+
+- Shapes and solids. The cell takes the color and the corners, and the original layer is hidden, not deleted.
+- Images, videos and compositions that fill their place. They go inside their cell and resize with it.
+- Text and smaller layers over a larger one. They keep their size and follow the cell under them. Text over several cells follows the one it covers most.
+- One shape layer with several boxes, such as an imported illustration converted to shapes.
+
+A layer behind everything else counts as the background and is left alone. If the grid does not fill the composition, the Bento takes only the space of the grid.
+
+**Guides** does the same with the guides of the composition. Strips much narrower than the others count as margins and gutters.
+
+With a Bento already selected in the panel, both buttons change its layout instead of making another one.
+
+A Bento is made by dividing a rectangle again and again. If your boxes overlap, or are arranged like a pinwheel, there is no exact answer: the panel uses the closest one and says so. Corners take one value for all the cells. Up to 60 cells.
+
+## Edges
+
+![One edge moves and the cells next to it adapt](img/56.gif)
+
+| Edges | What it does |
+|---|---|
+| Free | Only the cells on both sides of the edge change |
+| In Proportion | Everything on each side of the edge scales |
+
+Handles are guide layers, so they do not render. Each one only moves the way its edge can go: left and right, up and down, along an arc or along a radius. Keyframe their Position like any other layer. An edge cannot cross the next one: cells get thin, but never turn inside out. An edge with keys is purple in the panel, and is moved in the composition.
+
+## Circles
+
+![When one grows, the others give it room](img/57.gif)
+
+Circles in a container, live and without physics. Together they fill a part of it, so when one grows the others get smaller and move away. They never overlap and never leave the container.
+
+| Control | What it does |
+|---|---|
+| Grow %, on each cell | The share of the room that circle takes. Keyframe it |
+| Density % | How much of the container the circles fill, 60 by default. Over 70 they start to jump |
+| Container | Rectangle or Circle |
+| Gap | Smallest space between circles |
+
+Drag the handle of a circle, in the composition or in the panel, to choose the place it wants to be. In the panel, click a circle and drag its white dot to resize it. **Selected layers** also works here: each layer gives a circle with its place and its size.
+
+The answer is worked out from the start in every frame, so it does not depend on the frames before. If many circles change a lot at once, one of them can jump to another place. Lower Density % or move its handle.
+
+## Ring
+
+![Every handle follows its arc or its radius](img/62.gif)
+
+The same layout around a ring. Rows go around, columns go from the outside in. **Hole %** is the empty center. To turn the ring, rotate the Bento layer. Content is cut by the slices but does not bend.
+
+## Slide
+
+![Rows and columns that slide](img/59.gif)
+
+The first handle of each row or column has a **Slide** control. 1 moves every cell one place, and the last one comes back on the other side. Halfway, the cell is cut in two. A group inside a row slides as one piece.
+
+## Focus and grow
+
+![One cell grows and the others make room](img/58.gif)
+
+**Focus** is the number of a cell, and **Focus %** how much larger it gets. Each cell also has its own **Grow %**.
+
+With one or more Fields selected, **Grow with Field** makes the cells inside them larger. **Scale %** of the Field sets how much. Cells never get smaller than their own share this way: the others shrink to make room.
+
+![Cells are larger where the Field goes](img/61.gif)
+
+## Content
+
+![Letters stretch with their cells, up to a limit](img/63.gif)
+
+Select layers in the timeline and click **Place layers**: one per cell, in the order you selected them. Cells selected in the panel go first. The cell cuts the layer with a track matte.
+
+| Content | What it does |
+|---|---|
+| Fill | Covers the cell and keeps its proportions |
+| Fit | Fits inside the cell |
+| Stretch | Takes the size of the cell, up to **Stretch Limit %** |
+| Own Size | Keeps its size, in the middle |
+
+**Turn** rotates the content with the diagonal of its cell, or against it.
+
+### Adjust by hand
+
+The layer and its cell are two different boxes. Select the layer: the panel shows its real size with a dashed line and gives you these values. All of them can be keyframed.
+
+| Value | What it does |
+|---|---|
+| Width %, Height % | Over what the cell gives it. It is the Scale of the layer |
+| Move X, Move Y | In pixels. It is the Position of the layer, so you can also drag it in the composition |
+| Inner margin | Space between the layer and the sides of its cell |
+| Limit % | How far Stretch can go from the real proportions, 250 by default. Lower it for narrow letters, such as an I, so they do not fill the cell |
+
+### One picture across all the cells
+
+![The edges move, the image only changes its scale](img/60.gif)
+
+The picture is never stretched or bent.
+
+| Across all cells | What it does |
+|---|---|
+| Still | The cells are windows to one picture. The edges move the windows, not the picture |
+| In pieces | Each cell carries its own part, also when rows and columns slide. When a cell changes, its part only changes its scale |
+
+With Still, Gap at 0 shows the whole picture. Round corners close at the same time. In pieces shows it whole while the cells are where they were when you placed it.
+
+Three controls of the Bento move the picture in all the cells at once: **Picture Scale %**, **Picture X** and **Picture Y**. They can be keyframed. Under 100, the picture stops covering the cells.
+
+Content needs After Effects 2023 or later. Masks are not considered when measuring a layer.
+
+## Layouts
+
+Under **More than one layout**, **Add** copies the current one so you can change the copy. **Layout** in Effect Controls goes from one to the next: 1.5 is halfway. **Animate to next** adds the two keys. **Stagger %** makes the cells start one after another. Between two very different layouts, cells pass over each other.
+
+## Values for other properties
+
+Each cell writes its real place and size in Effect Controls, in **Place** and **Size**: width, height and area as a percentage of the whole. Use the pick whip to drive anything with them. For the angle of the diagonal:
+
+```js
+var s = thisComp.layer("Bento Cell 1").effect("Size")(1);
+radiansToDegrees(Math.atan2(s[1], s[0]))
+```
 
 # Physics
 
@@ -650,6 +810,8 @@ Each affected layer has a Layer Control per Field and expressions that read them
 
 Clones are parented to their Cloner and read its controls directly. Each one works out its own place from its number, so nothing is stored frame by frame. The list of sources is kept in the comment of the Cloner layer, and the number of each clone in its own comment: do not delete them.
 
+The cells of a Bento read the handles of their edges, from the outside in. In Circles, one path in the Bento layer works out all the places, and each cell reads its own. The layouts are kept in the comment of the Bento layer, and the number of each cell in its own comment.
+
 2D physics uses Planck, a Box2D port. Flat 3D layers use Rapier. 100 pixels are one meter.
 
 Keys use 33.33 % influence. With that value the curve between two keys is a cubic in time, which contains free fall exactly.
@@ -660,6 +822,7 @@ Keys use 33.33 % influence. With that value the curve between two keys is a cubi
 - A few hundred layers with several live Fields are slow to preview. Bake them.
 - Up to about 300 live clones stay comfortable. With 1,000, making them takes a while and previews are slow. Bake or Release them when the arrangement is final.
 - Clones do not notice changes in their source. Click Rebuild.
+- A Bento is comfortable up to about 30 cells. Rename its layers by hand, not with a script: After Effects only updates expressions when you rename by hand. Any change in the panel repairs them.
 - Physics does not move letters inside a text layer. Use Split letters.
 - Rendering physics replaces expressions on Position.
 - If a parent is scaled unevenly and rotated, the result is approximate.
