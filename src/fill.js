@@ -1,0 +1,30 @@
+// Particles in Fill: the clones of an emitter fall, hit each other and pile up. The simulation is the one of Physics; here each body appears when its turn comes and its place is free.
+import { simulate, WORLD, BODY } from './sim.js';
+import { readTrack, toScene, toKeys } from './solve.js';
+import { makeEmit } from './cloner.js';
+const M = makeEmit(), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), mix = (T, f) => { const n = T.length - 1; if (!n) return T[0]; const x = clamp(f, 0, n), i = Math.min(n - 1, Math.floor(x)), u = x - i; return Array.isArray(T[0]) ? T[i].map((v, k) => v + (T[i + 1][k] - v) * u) : T[i] + (T[i + 1] - T[i]) * u; };
+export const FILL = { floor: true, walls: true, ceiling: false, bounce: 0.35, friction: 0.4, soft: false, softness: 60, tol: 3 };
+// The path of the emitter, by its length.
+function along(P) { const V = [], n = P.v.length, S = P.c ? n : n - 1; for (let k = 0; k < S; k++) for (let j = k ? 1 : 0; j <= 24; j++) { const t = j / 24, r = 1 - t, a = P.v[k], b = P.v[(k + 1) % n], o = P.o[k], i = P.i[(k + 1) % n]; V.push([0, 1].map(d => r * r * r * a[d] + 3 * r * r * t * (a[d] + o[d]) + 3 * r * t * t * (b[d] + i[d]) + t * t * t * b[d])); } const l = [0]; for (let k = 1; k < V.length; k++) l.push(l[k - 1] + Math.hypot(V[k][0] - V[k - 1][0], V[k][1] - V[k - 1][1])); const L = l[l.length - 1] || 1; return { L, at: u => { const s = clamp(u, 0, 1) * L; let k = 1; while (k < V.length - 1 && l[k] < s) k++; const f = (s - l[k - 1]) / (l[k] - l[k - 1] || 1), a = V[k - 1], b = V[k], d = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; return [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f, (b[0] - a[0]) / d, (b[1] - a[1]) / d]; } }; }
+// F: what particleRead gave. o: the settings of Fill.
+export function fillScene(F, o = {}) {
+  o = { ...FILL, ...o }; const { start, fps } = F.range, fr = t => (t - start) * fps, C = F.controls, v = (n, t) => { const q = C[n]; if (q === undefined) return 0; return Array.isArray(q) ? mix(q, fr(t)) : q; }, rows = F.track, turn = readTrack(rows, false).poses, curves = (F.curve || []).map(along);
+  const world = (p, t) => { const r = mix(rows, fr(t)); return [r[0] + ((r[3] - r[0]) * p[0] + (r[6] - r[0]) * p[1]) / 100, r[1] + ((r[4] - r[1]) * p[0] + (r[7] - r[1]) * p[1]) / 100, 0]; }, curve = t => curves[clamp(Math.round(fr(t)), 0, curves.length - 1)], E = { three: false, len: curves.length ? curves[0].L : 1, world, path: (u, t) => curves.length ? curve(t).at(u) : [0, 0, 1, 0] };
+  // Nobody has to guess when there is room: the simulation looks. They only wait for their turn.
+  const Q = { ...M.RT(v, E), R: Math.max(0.01, v('Rate', 0)) }; Q.c = Math.max(1, Math.floor(Q.k / 2)); const sd = v('Seed', 0), S = v('Start', 0), base = F.phys || { bodies: [], fields: F.fields || [] }, list = [], spawn = {};
+  for (const q of F.clones) {
+    const W = t => ({ n: q.i, j: q.i, t, a: 0, l: 1e9 }), when = S + q.i / Q.R, w0 = W(when), k = M.BIG({ ...w0, a: 1e6 }, v, sd) * v('Clone Scale %', when) / 100, r0 = mix(rows, 0), size = [Math.hypot(r0[3] - r0[0], r0[4] - r0[1]) / 100, Math.hypot(r0[6] - r0[0], r0[7] - r0[1]) / 100], sx = q.scale[0] / 100 * k * size[0], sy = q.scale[1] / 100 * k * size[1], O = F.shapes[q.src], a0 = angle(w0, when);
+    function angle(z, t) { return M.TURN(z, v, sd) + mix(turn.map(p => p[7]), fr(t)); }
+    const pose = t => { const z = W(t), [p, d] = M.GONE(z, v, Q, sd, E); let a = angle(z, t); if (Math.round(v('Align', 0)) === 2) a += Math.atan2(d[1], d[0]) * 180 / Math.PI + v('Align Angle', 0); return { p: [p[0], p[1], 0, 0, 0, Math.sin(a * Math.PI / 360), Math.cos(a * Math.PI / 360), a], d, spin: z.j >= 0 ? v('Spin From', t) + (v('Spin To', t) - v('Spin From', t)) * M.H(z.j, sd + 59) : 0 }; };
+    const first = pose(when), a = first.p[7] * Math.PI / 180, x = [Math.cos(a) * sx * 100, Math.sin(a) * sx * 100], y = [-Math.sin(a) * sy * 100, Math.cos(a) * sy * 100], c = [O.rect[0] + O.rect[2] / 2, O.rect[1] + O.rect[3] / 2];
+    list.push({ ...O, id: q.id, index: q.i, name: q.name, three: false, c, anchor: q.anchor, rot: [0, 0, first.p[7] - turn[0][7]], ori: [0, 0, 0], live: 0, parent: rows, parentId: F.id, track: [[first.p[0], first.p[1], 0, first.p[0] + x[0], first.p[1] + x[1], 0, first.p[0] + y[0], first.p[1] + y[1], 0]] });
+    spawn[q.id] = { birth: Math.max(0, fr(when)), at: f => { const z = pose(start + f / fps), t = z.p[7] * Math.PI / 180, dx = (c[0] - q.anchor[0]) * sx, dy = (c[1] - q.anchor[1]) * sy; return { pose: [z.p[0] + dx * Math.cos(t) - dy * Math.sin(t), z.p[1] + dx * Math.sin(t) + dy * Math.cos(t), ...z.p.slice(2)], vel: [z.d[0], z.d[1], 0], spin: z.spin }; }, wait: Math.round(v('One by One', 0)) === 1 };
+  }
+  const R = { comp: F.comp, range: F.range, bodies: [...base.bodies, ...list], fields: base.fields || [], paths: {} }, G = [v('Wind', 0), v('Gravity', 0)], set = { world: { ...WORLD, gravity: Math.hypot(...G), dir: Math.atan2(G[1], G[0]) * 180 / Math.PI, floor: o.floor, walls: o.walls, ceiling: o.ceiling, start: 0, stagger: 0 }, bodies: {}, threads: [], out: { tol: o.tol, impact: false } };
+  for (const b of base.bodies) set.bodies[b.id] = { ...BODY, type: b.track.length > 1 ? 'kinematic' : 'static', shape: 'Auto', bounce: o.bounce, friction: o.friction }; for (const b of list) set.bodies[b.id] = { ...BODY, type: 'dynamic', shape: 'Auto', bounce: o.bounce, friction: o.friction, drag: v('Drag', 0), soft: !!o.soft, softness: o.softness };
+  const sc = toScene(R, set); for (const b of sc.bodies) if (spawn[b.id]) Object.assign(b, { birth: spawn[b.id].birth, spawn: spawn[b.id].at, wait: spawn[b.id].wait }); return { R, sc, set, mine: list.map(b => b.id), first: base.bodies.length };
+}
+export function runFill(F, o = {}) {
+  const S = fillScene(F, o), sim = simulate(S.sc), K = toKeys(S.R, S.sc, sim, { ...FILL, ...o }.tol), born = S.mine.map((id, k) => { const f = sim.from[S.first + k]; return [id, f === null ? 1e6 : +(F.range.start + f / F.range.fps).toFixed(5)]; });
+  return { ...S, sim, keys: K, born, out: born.filter(b => b[1] < 1e6).length, layers: K.layers.filter(l => S.mine.includes(l.id)).map(({ n, ...l }) => l) };
+}

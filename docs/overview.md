@@ -1,14 +1,18 @@
 # Overview
 
-Motion Fields has four panels.
+Motion Fields is one window with 14 docks. Choose one on the left, or type what you want to do in the search box. Pin a dock to keep it open next to others.
 
-- **Motion Fields** adds Fields: areas that move, turn, scale, fade or color the layers inside them. They stay live, and you animate them in After Effects.
-- **Rigs**, in the same panel, blend saved states of any layer with a slider or a pad.
-- **Signals**, in the same panel, follow one instrument of a song and move anything with it.
-- **Motion Fields Cloner** repeats layers in lines, circles, grids, paths, shapes and volumes, and keeps them live.
-- **Palette, Web, Trails and Presets**, in the same panel, color the clones, join them, draw their paths and keep whole arrangements for later.
-- **Motion Fields Bento** makes layouts of cells that share their edges, or circles that share a container. Move one and the others adapt.
-- **Motion Fields Physics** simulates gravity, collisions, soft bodies and threads, and writes the result as a few keys.
+- **Fields** are areas that move, turn, scale, fade or color the layers inside them. They stay live, and you animate them in After Effects.
+- **Rigs** blend saved states of any layer with a slider or a pad.
+- **Signals** follow one instrument of a song and move anything with it.
+- **Cloner** repeats layers in lines, circles, grids, paths, shapes and volumes, and keeps them live.
+- **Formations** make the same layers draw one form after another.
+- **Particles** makes layers leave from an area, one by one, until they pass or fill the frame.
+- **Palette, Web, Trails and Presets** color the clones, join them, draw their paths and keep whole arrangements for later.
+- **Bento** makes layouts of cells that share their edges, or circles that share a container. Move one and the others adapt.
+- **Deform** bends layers: arcs, ribbons, waves, lattices, paths, explosions, and 32 Deformers in all.
+- **Physics** simulates gravity, collisions, soft bodies and threads, and writes the result as a few keys.
+- **Formats** makes the same composition in other sizes.
 
 They work together. A Field can move a whole grid of clones, carry letters gently, then let physics take over, or push bodies as a force.
 
@@ -34,11 +38,20 @@ They work together. A Field can move a whole grid of clones, carry letters gentl
 | Go between several poses or designs with one handle | Rigs |
 | Control many values with one slider | Rigs, Slider |
 | Clone onto places I arranged by hand | Cloner, Shape, several layers selected |
+| Draw one form and then another with many layers | Formations |
+| Make shapes or pictures rain, burst or fill the frame | Particles |
 | Make a layout whose cells move and resize together | Bento |
 | Turn a grid I already have into a live one | Bento, Selected layers or Guides |
 | Circles that push each other to make room | Bento, Circles |
 | Show one picture through all the cells | Bento, Across all cells |
 | Run an effect through layers one after another | Step Field |
+| Bend a title in an arc, a ring or an S | Deform, Bend or Wrap |
+| Turn a word like a ribbon | Deform, Twist |
+| Send a title along a path | Deform, Spline Wrap |
+| Break a word in pieces | Deform, Shatter or Explosion FX |
+| Turn one form into another | Deform, Morph |
+| Draw lightning, or a line with running light | Deform, Electric or Pulse |
+| Have the same piece in 9:16, 4:5 and 1:1 | Formats |
 | Make a word fall and bounce | Split letters, Physics |
 | Make shapes squash like rubber or jelly | Physics, Form: Soft |
 | Fill the frame with shapes that grow | Physics, Grow to |
@@ -55,7 +68,7 @@ They work together. A Field can move a whole grid of clones, carry letters gentl
 5. **Add physics, if needed.** Load the layers, set bodies and threads, then **Render keys**.
 6. **Finish.** Edit the keys by hand, or **Bake** the Fields.
 
-Every example below is a composition with the same number: 01 to 36 and 73 in the demo project, 37 to 55 in the Cloner demo project, 56 to 63 in the Bento demo project, 64 to 66 in the Rigs demo project, 67 to 72 in the Soft demo project, 74 to 79 in the Signals demo project.
+Every example below is a composition with the same number: 01 to 36 and 73 in the demo project, 37 to 55 in the Cloner demo project, 56 to 63 in the Bento demo project, 64 to 66 in the Rigs demo project, 67 to 72 in the Soft demo project, 74 to 79 in the Signals demo project, 80 to 83 in the Lines demo project, 84 to 101 in the Deform demo project, 102 and 103 in the Formations demo project, 104 to 107 in the Particles demo project.
 
 ## Shapes of influence
 
@@ -85,8 +98,8 @@ One handle that blends saved states of any layer.
 
 | | |
 |---|---|
-| ![64 One pad, four posters](img/64.gif)<br>**64 One pad, four posters**<br>Four poses of the same layers, and everything between them. <br>[Reference](reference.md#rigs) | ![65 Shapes on a slider](img/65.gif)<br>**65 Shapes on a slider**<br>Five states in a row, with a stop at each one. <br>[Reference](reference.md#the-rigs-tab) |
-| ![66 Three directions](img/66.gif)<br>**66 Three directions**<br>Turn on X, size on Y and distance on Z. <br>[Reference](reference.md#the-rigs-tab) | |
+| ![64 One pad, four posters](img/64.gif)<br>**64 One pad, four posters**<br>Four poses of the same layers, and everything between them. <br>[Reference](reference.md#rigs) | ![65 Shapes on a slider](img/65.gif)<br>**65 Shapes on a slider**<br>Five states in a row, with a stop at each one. <br>[Reference](reference.md#the-rigs-dock) |
+| ![66 Three directions](img/66.gif)<br>**66 Three directions**<br>Turn on X, size on Y and distance on Z. <br>[Reference](reference.md#the-rigs-dock) | |
 
 ## Signals
 
@@ -136,6 +149,32 @@ Cells and circles that share their room, live.
 | ![58 Focus](img/58.gif)<br>**58 Focus**<br>One cell grows and the others make room. <br>[Reference](reference.md#focus-and-grow) | ![59 Rows and columns that slide](img/59.gif)<br>**59 Rows and columns that slide**<br>What leaves one side comes back on the other. <br>[Reference](reference.md#slide) |
 | ![60 One picture, many windows](img/60.gif)<br>**60 One picture, many windows**<br>Every part of the image follows the corners of its window. <br>[Reference](reference.md#one-picture-across-all-the-cells) | ![61 Cells that grow with a Field](img/61.gif)<br>**61 Cells that grow with a Field**<br>Cells are larger where the Field goes. <br>[Reference](reference.md#focus-and-grow) |
 | ![62 Around a ring](img/62.gif)<br>**62 Around a ring**<br>Every handle follows its arc or its radius. <br>[Reference](reference.md#ring-1) | ![63 Type that fits](img/63.gif)<br>**63 Type that fits**<br>Letters stretch with their cells, up to a limit. <br>[Reference](reference.md#content) |
+
+## Formations and particles
+
+Many layers that draw something, or that keep coming.
+
+| | |
+|---|---|
+| ![102 Formations](img/102.gif)<br>**102 Formations**<br>One form, then another. <br>[Reference](reference.md#formations) | ![103 Filled by layers](img/103.gif)<br>**103 Filled by layers**<br>A form filled with anything. <br>[Reference](reference.md#formations) |
+| ![104 Fall](img/104.gif)<br>**104 Fall**<br>From the whole edge, one by one. <br>[Reference](reference.md#flow) | ![105 Until it is full](img/105.gif)<br>**105 Until it is full**<br>They fall, hit and pile up. <br>[Reference](reference.md#fill) |
+| ![106 Fountain](img/106.gif)<br>**106 Fountain**<br>Letters and records, up and back down. <br>[Reference](reference.md#flow) | ![107 Outward](img/107.gif)<br>**107 Outward**<br>They leave in every direction. <br>[Reference](reference.md#flow) |
+
+## Deformers and formats
+
+Text, shapes and clones that bend, break and change form.
+
+| | |
+|---|---|
+| ![84 Bend](img/84.gif)<br>**84 Bend**<br>A title that bends and keeps its curves. <br>[Reference](reference.md#the-deformers) | ![85 Twist](img/85.gif)<br>**85 Twist**<br>A word that turns like a ribbon. <br>[Reference](reference.md#the-deformers) |
+| ![86 Wrap](img/86.gif)<br>**86 Wrap**<br>A line that becomes a ring. <br>[Reference](reference.md#the-deformers) | ![87 Spline Wrap](img/87.gif)<br>**87 Spline Wrap**<br>Over the line, and back under it. <br>[Reference](reference.md#the-deformers) |
+| ![88 Several at once](img/88.gif)<br>**88 Several at once**<br>A wave, then a bend, on every line together. <br>[Reference](reference.md#the-deformers) | ![89 Melt](img/89.gif)<br>**89 Melt**<br>It falls, spreads and drips. <br>[Reference](reference.md#the-deformers) |
+| ![90 Explosion FX](img/90.gif)<br>**90 Explosion FX**<br>A blast with weight. <br>[Reference](reference.md#the-deformers) | ![91 Morph](img/91.gif)<br>**91 Morph**<br>One word turns into another. <br>[Reference](reference.md#the-deformers) |
+| ![101 Morph with a turn](img/101.gif)<br>**101 Morph with a turn**<br>Every letter turns over on its way. <br>[Reference](reference.md#the-deformers) | ![92 Lines](img/92.gif)<br>**92 Lines**<br>Dash, pulse, lightning and branches. <br>[Reference](reference.md#lines) |
+| ![93 Only where the Field is](img/93.gif)<br>**93 Only where the Field is**<br>A Field limits the twist. <br>[Reference](reference.md#what-it-does-to-each-layer) | ![94 Gravity](img/94.gif)<br>**94 Gravity**<br>One pulls the lines, the other one pushes them. <br>[Reference](reference.md#the-deformers) |
+| ![98 Push](img/98.gif)<br>**98 Push**<br>Something pushes the letters, and they come back. <br>[Reference](reference.md#the-deformers) | ![100 Push, hard](img/100.gif)<br>**100 Push, hard**<br>The same, without bending. <br>[Reference](reference.md#the-deformers) |
+| ![99 Slide](img/99.gif)<br>**99 Slide**<br>The bend moves along its axis. <br>[Reference](reference.md#the-deformers) | ![95 In depth](img/95.gif)<br>**95 In depth**<br>A flat title that bends in depth. <br>[Reference](reference.md#deformers-in-3d) |
+| ![96 Ripple of clones](img/96.gif)<br>**96 Ripple of clones**<br>The same Deformers, on clones in 3D. <br>[Reference](reference.md#deformers-in-3d) | ![97 Formats](img/97.gif)<br>**97 Formats**<br>One composition, every format. <br>[Reference](reference.md#formats) |
 
 ## Soft bodies and balloons
 

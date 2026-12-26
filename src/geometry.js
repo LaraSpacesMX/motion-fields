@@ -1,10 +1,10 @@
-// Geometría: contornos -> arte, collider convexo y trazados Bézier para AE.
+// Geometry: outlines into the drawing, the convex pieces that collide and Bezier paths for After Effects.
 import earcut from 'earcut';
 
 const area = r => { let a = 0; for (let i = 0, j = r.length - 1; i < r.length; j = i++) a += r[j][0] * r[i][1] - r[i][0] * r[j][1]; return a / 2; };
 const inside = (p, r) => { let c = false; for (let i = 0, j = r.length - 1; i < r.length; j = i++) if ((r[i][1] > p[1]) !== (r[j][1] > p[1]) && p[0] < (r[j][0] - r[i][0]) * (p[1] - r[i][1]) / (r[j][1] - r[i][1]) + r[i][0]) c = !c; return c; };
 
-// Comandos M/L/Q/C/Z -> contornos Bézier cerrados [{v,i,o}] (tangentes relativas, como en AE).
+// M, L, Q, C and Z commands into closed Bezier outlines, [{v,i,o}], with relative tangents as in After Effects.
 export function toBeziers(cmds) {
   const out = []; let c = null, last;
   const close = () => {
@@ -38,7 +38,7 @@ export function flatten(b, tol) {
   return r;
 }
 
-// Simplificación por distancia (Douglas-Peucker) sobre contorno cerrado.
+// Fewer points on a closed outline, by distance (Douglas-Peucker).
 export function simplify(r, tol) {
   if (r.length < 5) return r;
   let far = 0, d = 0; r.forEach((p, i) => { const h = Math.hypot(p[0] - r[0][0], p[1] - r[0][1]); if (h > d) { d = h; far = i; } });
@@ -53,7 +53,7 @@ export function simplify(r, tol) {
 
 const convex = p => { const n = p.length; for (let i = 0; i < n; i++) { const a = p[i], b = p[(i + 1) % n], c = p[(i + 2) % n]; if ((b[0] - a[0]) * (c[1] - b[1]) - (b[1] - a[1]) * (c[0] - b[0]) < -1e-6) return false; } return true; };
 
-// Triangula respetando huecos y une piezas convexas vecinas (máx. 8 vértices).
+// Triangles that respect the holes, then neighbors joined into convex pieces of up to 8 points.
 export function convexPieces(rings) {
   const depth = rings.map((r, i) => rings.reduce((n, s, j) => n + (i !== j && inside(r[0], s) ? 1 : 0), 0));
   const out = [];

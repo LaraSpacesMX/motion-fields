@@ -1,6 +1,6 @@
 {
   "name": "motion-fields",
-  "version": "1.9.0",
+  "version": "2.0.0",
   "private": true,
   "description": "Fields and physics for After Effects",
   "license": "GPL-3.0-or-later",
@@ -9,7 +9,7 @@
   },
   "scripts": {
     "build": "node build.mjs",
-    "test": "bash test.sh && node build.mjs && node test/ui.mjs"
+    "test": "bash test.sh && node test/pages.mjs && node test/ui.mjs && node build.mjs && node test/window.mjs"
   },
   "dependencies": {
     "@dimforge/rapier3d-compat": "^0.21.0",

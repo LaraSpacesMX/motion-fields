@@ -1,10 +1,10 @@
 // Web: lines between clones, or between any layers. Trail: the path a layer has drawn. Both are one path on a shape layer, worked out live.
 // The same text runs in the expressions and in the tests.
 export const WEBS = ['Near', 'Nearest', 'Sequence', 'Origin'];
-// Where the middle of a layer is in the composition at a moment, with what its Fields add. The parent gives it, so rotation and scale of the clone are not worked out.
+// Where the middle of a layer is in the composition at a moment, with what its Fields and Deformers add. The parent gives it, so rotation and scale of the clone are not worked out.
 const SPOT = `
 function N(L,n,d){try{return L.effect(n)(1).value;}catch(e){return d;}}
-function SPOT(L,t){var p=L.position.valueAtTime(t),K=L.hasParent?L.parent:null,D=p.length>2,d=null,q;try{d=L.effect("Field Offset")(1).valueAtTime(t);if(d[0]==0&&d[1]==0&&d[2]==0)d=null;}catch(e){d=null;}
+function SPOT(L,t){var p=L.position.valueAtTime(t),K=L.hasParent?L.parent:null,D=p.length>2,d=null,q;try{d=L.effect("Field Offset")(1).valueAtTime(t);if(d[0]==0&&d[1]==0&&d[2]==0)d=null;}catch(e){d=null;}try{q=L.effect("Deform Place")(1).valueAtTime(t);d=d||[0,0,0];d=[d[0]+q[0],d[1]+q[1],d[2]+(D?q[2]:0)];}catch(e){}
  if(!D){if(K)p=K.toComp(p,t);return d?[p[0]+d[0],p[1]+d[1]]:[p[0],p[1]];}
  if(!K)K=L;if(K===L){q=L.anchorPoint.valueAtTime(t);if(d){q=L.toWorld(q,t);q=L.fromWorld([q[0]+d[0],q[1]+d[1],q[2]+d[2]],t);}}else{q=p;if(d){q=K.toWorld(q,t);q=K.fromWorld([q[0]+d[0],q[1]+d[1],q[2]+d[2]],t);}}
  q=K.toComp(q,t);return[q[0],q[1]];}`;

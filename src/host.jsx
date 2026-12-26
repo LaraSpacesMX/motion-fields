@@ -12,8 +12,9 @@ var MF = (function () {
     return "{" + o.join(",") + "}";
   }
   function fail(m) { var e = new Error(m); e.mf = true; throw e; }
-  function comp() {
-    var c = app.project ? app.project.activeItem : null;
+  // front: the composition that is being changed while another one is in front of it. See away.
+  var front = null; function comp() {
+    if (front) return front; var c = app.project ? app.project.activeItem : null;
     if (!(c instanceof CompItem) || !c.selectedLayers.length) { var v = app.activeViewer; if (v && v.type === ViewerType.VIEWER_COMPOSITION) { v.setActive(); if (app.project.activeItem instanceof CompItem) c = app.project.activeItem; } }
     if (!(c instanceof CompItem)) fail("Open a composition first."); return c;
   }
@@ -57,7 +58,7 @@ var MF = (function () {
   function tf(L, n) { return L.property("ADBE Transform Group").property("ADBE " + n); }
   function fxs(L) { return L.property("ADBE Effect Parade"); }
   function find(L, n) { var E = fxs(L), e = null; if (!E) return null; try { e = E.property(n); } catch (x) { } return e && e.name === n ? e : null; }
-  function ensure(L, n, m) { var e = find(L, n); if (e) return e; fxs(L).addProperty(m); e = fxs(L).property(fxs(L).numProperties); e.name = n; return find(L, n); }
+  function ensure(L, n, m) { var e = find(L, n); if (e) return e; fxs(L).addProperty(m); e = fxs(L).property(fxs(L).numProperties); e.name = n; hush(L); return find(L, n); }
   function drop(L, n) { var e = find(L, n); if (e) e.remove(); }
   function byId(c, id) { for (var i = 1; i <= c.numLayers; i++) if (c.layer(i).id === id) return c.layer(i); return null; }
   function isField(L) { return L instanceof ShapeLayer && !!find(L, "Field Type"); }
@@ -70,8 +71,8 @@ var MF = (function () {
     if (cloneOf(L)) return rigClone(c, L); N = c.layers.addNull(); N.source.name = N.name = L.name + " Control"; N.threeDLayer = true; N.moveBefore(L); if (q) N.setParentWithJump(q); tf(N, "Anchor Point").setValue([50, 50, 0]); tf(N, "Position").setValue(v); L.parent = N; return N;
   }
   function target(L, make) { if (!isModel(L)) return L; if (L.parent && modelOf(L.parent)) return L.parent; return make ? rig(L) : L; }
-  function usable(L) { return (L instanceof AVLayer || L instanceof ShapeLayer || L instanceof TextLayer) && (!L.nullLayer || !!modelOf(L)) && !isField(L) && !isThread(L) && !isWeb(L) && !isTrail(L) && !isCloner(L) && !bentoPart(L) && !rigPart(L) && !isRelief(L); }
-  function picked(c, make) { var o = [], i, k, L, on, S = []; for (i = 0; i < c.selectedLayers.length; i++) { L = c.selectedLayers[i]; if (isCloner(L)) S = S.concat(kids(L)); else S.push(L); } for (i = 0; i < S.length; i++) { L = target(S[i], make); on = false; for (k = 0; k < o.length; k++) if (o[k].index === L.index) on = true; if (!on) o.push(L); } return o; }
+  function usable(L) { return (L instanceof AVLayer || L instanceof ShapeLayer || L instanceof TextLayer) && (!L.nullLayer || !!modelOf(L)) && !isField(L) && !isThread(L) && !isWeb(L) && !isTrail(L) && !isCloner(L) && !bentoPart(L) && !rigPart(L) && !isRelief(L) && !isDeformer(L); }
+  function picked(c, make) { var o = [], i, L, S = [], seen = {}; for (i = 0; i < c.selectedLayers.length; i++) { L = c.selectedLayers[i]; if (isCloner(L)) S = S.concat(kids(L)); else S.push(L); } for (i = 0; i < S.length; i++) { L = target(S[i], make); if (!seen[L.id]) { seen[L.id] = 1; o.push(L); } } return o; }
   var checked = {};
   function expr(p, s) { if (p.expression !== s) p.expression = s; if (s && !checked[p.matchName + s.length]) { checked[p.matchName + s.length] = 1; var m = ""; try { p.valueAtTime(0, false); } catch (e) { m = e.message; } m = p.expressionError || m; if (m) fail("Expression error on " + p.name + ": " + m.substr(0, 200)); } }
   function clean(p) { if (p.canSetExpression && p.expressionEnabled) p.expression = ""; while (p.numKeys) p.removeKey(p.numKeys); }
@@ -81,10 +82,18 @@ var MF = (function () {
   function needJS() { if (app.project.expressionEngine !== "javascript-1.0") fail("Fields need the JavaScript expressions engine. Set it in File > Project Settings > Expressions."); }
   function keepSelection(c, f) { var ids = [], i; for (i = 0; i < c.selectedLayers.length; i++) ids.push(c.selectedLayers[i].id); try { return f(); } finally { for (i = 1; i <= c.numLayers; i++) { var on = false; for (var j = 0; j < ids.length; j++) if (ids[j] === c.layer(i).id) on = true; if (c.layer(i).selected !== on) c.layer(i).selected = on; } } }
   // While layers are being rewired, live Map Fields rest and nothing is selected. After Effects can lock up if a panel or the viewer samples an image in the middle of a script.
-  function quiet(c, f) {
-    var rest = [], ids = [], i, L; for (i = 1; i <= c.numLayers; i++) { L = c.layer(i); if (L.selected) ids.push(L.id); if (!(L instanceof ShapeLayer) || !find(L, "Map Layer") || !find(L, "Enabled")) continue; var p = find(L, "Enabled").property(1); if (p.value === 1 && !p.numKeys && !p.expressionEnabled) rest.push(L); }
+  var HUSH = 0; function quiet(c, f) {
+    var rest = [], ids = [], shut = [], i, L; for (i = 1; i <= c.numLayers; i++) { L = c.layer(i); if (L.locked) { shut.push(L.id); L.locked = false; } if (L.selected) ids.push(L.id); if (!(L instanceof ShapeLayer) || !find(L, "Map Layer") || !find(L, "Enabled")) continue; var p = find(L, "Enabled").property(1); if (p.value === 1 && !p.numKeys && !p.expressionEnabled) rest.push(L); }
     for (i = 0; i < rest.length; i++) find(rest[i], "Enabled").property(1).setValue(0); for (i = 1; i <= c.numLayers; i++) if (c.layer(i).selected) c.layer(i).selected = false;
-    try { return f(); } finally { for (i = 0; i < rest.length; i++) try { find(rest[i], "Enabled").property(1).setValue(1); } catch (e) { } var any = false; for (i = 1; i <= c.numLayers; i++) if (c.layer(i).selected) any = true; if (!any) for (i = 0; i < ids.length; i++) { L = byId(c, ids[i]); if (L) L.selected = true; } }
+    HUSH++; try { return f(); } finally { HUSH--; for (i = 0; i < rest.length; i++) try { find(rest[i], "Enabled").property(1).setValue(1); } catch (e) { } var any = false; for (i = 1; i <= c.numLayers; i++) if (c.layer(i).selected) any = true; if (!any) for (i = 0; i < ids.length; i++) { L = byId(c, ids[i]); if (L) L.selected = true; } for (i = 0; i < shut.length; i++) { L = byId(c, shut[i]); if (L) L.locked = true; } }
+  }
+  // A new or changed property leaves its layer selected, and with many layers selected After Effects takes 30 times longer for every key and control. Inside quiet, what is done with a layer ends here.
+  function hush(L) { if (HUSH && L.selected) L.selected = false; return L; }
+  // After Effects keeps working on the open composition while a script runs, and every change waits for it. While many layers change, the smallest of the other compositions is in front.
+  // It has to be opened before the undo group begins and closed after it ends: Undo breaks when the viewer changes inside a group.
+  function away(c, f) {
+    var T = null, t = c.time, i, q; for (i = 1; i <= app.project.numItems; i++) { q = app.project.item(i); if (q instanceof CompItem && q.id !== c.id && (!T || q.numLayers < T.numLayers)) T = q; } if (front || !T || app.project.activeItem !== c) return f();
+    T.openInViewer(); front = c; try { return f(); } finally { front = null; c.openInViewer(); if (c.time !== t) c.time = t; }
   }
   function undo(n, f) { app.beginUndoGroup("Motion Fields: " + n); try { return f(); } finally { app.endUndoGroup(); } }
   var api = {};
@@ -93,7 +102,7 @@ var MF = (function () {
   var TYPES = LIVE.types;
   function control(L, n, m, v) { var e = ensure(L, n, m); if (v !== undefined) e.property(1).setValue(v); return e; }
   function slider(L, n, v) { return control(L, n, "ADBE Slider Control", v); }
-  function menu(L, n, items, v) { fxs(L).addProperty("ADBE Dropdown Control"); var e = fxs(L).property(fxs(L).numProperties), p = e.property(1).setPropertyParameters(items); e = p.propertyGroup(1); e.name = n; find(L, n).property(1).setValue(v || 1); }
+  function menu(L, n, items, v) { fxs(L).addProperty("ADBE Dropdown Control"); var e = fxs(L).property(fxs(L).numProperties), p = e.property(1).setPropertyParameters(items); e = p.propertyGroup(1); e.name = n; find(L, n).property(1).setValue(v || 1); hush(L); }
   var STOPS = [[0.11, 0.06, 0.19, 1], [1, 0.29, 0.18, 1], [1, 0.89, 0.36, 1], [1, 1, 1, 1], [0.77, 0.69, 1, 1]];
   function colors(L, mode) { menu(L, "Color Mode", ["Solid", "2 Colors", "3 Colors", "5 Colors"], mode); for (var i = 0; i < 5; i++) control(L, "Color " + (i + 1), "ADBE Color Control", STOPS[i]); }
   function guide(L, ty, H) {
@@ -164,7 +173,7 @@ var MF = (function () {
     for (i = 0; i < idx.length; i++) { var e = ensure(L, "Field " + (i + 1), "ADBE Layer Control"); if (e.property(1).value !== idx[i]) e.property(1).setValue(idx[i]); if (e.propertyIndex !== i + 1) e.moveTo(i + 1); }
   }
   function attach(c, L, F, mode) {
-    if (isBaked(L)) fail(L.name + " is baked. Use Back to live first."); if (L.locked) L.locked = false; var ids = links(L), i, on = false; for (i = 0; i < ids.length; i++) if (ids[i] === F.index) on = true; if (!on) { ids.push(F.index); setLinks(c, L, ids); } if (F.threeDLayer !== L.threeDLayer && L.threeDLayer) F.threeDLayer = true; wire(c, L, mode);
+    if (isBaked(L)) fail(L.name + " is baked. Use Back to live first."); if (L.locked) L.locked = false; var ids = links(L), i, on = false; for (i = 0; i < ids.length; i++) if (ids[i] === F.index) on = true; if (!on) { ids.push(F.index); setLinks(c, L, ids); } if (F.threeDLayer !== L.threeDLayer && L.threeDLayer) F.threeDLayer = true; wire(c, L, mode); hush(L);
   }
   function fill(s, n, i) { return s.replace(/@N@/g, String(n)).replace(/@I@/g, String(i)); }
   function wire(c, L, mode) {
@@ -175,9 +184,9 @@ var MF = (function () {
     for (i = 1; i <= n; i++) expr(ensure(L, "Field Signal " + i, "ADBE Point3D Control").property(1), fill(X.signal, n, i)); while (find(L, "Field Signal " + i)) { drop(L, "Field Signal " + i); i++; }
     expr(ensure(L, "Field Offset", "ADBE Point3D Control").property(1), fill(X.offset, n)); expr(ensure(L, "Field Rotation", "ADBE Point3D Control").property(1), fill(X.rotation, n)); expr(ensure(L, "Field Orient", "ADBE Point3D Control").property(1), fill(X.orient, n)); expr(ensure(L, "Field Output", "ADBE Point3D Control").property(1), fill(X.output, n)); expr(ensure(L, "Field Color", "ADBE Color Control").property(1), fill(X.color, n));
     var Y = modelOf(L); if (Y && isMesh(Y)) { meshWire(Y, true); } else { var T = ensure(L, "Field Tint", "ADBE Tint"); for (i = 1; i <= 2; i++) expr(T.property("ADBE Tint-000" + i), X.tint); expr(T.property("ADBE Tint-0003"), X.tintAmount); }
-    put(L, "Anchor Point", D ? X.anchor3 : X.anchor2); put(L, "Rotate Z", X.rz); if (D) { put(L, "Rotate X", X.rx); put(L, "Rotate Y", X.ry); } put(L, "Scale", modelOf(L) ? X.scale.replace("value[1]*k,value[2]]", "value[1]*k,value[2]*k]") : X.scale); put(L, "Opacity", X.opacity);
+    if (find(L, "Deform Place")) { var had = find(L, "Deform Place").property(1).expression.indexOf("f9=effect") >= 0; seatPut(L); if (!had && !dcached(L)) deformWire(c, L); } else { put(L, "Anchor Point", D ? X.anchor3 : X.anchor2); put(L, "Rotate Z", X.rz); if (D) { put(L, "Rotate X", X.rx); put(L, "Rotate Y", X.ry); } put(L, "Scale", modelOf(L) ? X.scale.replace("value[1]*k,value[2]]", "value[1]*k,value[2]*k]") : X.scale); } put(L, "Opacity", X.opacity);
   }
-  function layerOff(L) { var a = ["Anchor Point", "Rotate Z", "Scale", "Opacity"], i; if (L.threeDLayer) a.push("Rotate X", "Rotate Y"); for (i = 0; i < a.length; i++) { var p = tf(L, a[i]); if (/effect\("Field /.test(p.expression)) p.expression = clonePart(p.expression) ? clonePart(p.expression) + "cv;" : ""; } if (modelOf(L)) meshWire(modelOf(L), false); a = ["Field Tint", "Field Color", "Field Output", "Field Orient", "Field Rotation", "Field Offset"]; for (i = 0; i < a.length; i++) drop(L, a[i]); i = 1; while (find(L, "Field Signal " + i)) { drop(L, "Field Signal " + i); i++; } }
+  function layerOff(L) { var a = ["Anchor Point", "Rotate Z", "Scale", "Opacity"], i; if (L.threeDLayer) a.push("Rotate X", "Rotate Y"); for (i = 0; i < a.length; i++) { var p = tf(L, a[i]); if (/effect\("Field /.test(p.expression)) p.expression = clonePart(p.expression) ? clonePart(p.expression) + "cv;" : ""; } if (modelOf(L)) meshWire(modelOf(L), false); a = ["Field Tint", "Field Color", "Field Output", "Field Orient", "Field Rotation", "Field Offset"]; for (i = 0; i < a.length; i++) drop(L, a[i]); i = 1; while (find(L, "Field Signal " + i)) { drop(L, "Field Signal " + i); i++; } if (find(L, "Deform Place") && !dcached(L)) deformWire(L.containingComp, L); }
   // Native text: animators with Expression Selectors, one evaluation per character.
   function animators(L) { return L.property("ADBE Text Properties").property("ADBE Text Animators"); }
   function animator(L, n) { var A = animators(L); for (var i = 1; i <= A.numProperties; i++) if (A.property(i).name === n) return A.property(i); return null; }
@@ -246,15 +255,31 @@ var MF = (function () {
     } catch (e) { return null; }
   }
   function recenter(L, a) { var A = tf(L, "Anchor Point"), P = tf(L, "Position"), o = A.value, p = P.value, s = tf(L, "Scale").value, r = tf(L, "Rotate Z").value * Math.PI / 180, x = (a[0] - o[0]) * s[0] / 100, y = (a[1] - o[1]) * s[1] / 100, v = [p[0] + x * Math.cos(r) - y * Math.sin(r), p[1] + x * Math.sin(r) + y * Math.cos(r)]; A.setValue(o.length > 2 ? [a[0], a[1], o[2]] : a); P.setValue(p.length > 2 ? [v[0], v[1], p[2]] : v); }
+/*COPIES*/
 /*CLONER*/
 /*BENTO*/
 /*RIG*/
 /*SIGNAL*/
 /*PALETTE*/
 /*WEB*/
+/*DEFORM*/
 /*PHYS*/
 /*BALLOON*/
 /*MORE*/
 /*PRESET*/
-  return { api: api, run: function (f, a) { try { return str({ ok: api[f](a) }); } catch (e) { return str({ error: e.message + (e.line && !e.mf ? " (line " + e.line + ")" : "") }); } } };
+/*FORMATION*/
+/*PARTICLES*/
+/*FORMAT*/
+  // These can change many layers at once.
+  var BIG = { presetApply: 1, addField: 1, deformAdd: 1, attach: 1, detach: 1, refresh: 1, palettePaint: 1, paletteOff: 1, clonerRelease: 1, clonerBakeWrite: 1, clonerLive: 1, clonerPushWrite: 1, bakeWrite: 1, unbake: 1, deformBakeWrite: 1, deformLive: 1, clonerRemove: 1, physWrite: 1, physClear: 1, particleWrite: 1, particleClear: 1 };
+  // Reading the letters of a text needs its composition in front.
+  var LETTERS = { presetApply: 1, deformAdd: 1, deformAttach: 1, addField: 1, attach: 1, refresh: 1 };
+  // A copy of a composition is put right with the first change, as a step of its own. What only reads sees it right, and changes nothing.
+  var READS = /(Info|Read|Files|Open|Data)$|^(info|time|deformForms|deformBakeList|gridTimes)$/, SKIP = /^(paletteFiles|presetFiles|presetOpen|libraryShow|libraryTrash|time|formatOpen|deformInside)$/;
+  function call(f, a) {
+    var c = app.project ? app.project.activeItem : null, M; ALIAS = null; if (!(c instanceof CompItem) || SKIP.test(f)) return heavy(f, a); M = aliases(c); if (!M) return heavy(f, a);
+    if (!READS.test(f)) { undo("copy", function () { quiet(c, function () { renumber(c, M); }); }); return heavy(f, a); } ALIAS = M; try { return heavy(f, a); } finally { ALIAS = null; }
+  }
+  function heavy(f, a) { var c = BIG[f] ? comp() : null, i; if (c && LETTERS[f]) for (i = 1; i <= c.numLayers; i++) if (c.layer(i) instanceof TextLayer) return api[f](a); if (!c || (f !== "presetApply" && c.numLayers < 30 && !(a && a.layers && a.layers.length > 9))) return api[f](a); return away(c, function () { return api[f](a); }); }
+  return { api: api, run: function (f, a) { try { return str({ ok: call(f, a) }); } catch (e) { return str({ error: e.message + (e.line && !e.mf ? " (line " + e.line + ")" : "") }); } } };
 })();

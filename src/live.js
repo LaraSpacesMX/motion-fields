@@ -3,7 +3,7 @@
 // Offset, rotation, scale, opacity and color read that result and only the controls they need.
 export const TYPES = ['Circle', 'Ring', 'Box', 'Linear', 'Noise', 'Random', 'Map', 'Star', 'Spiral', 'Path', 'Audio', 'Step'];
 export const DIRECTIONS = ['Automatic', 'Outward', 'Around', 'Along X Axis', 'Field Motion', 'Brightness', 'Vector Map'];
-const BASE = `
+export const BASE = `
 function C(v){return Math.max(0,Math.min(1,v));}
 function S(v){v=C(v);return v*v*(3-2*v);}
 function X(a,b,t){return a+(b-a)*t;}
@@ -13,7 +13,7 @@ function G(L,n,d){try{return L.effect(n)(1).value;}catch(e){return d;}}
 function FL(i){try{var F=effect("Field "+i)(1);return F&&F.name!==undefined?F:null;}catch(e){return null;}}
 // Calls f(Field, signal, number) for each Field that acts, returns the product of the masks.
 function EACH(n,sig,want,f){var m=1,i,F,A=[],s;for(i=1;i<=n;i++){F=FL(i);if(!F)continue;if(G(F,"Blend",1)==2)A.push(i);else if(want(F)){s=sig(i,F);if(s[0]!=0)f(F,s,i);}}for(i=0;i<A.length;i++)m*=sig(A[i],FL(A[i]))[0];return m;}`;
-const WEIGHT = `
+export const WEIGHT = `
 function L3(x,y,z,s){var h=Math.imul(x,374761393)^Math.imul(y,668265263)^Math.imul(z,1274126177)^Math.imul(s,974711);h=Math.imul(h^h>>>13,1274126177);return((h^h>>>16)>>>0)/4294967296;}
 function N(x,y,z,s){var a=Math.floor(x),b=Math.floor(y),c=Math.floor(z),u=S(x-a),v=S(y-b),w=S(z-c);function p(k){return X(X(L3(a,b,k,s),L3(a+1,b,k,s),u),X(L3(a,b+1,k,s),L3(a+1,b+1,k,s),u),v);}return C((X(p(c),p(c+1),w)-0.5)*1.6+0.5);}
 // Nearest point on a path. q: {v,i,o,c} vertices, tangents, closed.

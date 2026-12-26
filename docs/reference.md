@@ -2,21 +2,27 @@
 
 New here? Start with the [overview](overview.md).
 
-**Fields:** [Panel](#the-motion-fields-panel) · [Types](#field-types) · [Results](#what-happens-to-the-layers) · [Strength](#shaping-the-strength) · [Color](#color) · [Direction](#direction) · [Drift](#drift) · [Stacking](#stacking-fields) · [Bake](#bake) · [3D](#3d-fields) · [Layer types](#layer-types) · [Sound](#sound)
+**Fields:** [Dock](#the-fields-dock) · [Types](#field-types) · [Results](#what-happens-to-the-layers) · [Strength](#shaping-the-strength) · [Color](#color) · [Direction](#direction) · [Drift](#drift) · [Stacking](#stacking-fields) · [Bake](#bake) · [3D](#3d-fields) · [Layer types](#layer-types) · [Sound](#sound)
 
-**Rigs:** [Tab](#the-rigs-tab) · [With everything else](#rigs-and-everything-else)
+**Rigs:** [Dock](#the-rigs-dock) · [With everything else](#rigs-and-everything-else)
 
 **Signals:** [Envelope](#envelope) · [Earlier or later](#earlier-or-later) · [What it moves](#what-an-envelope-moves) · [Beat Grid](#beat-grid)
 
-**Cloner:** [Panel](#the-cloner-panel) · [Modes](#modes) · [Fixed and scatter](#fixed-and-scatter) · [Align](#align) · [Every clone](#changing-every-clone) · [Sources](#sources) · [Text](#text-on-each-clone) · [Time](#time) · [Fields and physics](#fields-and-physics-on-clones) · [Bake and release](#bake-and-release)
+**Cloner:** [Dock](#the-cloner-dock) · [Modes](#modes) · [Fixed and scatter](#fixed-and-scatter) · [Align](#align) · [Every clone](#changing-every-clone) · [Sources](#sources) · [Text](#text-on-each-clone) · [Time](#time) · [Fields and physics](#fields-and-physics-on-clones) · [Bake and release](#bake-and-release)
 
 **Palette, lines and presets:** [Palette](#palette) · [Web](#web) · [Trails](#trails) · [Presets](#presets)
 
-**Bento:** [Panel](#the-bento-panel) · [Your own grid](#from-your-own-grid) · [Edges](#edges) · [Circles](#circles) · [Ring](#ring-1) · [Slide](#slide) · [Focus and grow](#focus-and-grow) · [Content](#content) · [Values](#values-for-other-properties)
+**Formations and Particles:** [Formations](#formations) · [Particles](#particles) · [Flow](#flow) · [Fill](#fill)
 
-**Physics:** [Panel](#the-physics-panel) · [Bodies](#bodies) · [Soft bodies](#soft-bodies) · [Grow](#grow) · [Start](#when-physics-starts) · [Forces](#fields-as-forces) · [Threads](#threads) · [Keys](#keys) · [Impact color](#impact-color) · [3D](#3d-physics)
+**Bento:** [Dock](#the-bento-dock) · [Your own grid](#from-your-own-grid) · [Edges](#edges) · [Circles](#circles) · [Ring](#ring-1) · [Slide](#slide) · [Focus and grow](#focus-and-grow) · [Content](#content) · [Values](#values-for-other-properties)
+
+**Deform:** [Dock](#the-deform-dock) · [Each layer](#what-it-does-to-each-layer) · [The Deformers](#the-deformers) · [Bake and cache](#bake-and-cache) · [3D](#deformers-in-3d)
+
+**Physics:** [Dock](#the-physics-dock) · [Bodies](#bodies) · [Soft bodies](#soft-bodies) · [Grow](#grow) · [Start](#when-physics-starts) · [Forces](#fields-as-forces) · [Threads](#threads) · [Keys](#keys) · [Impact color](#impact-color) · [3D](#3d-physics)
 
 **Balloon:** [Make one](#balloon) · [3D look](#3d-look)
+
+**Formats:** [Dock](#the-formats-dock) · [What it does](#what-it-does-with-the-layers)
 
 **More:** [How it works](#how-it-works) · [Limits](#limits)
 
@@ -24,9 +30,9 @@ New here? Start with the [overview](overview.md).
 
 A Field is an area with a strength from 0 to 1 and a direction. Layers inside it change according to both.
 
-## The Motion Fields panel
+## The Fields dock
 
-![The Motion Fields panel](img/panel-fields.png)
+![The Fields dock](img/panel-fields.png)
 
 | Action | What it does |
 |---|---|
@@ -289,11 +295,9 @@ For sound inside a precomp, run Convert Audio to Keyframes in After Effects, sel
 
 A rig blends saved states of any layer. You pose the layers once per state, and one handle takes them from any state to any other.
 
-## The Rigs tab
+## The Rigs dock
 
-It is the second tab of the Motion Fields panel.
-
-![The Rigs tab](img/panel-rigs.png)
+![The Rigs dock](img/panel-rigs.png)
 
 1. Select the layers and choose a rig.
 2. Click a state in the panel. The layers show that state alone. Change them in After Effects: move, turn, scale, colors, effects, paths.
@@ -337,11 +341,9 @@ A Field can act on layers that follow a rig. The Field works on what the rig giv
 
 ![Each word hears one instrument](img/75.gif)
 
-The Signals tab turns a song into movement. An **Envelope** goes up and down with every hit of one instrument, and moves whatever you link to it. A **Beat Grid** knows the tempo, for what has to be even.
+The Signals dock turns a song into movement. An **Envelope** goes up and down with every hit of one instrument, and moves whatever you link to it. A **Beat Grid** knows the tempo, for what has to be even.
 
-It is the third tab of the Motion Fields panel.
-
-![The Signals tab](img/panel-signals.png)
+![The Signals dock](img/panel-signals.png)
 
 ## Envelope
 
@@ -454,9 +456,9 @@ Select a Cloner to set its **Delay** and its **Time Offset** in beats. 0 goes ba
 
 A Cloner repeats layers in a pattern. The clones are real layers, parented to a guide layer with all the controls. They follow it live: change a control or keyframe it, and the whole arrangement moves.
 
-## The Cloner panel
+## The Cloner dock
 
-![The Cloner panel](img/panel-cloner.png)
+![The Cloner dock](img/panel-cloner.png)
 
 1. Select the layers to clone, in the order you want them.
 2. Choose **2D** or **3D** and click a mode. The clones appear, the timeline hides them, and the originals stay as hidden models.
@@ -680,15 +682,15 @@ The sphere, cube, plane, cylinder, cone and torus of After Effects can be source
 
 # Palette, lines and presets
 
-These are tabs of the Cloner panel. Palette, Web and Trails also work on ordinary layers.
+Each one is a dock. Palette, Web and Trails also work on ordinary layers.
 
-![The Palette tab](img/panel-palette.png)
+![The Palette dock](img/panel-palette.png)
 
 ## Palette
 
 A Palette is a null with up to 10 colors. Everything that uses it changes with it.
 
-1. In the **Palette** tab, click a saved palette, paste hex codes, or select some layers and click **From selection**.
+1. In the **Palette** dock, click a saved palette, paste hex codes, or select some layers and click **From selection**.
 2. Select a Cloner, or the layers to color.
 3. Click **Color**.
 
@@ -757,14 +759,14 @@ The path that a layer leaves behind, as an ordinary stroke. Select layers or a C
 
 ## Presets
 
-![The Presets tab](img/panel-presets.png)
+![The Presets dock](img/panel-presets.png)
 
 A preset is a whole arrangement, ready for other layers. 16 come with the panel.
 
 - **To use one**, select your layers and click it. Your layers are scaled to fit the arrangement. Turn on **Layers keep their size** to leave them as they are.
 - **To save one**, select a Cloner, write a name and click **Save**. The picture is the current frame.
 
-It keeps the controls and keys of the Cloner, and also its Fields, Palette, Envelopes, rigs, Webs and trails. If the clones had physics, it keeps the settings, and you simulate again in the Physics panel.
+It keeps the controls and keys of the Cloner, and also its Fields, Palette, Envelopes, rigs, Webs and trails. If the clones had physics, it keeps the settings, and you simulate again in the Physics dock.
 
 Sizes adapt to the composition. In a grid, the numbers of rows and columns change with the format.
 
@@ -772,13 +774,102 @@ Your presets are files, in `Documents/Adobe/Motion Fields/Presets`. Each one is 
 
 A preset does not keep your layers, other expressions, or a Matrix Cloner.
 
+# Formations
+
+![Dots that draw one form after another](img/102.gif)
+
+![The Formations dock](img/panel-formations.png)
+
+The same layers draw one form and then another, like a drone show. A Formation is a Cloner whose clones stand on the drawings you make: the poses.
+
+1. Select what will draw the forms: a dot, a picture, a composition, or several. Choose how many clones, and click **New Formation**.
+2. Select the layers with the forms, in order, and click **Add poses**. A pose is a shape layer, a text, a layer with masks, a picture or composition with transparency, a Bento or another Cloner. **As one pose** joins several layers in a single form. **Their places** puts one clone where each selected layer is.
+3. Click **Make keys**, or animate **Pose** in Effect Controls. 1 is the first pose, 2 the second, and 1.5 is half way.
+
+The layers of the poses are hidden and stay linked. Move them, turn them, animate their path or put a Deformer on it, and the clones follow live. The inside of a container moves with its outline.
+
+| How a pose is followed | What it does |
+|---|---|
+| Auto | A form with fill is a container. A form with only a stroke, or an open path, is a line. One pose can have both |
+| Lines | Every path is a line |
+| Fill | Every closed path is a container |
+| Fill and outline | Inside the form, and along its outline |
+
+Clones keep their size, and the space between them is the same on the lines and inside the containers. There is always one on every corner.
+
+| Each clone goes to | Use it for |
+|---|---|
+| The closest place | The calmest change, without paths that cross |
+| The same place in the order | Lines that turn into lines |
+| Any place | A mix |
+
+| Control | Meaning |
+|---|---|
+| Pose | Which form, and how far to the next one |
+| Count | How many clones. Click **Update** after changing it |
+| Stagger %, Stagger From | Some leave before others: in order, at random, from a side, from the center or from the edges |
+| Arc % | They travel along a curve |
+| Burst | They open up on the way, in pixels |
+| Turns | Full turns from one pose to the next. Use whole numbers |
+| Drift, Drift Speed | They float around their place, in pixels |
+| Fit Scale % | At 0 the size is fixed. At 100 it grows or shrinks with the space between clones |
+| Loop | After the last pose comes the first |
+| Pose 1, Pose 2… | The layer of each pose. Choose another one here, then **Update** |
+
+Click **Update** after a big change in a form, to spread the clones again. A path that gets or loses points needs it too. Texts, ellipses, rectangles and stars are read once: they can move and turn, but if their form changes, click **Update**. Convert them to Bezier paths to animate their form.
+
+A Formation is also a Cloner. Fields, Palettes, Webs, Trails, Bake and Release work as with any other. Saved as a preset, it keeps the poses as they are at that moment, without their animation. A Formation with a picture as a pose cannot be saved as a preset.
+
+# Particles
+
+![Shapes that fall from the whole edge](img/104.gif)
+
+![The Particles dock](img/panel-particles.png)
+
+Layers that leave from an area, one after another: shapes, pictures, compositions or texts. An emitter is a guide layer, so you can move it, turn it, animate it or parent it.
+
+1. Select what comes out. It can be several layers.
+2. Click **Fall**, **Fountain**, **Outward** or **Rise**. They are four starting points, and everything can be changed later.
+3. Edit the emitter in the panel or in Effect Controls.
+
+| Control | Meaning |
+|---|---|
+| From | A line, a box, an ellipse, a path or a point. **Use selected path** takes the path of a layer |
+| Per second | How many come out. It cannot have keys. To open and close the flow, animate **Emit %** |
+| One by one | Each one waits until the one before has left room, so they do not come out on top of each other. If there is no room for that many, fewer come out |
+| Toward | An angle, or outward from the area. **Spread** opens it |
+| Speed, Random %, Gravity | In pixels a second. Wind and Drag are in Effect Controls |
+| Sway | They float from side to side |
+| Scatter % | How irregular their places are |
+| Scale %, Angle °, Spin °/s | Each one takes a value between the two |
+| Grow in, Shrink out, Fade out | In seconds, at the start and the end of its life |
+| Turn toward where they go | They point along their way |
+
+## Flow
+
+Live, without keys. Each particle passes, ends after **Seconds alive**, and its layer comes back as a new one. The panel makes only the layers that are needed at once, and says so when that number changes. **Loop** repeats the whole stream every so many seconds without a seam.
+
+## Fill
+
+![They fall, hit and pile up](img/105.gif)
+
+They hit each other, pile up and fill the frame. **How many** is the total, up to 400.
+
+1. Choose the floor, the walls and the ceiling.
+2. To put layers in the way, select them and click **Hit selected layers**. They keep their own animation.
+3. Click **Simulate**. It works over the work area and writes keys. **Clear keys** goes back.
+
+**Soft** makes them bend against each other, and leaves fewer gaps. Fill works in 2D.
+
+An emitter is also a Cloner. How much of each source comes out, Fields, Palettes, Webs, Bake, Release and presets work as with any other.
+
 # Bento
 
 A Bento is a layout of cells that share their edges, or of circles that share a container. Its cells are real shape layers, parented to a guide layer with all the controls. Every edge and every circle has a red handle in the composition: move it, or keyframe it, and the rest adapts.
 
-## The Bento panel
+## The Bento dock
 
-![The Bento panel](img/panel-bento.png)
+![The Bento dock](img/panel-bento.png)
 
 1. Choose **Rectangle**, **Ring** or **Circles**, and a layout under **Start from**. You can also build one: click a cell and split it.
 2. Click **Make Bento**.
@@ -923,11 +1014,148 @@ var s = thisComp.layer("Bento Cell 1").effect("Size")(1);
 radiansToDegrees(Math.atan2(s[1], s[0]))
 ```
 
+# Deform
+
+A Deformer bends the layers inside its area: text, shapes, pictures, clones. It is a guide layer, like a Field, with its own area, its place, its turn and its keys. What it does shows live on its guide in the composition.
+
+## The Deform dock
+
+![The Deform dock](img/panel-deform.png)
+
+1. Select one or more layers. Together they bend as one piece.
+2. Click a Deformer. It takes the size of the selection.
+3. Edit it in Effect Controls, or move, turn and scale it in the composition.
+
+| Action | What it does |
+|---|---|
+| Bend, Move and turn | Whether the layers bend, or keep their form and only go where the bend takes them |
+| Add, Remove | Puts the selected layers in a Deformer or takes them out |
+| Earlier, Later | A layer can have several Deformers. They act in order, and the order changes the result |
+| Parent new Deformers to their layer | A new Deformer goes wherever its layer goes: the layer it bends, the Cloner of its clones, or the parent that all its layers share. **Release from** and **Parent to its layer** change it later |
+| Limit with a Field | The Deformer only acts where that Field is strong. Up to four Fields |
+| Bake, Back to live | See [Bake and cache](#bake-and-cache) |
+| Update text | Run it after changing the words, the font or the size |
+| Use tiles | See [What it does to each layer](#what-it-does-to-each-layer) |
+| Pieces to layers | One layer for each piece of an Explosion or a Shatter, ready for Physics |
+
+| Control | What it does |
+|---|---|
+| Strength % | From nothing to all of it. The quickest thing to animate |
+| Width, Height | Size of its area. Move Scale of the layer for the same with keys |
+| Axis | The direction it works along |
+| Slide % | Moves the bend along that axis and nowhere else. 100 is the length of the area. The layer of the Deformer stays where it is |
+| Mode | **Limited:** what is outside follows the edge of the area. **Within Area:** what is outside stays. **Unlimited:** it goes on forever |
+| Turn Layers %, Scale Layers % | For clones and layers that are only placed: how much they turn and change size with the bend |
+| Detail % | How closely the curves follow. Lower is faster |
+
+## What it does to each layer
+
+| Layer | What happens |
+|---|---|
+| Shapes | Every path bends, also rectangles, ellipses and stars with keys. Remove the Deformer and the originals come back |
+| Text | It bends as shapes, on a new layer. The text stays hidden: change it and click **Update text** |
+| Pictures, video, compositions | They bend by their edges. For a twist, a lens or waves, **Use tiles** divides them so every part follows |
+| Clones | Each one is placed and turned. Works with every mode of the Cloner, with Fields and Palettes |
+| Nulls, adjustment layers | They are placed and turned |
+
+## The Deformers
+
+![Several Deformers at once](img/88.gif)
+
+### Shape
+
+| Deformer | What it does |
+|---|---|
+| Bend | Bends along an arc, or an S. Origin: from the center or from one end. Keep Length does not stretch it |
+| Twist | Around Axis, it turns like a ribbon. Around Center, like a whirl. Angle is how much |
+| Bulge | Swells or gets thin in the middle |
+| Shear | Leans to one side |
+| Taper | Gets smaller toward one end |
+| Squash & Stretch | Longer and thinner, or shorter and thicker. Volume % is how much one makes up for the other |
+| Spherify | Disc, Outline, Lens or Dome |
+| Wrap | Goes around a ring, or around a cylinder that hides its back |
+| Melt | Falls, spreads on the floor and drips |
+
+### Points and paths
+
+| Deformer | What it does |
+|---|---|
+| FFD | A lattice of points to move by hand. Each point is a layer: keyframe it, parent it, link it |
+| Mesh | A cage of any form. Edit its path and what is inside follows |
+| Spline Wrap | Goes along a path and bends with it. Fit to the whole path, or Keep Length and slide with Offset %. **Sits** puts it over the line, centered on it or under it, and Side Offset is the space between them. **Upside Down** turns it over, and **Reverse** sends it the other way: it hangs from the line and goes back |
+| Spline | Follows what one curve does near it |
+| Spline Rail | Fits between two curves |
+| Shrink Wrap | Sticks to a path |
+
+Use **Path from layer** to take the path of a selected layer or of its first mask, or edit the one it comes with.
+
+### Waves
+
+| Deformer | What it does |
+|---|---|
+| Displacer | Moves the outline with noise, or with the light of a map layer |
+| Formula | Sine, Triangle, Square, Saw, Ripple, or Custom with a formula of yours, such as `sin(u*12-t*4)*v` |
+| Wind | A flag, held from one side |
+
+### Break
+
+| Deformer | What it does |
+|---|---|
+| Explosion | Comes apart from its center. Animate Amount % |
+| Explosion FX | A blast with a wave, speed, gravity and spin. Animate Time % |
+| Shatter | Breaks and spreads |
+
+Cut chooses the pieces: Shards, Blocks, Strips, Triangles, Glass or Whole, which leaves every letter in one piece. After changing Cut, Pieces or Seed, click **Cut again**. The pieces stay in the same layer.
+
+### Outline
+
+| Deformer | What it does |
+|---|---|
+| Smoothing | Softens the whole outline |
+| Bevel | Rounds or cuts the corners |
+| Morph | Turns into the form of another layer. Select the Morph and that layer and click **Match forms**, then animate Morph %. **Letter by letter** turns the first letter into the first one, the second into the second and so on, and works out their holes inside each letter. Without it, each form goes to the one it looks like. **Turn on the way** lets each form turn to the angle where it looks most like the next one. In Effect Controls, **Turns** gives each letter whole turns while it changes, and **Letter Delay %** makes them go one after another |
+
+### Motion
+
+| Deformer | What it does |
+|---|---|
+| Jiggle | Wobbles after every move of the layer, live. Hold keeps one side still |
+| Collision | Pushes the outline away, with its own area or with up to four layers. With Force % under 0 it pulls it in, like gravity |
+
+### Lines
+
+For strokes. They work on shapes and text.
+
+| Deformer | What it does |
+|---|---|
+| Break | Cuts a line in equal parts |
+| Dash | Dashes and dots that fit the line and can run |
+| Pulse | Light runs along the line |
+| Electric | A lightning bolt, with copies |
+| Branch | Grows branches with keys on Grow % |
+| Catenary | The line hangs between its points |
+
+## Bake and cache
+
+**Bake** writes a few keys and stops the live work, so previews are faster. Three controls then change the time of the result without baking again: **Cache Speed %**, **Cache Offset** in frames and **Cache Loop**. **Back to live** undoes it.
+
+## Deformers in 3D
+
+Turn on the 3D switch of the layers before adding a Deformer. The Deformer is then 3D too, with a Depth, an axis Z and **Toward**: in the plane of the layer or in depth.
+
+| Layers | What it does |
+|---|---|
+| Whole | Every layer keeps its form, and goes and turns where the bend takes it. For cards, letters and clones |
+| Slices | One flat layer really bends in depth, without visible cuts. It goes into a composition of its own, and **Open inside** takes you to it: what you change or animate there shows on the bent layer |
+| Flat | Bends in its own plane, as in 2D |
+
+With Slices, a Deformer that bends in both directions, such as a Dome, uses tiles instead. 24 are enough for most bends, and 48 for a full turn. There are two sets of them, one a pixel behind the other, so a layer that is partly transparent can show lines.
+
 # Physics
 
-## The Physics panel
+## The Physics dock
 
-![The Motion Fields Physics panel](img/panel-physics.png)
+![The Physics dock](img/panel-physics.png)
 
 It reads the selected layers, simulates the work area and writes keys. It has no timeline: animate in After Effects and click **Reload**.
 
@@ -963,6 +1191,7 @@ Here the letters and the circles are Static with a lot of Bounciness, and the fl
 | Friction | Grip against other bodies |
 | Density | Heavier bodies push harder |
 | Drag, Spin damping | Resistance to moving and turning, from 0 to 125 |
+| Return | A spring that takes the body back to its place, or to where its own keys take it. For things that something pushes and then come back |
 | Gravity scale | 0 floats, negative rises |
 | Start velocity, Random spin | Initial movement |
 
@@ -1021,7 +1250,7 @@ Color and opacity from Fields stay live afterwards. Position and rotation do not
 
 ![A Field attracting bodies](img/18.gif)
 
-Choose a force for any Field in the Physics panel. The Field gets two effects, **Force** and **Force Amount**, which you can keyframe. It does not need to be linked to any layer.
+Choose a force for any Field in the Physics dock. The Field gets two effects, **Force** and **Force Amount**, which you can keyframe. It does not need to be linked to any layer.
 
 | Force | Amount |
 |---|---|
@@ -1133,7 +1362,7 @@ If any body is a 3D layer, every layer becomes a thin card. **Depth limit** adds
 
 ![Inflated letters that bounce](img/71.gif)
 
-Select shape or text layers and click **Balloon** in the Motion Fields panel. The paths swell and fold as if they were full of air, all flat, in one color.
+Select shape or text layers and click **Balloon** in Fields. The paths swell and fold as if they were full of air, all flat, in one color.
 
 **Every point of the path is a fold.** The balloon adds one more point in the middle of each segment, and that one swells. So you decide how many folds there are and where. With the balloon selected, click **Edit points** and work on them in the viewer: move them, delete them, or add more with the Pen tool. The balloon follows.
 
@@ -1158,6 +1387,38 @@ Select shape or text layers and click **Balloon** in the Motion Fields panel. Th
 
 With a balloon selected, **3D look** adds light, shadow and shine over the same folds. **Flat look** takes them away. There is no 3D layer: it is the After Effects effect CC Plastic, named **Balloon Light**. It reads a hidden layer, named after the balloon with **Relief** at the end. Keep that layer while the light is on.
 
+# Formats
+
+Makes the same composition in other sizes: 16:9 to 9:16, 4:5, 1:1 or your own. Each format is a copy with its layers placed again. The one you started from stays as it is.
+
+## The Formats dock
+
+![The Formats dock](img/panel-formats.png)
+
+1. Open the composition.
+2. Choose the formats. Each one has its margins: 9:16 leaves more room at the top.
+3. Click **Make formats**.
+
+| Action | What it does |
+|---|---|
+| Long texts | A text that does not fit in one line goes in two or three, larger |
+| Show the safe area as a guide | Adds a guide layer with the margins |
+| Make again | Takes the place of the formats made before, with what the original has now. Changes made by hand in them are lost |
+| Open | Opens the original or one of its formats |
+
+## What it does with the layers
+
+- Layers that work together move together: a parent with its children, a Cloner with its clones and Fields, a Deformer with what it bends.
+- What fills the frame keeps filling it. What is near an edge stays near that edge. What is centered stays centered.
+- Nothing that was apart ends up one over the other.
+- Position and Scale keys are scaled with the layer. What came in from outside the frame still does.
+- Where Position or Scale have an expression, a null named Format carries the layer.
+- A Bento is laid out again in the new size. A Grid Cloner changes its columns for its rows when the frame turns, unless a Deformer bends it.
+- With a camera, the zoom changes so that the same things are in view.
+- Compositions of the same size inside it get their own format too.
+
+It is a first layout, not the last word: open each one and adjust what you want.
+
 # How it works
 
 Each affected layer has a Layer Control per Field and expressions that read them. The movement goes to the **Anchor Point**, so Position stays free for your keyframes. The strength of each Field is worked out once per layer, in an effect named Field Signal, and the other properties read it.
@@ -1165,6 +1426,8 @@ Each affected layer has a Layer Control per Field and expressions that read them
 Clones are parented to their Cloner and read its controls directly. Each one works out its own place from its number, so nothing is stored frame by frame. The list of sources is kept in the comment of the Cloner layer, and the number of each clone in its own comment: do not delete them.
 
 The cells of a Bento read the handles of their edges, from the outside in. In Circles, one path in the Bento layer works out all the places, and each cell reads its own. The layout is kept in the comment of the Bento layer, and the number of each cell in its own comment.
+
+A Deformer works in the space of its own layer. Each path of a shape has a copy named Deform Path, with an expression that reads the original and passes its points through every Deformer in order. The originals are hidden, with "(rest)" in their name. Do not delete them, nor the comment of the layer.
 
 The states of a rig are written in the expression of each property it drives. The rig layer works out how much of each state there is, and every property reads that.
 
@@ -1176,11 +1439,16 @@ Keys use 33.33 % influence. With that value the curve between two keys is a cubi
 
 # Limits
 
+- With more than about 30 clones, a big change opens another composition of the project for a moment, because it is several times faster. Its tab can stay open in the timeline. A project with a single composition takes longer.
+- A Deformer on a text is two steps for Undo: one takes the Deformer away, and the other brings the text back.
 - Projects need the JavaScript expressions engine, which is the default.
 - A few hundred layers with several live Fields are slow to preview. Bake them.
 - Up to about 300 live clones stay comfortable. With 1,000, making them takes a while and previews are slow. Bake or Release them when the arrangement is final.
 - Clones do not notice changes in their source. Click Rebuild.
 - A Bento is comfortable up to about 30 cells. Rename its layers by hand, not with a script: After Effects only updates expressions when you rename by hand. Any change in the panel repairs them.
+- A Deformer on a title of six letters takes about 25 ms a frame, and twice that when it breaks in pieces. Lower Detail %, or Bake, for long texts and many layers.
+- Pictures bend by their edges, with 12 points. Use tiles for more.
+- A Balloon with the 3D look cannot be deformed. Use the flat look.
 - A state can only be opened in the panel, but a finished rig works without the extension.
 - Physics does not move letters inside a text layer. Use Split letters.
 - Rendering physics replaces expressions on Position.

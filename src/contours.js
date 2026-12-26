@@ -1,0 +1,6 @@
+// Alpha grid -> closed contours (marching squares, 50 %).
+export function contours(g) {
+  const { w, h, W, H } = g, a = (x, y) => x < 0 || y < 0 || x >= w || y >= h ? 0 : parseInt(g.d.substr((y * w + x) * 2, 2), 16) / 255, seg = new Map(), pt = (x0, y0, x1, y1) => { const u = a(x0, y0), v = a(x1, y1), t = Math.abs(v - u) < 1e-6 ? .5 : (.5 - u) / (v - u); return [Math.max(0, Math.min(W, (x0 + (x1 - x0) * t + .5) / w * W)), Math.max(0, Math.min(H, (y0 + (y1 - y0) * t + .5) / h * H))]; };
+  for (let y = -1; y < h; y++) for (let x = -1; x < w; x++) { const b = [a(x, y) >= .5, a(x + 1, y) >= .5, a(x + 1, y + 1) >= .5, a(x, y + 1) >= .5], E = [[`${x},${y},h`, [x, y, x + 1, y]], [`${x + 1},${y},v`, [x + 1, y, x + 1, y + 1]], [`${x},${y + 1},h`, [x, y + 1, x + 1, y + 1]], [`${x},${y},v`, [x, y, x, y + 1]]]; const enter = [], exit = []; for (let i = 0; i < 4; i++) { const p = b[i], q = b[(i + 1) % 4]; if (p && !q) enter.push(i); if (!p && q) exit.push(i); } for (const i of enter) { const j = exit.length === 1 ? exit[0] : exit.find(j => (i + 1) % 4 === j) ?? exit[0]; seg.set(E[i][0], [pt(...E[i][1]), E[j][0]]); } }
+  const out = []; while (seg.size) { let [k] = seg.keys(); const r = []; while (seg.has(k)) { const [p, n] = seg.get(k); seg.delete(k); r.push(p); k = n; } if (r.length > 3) out.push(r); } return out;
+}

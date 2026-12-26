@@ -1,4 +1,5 @@
 // From After Effects layers to a scene, and from simulated frames back to a handful of keys.
+import { contours } from './contours.js';
 import { shapeFrom, simplify, convexPieces, flatten } from './geometry.js';
 import { fromEuler, toEuler, qmul, qinv, qrot, slerp } from './math3.js';
 import { fitKeys, evalKeys, findContacts } from './fit.js';
@@ -15,15 +16,10 @@ export function readTrack(rows, three) {
 }
 // The settings travel in the comment of the composition, where there is little room: only what is not the default is kept.
 export const toSave = (set, base) => JSON.stringify({ ...set, bodies: Object.fromEntries(Object.entries(set.bodies).map(([id, b]) => [id, Object.fromEntries(Object.entries(b).filter(([k, v]) => v !== base[k]))])) });
+export { contours };
 export const SHAPES = ['Auto', 'Bounding box', 'Circle', 'Convex hull'];
 const line = pts => ({ v: pts, i: pts.map(() => [0, 0]), o: pts.map(() => [0, 0]) });
 const hull = P => { P = [...P].sort((a, b) => a[0] - b[0] || a[1] - b[1]); const c = (o, a, b) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]), half = Q => { const h = []; for (const p of Q) { while (h.length > 1 && c(h[h.length - 2], h[h.length - 1], p) <= 0) h.pop(); h.push(p); } h.pop(); return h; }; return [...half(P), ...half(P.reverse())]; };
-// Alpha grid -> closed contours (marching squares, 50 %).
-export function contours(g) {
-  const { w, h, W, H } = g, a = (x, y) => x < 0 || y < 0 || x >= w || y >= h ? 0 : parseInt(g.d.substr((y * w + x) * 2, 2), 16) / 255, seg = new Map(), pt = (x0, y0, x1, y1) => { const u = a(x0, y0), v = a(x1, y1), t = Math.abs(v - u) < 1e-6 ? .5 : (.5 - u) / (v - u); return [Math.max(0, Math.min(W, (x0 + (x1 - x0) * t + .5) / w * W)), Math.max(0, Math.min(H, (y0 + (y1 - y0) * t + .5) / h * H))]; };
-  for (let y = -1; y < h; y++) for (let x = -1; x < w; x++) { const b = [a(x, y) >= .5, a(x + 1, y) >= .5, a(x + 1, y + 1) >= .5, a(x, y + 1) >= .5], E = [[`${x},${y},h`, [x, y, x + 1, y]], [`${x + 1},${y},v`, [x + 1, y, x + 1, y + 1]], [`${x},${y + 1},h`, [x, y + 1, x + 1, y + 1]], [`${x},${y},v`, [x, y, x, y + 1]]]; const enter = [], exit = []; for (let i = 0; i < 4; i++) { const p = b[i], q = b[(i + 1) % 4]; if (p && !q) enter.push(i); if (!p && q) exit.push(i); } for (const i of enter) { const j = exit.length === 1 ? exit[0] : exit.find(j => (i + 1) % 4 === j) ?? exit[0]; seg.set(E[i][0], [pt(...E[i][1]), E[j][0]]); } }
-  const out = []; while (seg.size) { let [k] = seg.keys(); const r = []; while (seg.has(k)) { const [p, n] = seg.get(k); seg.delete(k); r.push(p); k = n; } if (r.length > 3) out.push(r); } return out;
-}
 // An open path collides as a strip as wide as its stroke.
 const strip = (b, w) => { const P = simplifyOpen(flatten({ ...b, i: [[0, 0], ...b.i.slice(1)], o: [...b.o.slice(0, -1), [0, 0]] }, 1), .8), n = P.length, N = P.map((p, i) => { const a = P[Math.max(0, i - 1)], c = P[Math.min(n - 1, i + 1)], l = Math.hypot(c[0] - a[0], c[1] - a[1]) || 1; return [-(c[1] - a[1]) / l * w / 2, (c[0] - a[0]) / l * w / 2]; }); const up = P.map((p, i) => [p[0] + N[i][0], p[1] + N[i][1]]), dn = P.map((p, i) => [p[0] - N[i][0], p[1] - N[i][1]]); return { quads: P.slice(1).map((_, i) => [up[i], dn[i], dn[i + 1], up[i + 1]]), ring: [...up, ...dn.reverse()] }; };
 const simplifyOpen = (a, tol) => { if (a.length < 3) return a; const p = a[0], q = a[a.length - 1], L = Math.hypot(q[0] - p[0], q[1] - p[1]) || 1; let m = 0, k = 0; for (let i = 1; i < a.length - 1; i++) { const e = Math.abs((q[0] - p[0]) * (p[1] - a[i][1]) - (p[0] - a[i][0]) * (q[1] - p[1])) / L; if (e > m) { m = e; k = i; } } return m > tol ? [...simplifyOpen(a.slice(0, k + 1), tol).slice(0, -1), ...simplifyOpen(a.slice(k), tol)] : [p, q]; };

@@ -1,8 +1,10 @@
 # Motion Fields
 
-Fields, rigs, clones, bento layouts and physics for After Effects. For 2D layers, flat 3D layers and After Effects meshes.
+Fields, Deformers, rigs, clones, formations, particles, bento layouts and physics for After Effects, in one window. For 2D layers, flat 3D layers and After Effects meshes.
 
 ![Letters float, get released by a Field, fall and flash](docs/img/22.gif)
+
+![The window with four docks open](docs/img/window.png)
 
 Everything it creates is native. Fields, Cloners and Bentos are shape layers with Effect Controls, and clones and cells are ordinary layers. Physics is written as a few keys: position and rotation, and paths when a body bends. If you remove the extension, the project keeps working.
 
@@ -10,12 +12,16 @@ Everything it creates is native. Fields, Cloners and Bentos are shape layers wit
 
 - **Attraction, push and aim without scripts.** The usual route is outlines, one layer per letter, a null and an `atan2` expression. Here it is a text layer and a Field.
 - **Clones that stay live.** Repeat layers in grids, circles, paths, shapes or volumes, and keyframe the pattern itself.
+- **Deformers.** Bend, twist, wrap, melt, shatter and 27 more, live, on text, shapes, pictures and clones, one after another.
+- **Formations.** The same layers draw one form after another, like a drone show. The forms are your own drawings, and they can move.
+- **Particles.** Shapes, pictures and compositions that leave from an area, one by one. They pass, or pile up until they fill the frame.
 - **Layouts that hold together.** Cells of different sizes share their edges: move one and the rest adapts. Draw the layout in the panel, or start from the layers and guides you already have.
 - **One handle for many values.** Pose the same layers in several ways, and a slider or a pad takes them from one to another.
 - **Soft bodies.** Shapes, type and pictures squash, bend and get their form back, next to hard ones. They can also grow until they fill the frame.
 - **Balloon.** Shapes and letters that swell and fold, all flat. Every point of the path is a fold. Light is optional.
 - **One palette for everything.** Up to 10 colors on a null, with an amount for each. Change one and every clone follows.
 - **Lines that follow.** Webs between clones, and trails that become paths.
+- **Every format.** The same composition in 9:16, 4:5 or 1:1, with its layers placed again.
 - **Presets.** Save a whole arrangement and use it on other layers, in another format.
 - **Everything works together.** A Field can move a whole grid of clones. It can also float a title, release it into physics, slow it down or pull it back.
 - **Keys you can edit.** A bounce is one key, not thirty.
@@ -24,11 +30,11 @@ Everything it creates is native. Fields, Cloners and Bentos are shape layers wit
 ## Documentation
 
 1. [Overview](docs/overview.md): what it does, with every example and when to use it
-2. [Reference](docs/reference.md): every Field, rig, Cloner mode, palette, Bento control, body, force and thread
+2. [Reference](docs/reference.md): every dock and every control
 
 Also: [roadmap](docs/roadmap.md) and [changelog](CHANGELOG.md).
 
-`demo/Motion Fields Demo.zip`, `demo/Motion Fields Cloner Demo.zip`, `demo/Motion Fields Bento Demo.zip`, `demo/Motion Fields Rigs Demo.zip`, `demo/Motion Fields Soft Demo.zip`, `demo/Motion Fields Signals Demo.zip` and `demo/Motion Fields Lines Demo.zip` are After Effects projects with one composition for each example. The sound used in 28 and 29, and the song used in 74 to 79, are not included.
+`demo/Motion Fields Demo.zip`, `demo/Motion Fields Cloner Demo.zip`, `demo/Motion Fields Bento Demo.zip`, `demo/Motion Fields Rigs Demo.zip`, `demo/Motion Fields Soft Demo.zip`, `demo/Motion Fields Signals Demo.zip`, `demo/Motion Fields Lines Demo.zip`, `demo/Motion Fields Deform Demo.zip`, `demo/Motion Fields Formations Demo.zip` and `demo/Motion Fields Particles Demo.zip` are After Effects projects with one composition for each example. The sound used in 28 and 29, and the song used in 74 to 79, are not included.
 
 Music in 74 to 79: Kaytranada Type Beat "Posh", by [Wonderlust Beats](https://www.youtube.com/@WonderlustBeats), free for non-profit use. [Listen to it](https://www.youtube.com/watch?v=Q4AYzBhttOk).
 
@@ -36,7 +42,7 @@ Music in 74 to 79: Kaytranada Type Beat "Posh", by [Wonderlust Beats](https://ww
 
 Requires After Effects 2024 or later. Developed and tested on After Effects 2027, macOS. The Windows installation is new and has not been tested in After Effects for Windows yet: if something fails, please [open an issue](https://github.com/LaraSpacesMX/motion-fields/issues).
 
-[Download MotionFields.zip](https://github.com/LaraSpacesMX/motion-fields/raw/main/download/MotionFields.zip), version 1.9.0, and extract all of it. Quit After Effects before you install.
+[Download MotionFields.zip](https://github.com/LaraSpacesMX/motion-fields/raw/main/download/MotionFields.zip), version 2.0.0, and extract all of it. Quit After Effects before you install. It takes the place of version 1, and your projects keep working.
 
 The installation turns on `PlayerDebugMode`, which lets After Effects load panels that are not signed. It applies to every CEP panel in your user account.
 
@@ -59,6 +65,7 @@ reg add "HKCU\Software\Adobe\CSXS.12" /v PlayerDebugMode /t REG_SZ /d 1 /f
 
    ```sh
    mkdir -p ~/Library/Application\ Support/Adobe/CEP/extensions
+   rm -rf ~/Library/Application\ Support/Adobe/CEP/extensions/MotionFields
    cp -R MotionFields ~/Library/Application\ Support/Adobe/CEP/extensions/
    defaults write com.adobe.CSXS.11 PlayerDebugMode 1
    defaults write com.adobe.CSXS.12 PlayerDebugMode 1
@@ -66,9 +73,9 @@ reg add "HKCU\Software\Adobe\CSXS.12" /v PlayerDebugMode /t REG_SZ /d 1 /f
 
 2. Open After Effects.
 
-### Open the panels
+### Open the window
 
-In the Window menu, under Extensions, there are four panels: **Motion Fields**, **Motion Fields Cloner**, **Motion Fields Bento** and **Motion Fields Physics**.
+In the Window menu, under Extensions, choose **Motion Fields**. The rail on the left has 14 docks: Fields, Physics, Rigs, Cloner, Deform, Bento, Formations, Particles, Web, Trails, Palette, Signals, Formats and Presets. If you do not know which one you need, type what you want to do in the search box.
 
 ### Uninstall
 
@@ -79,42 +86,60 @@ Quit After Effects and delete the `MotionFields` folder from `%APPDATA%\Adobe\CE
 **Push a title away from a point**
 
 1. Select a text layer. Leave it as text.
-2. In Motion Fields, click **Circle**. A Field appears, already linked to the text.
+2. In **Fields**, click **Circle**. A Field appears, already linked to the text.
 3. Move the Field, or keyframe its Position. The letters react.
 4. Change Radius, Push / Pull or Scale % in Effect Controls.
 
 **Repeat a layer**
 
 1. Select one or more layers, in the order you want them.
-2. In Motion Fields Cloner, click **Grid**.
+2. In **Cloner**, click **Grid**.
 3. Change Count and Spacing in Effect Controls. If you ask for more clones than there are, click **Update** in the panel.
-4. With the Cloner selected, click **Circle** in Motion Fields. The Field reaches every clone.
+4. With the Cloner selected, click **Circle** in Fields. The Field reaches every clone.
 
 **Move something with a song**
 
-1. Select the layer of the song and click an instrument in the Signals tab, such as **Bass**.
+1. Select the layer of the song and click an instrument in **Signals**, such as **Bass**.
 2. An Envelope appears: it goes up and down on every note.
 3. Click the name of a property in the timeline, such as Scale, and click **Link**.
 4. Change how much it moves in Effect Controls, in **Beat - Scale**. If it looks late, lower **Offset** a frame or two.
 
 **Make a bento**
 
-1. In Motion Fields Bento, choose a layout under **Start from**, or select the layers of your own grid and click **Selected layers**.
+1. In **Bento**, choose a layout under **Start from**, or select the layers of your own grid and click **Selected layers**.
 2. Click **Make Bento** if you chose a layout. Drag the red handles in the composition, or the edges in the panel.
 3. Select your images or texts and click **Place layers**.
 4. Keyframe the handles.
 
+**Bend a title**
+
+1. Select a text layer.
+2. In **Deform**, click **Bend**. The text turns into shapes that bend, and the text stays hidden behind.
+3. Keyframe Angle or Strength % in Effect Controls.
+4. Click **Twist** too. The two act in order.
+
+**Draw forms with many layers**
+
+1. Select a dot, a picture or several layers. In **Formations**, click **New Formation**.
+2. Select the layers with the forms, in order, and click **Add poses**.
+3. Click **Make keys**.
+
+**Fill the frame**
+
+1. Select the layers that will come out. In **Particles**, click **Fall**.
+2. Choose **Fill** and click **Simulate**. They fall, hit each other and pile up.
+
 **Make letters fall**
 
-1. Select the text and click **Split letters**. Physics needs one layer per body.
-2. Click **Open Physics…**, then **Load selected layers**. The simulation plays.
+1. Select the text and click **Split letters** in Fields. Physics needs one layer per body.
+2. Open **Physics** and click **Load selected layers**. The simulation plays.
 3. Click **Render keys**. Each letter gets a handful of keys you can edit in the graph editor.
 
 ## Build from source
 
 ```sh
 npm install
-npm test        # solver, smart keys and panel tests; also builds
+npm test        # every test outside After Effects; also builds
 npm run build   # writes dist/MotionFields
 ```
 

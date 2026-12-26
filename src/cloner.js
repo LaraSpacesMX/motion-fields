@@ -1,6 +1,8 @@
 // Live Cloner. Every clone is parented to its Cloner layer and works out its own place from the Cloner's controls.
 // The same code runs in expressions, in the guide points and in the tests.
-export const MODES = ['Linear', 'Radial', 'Grid', 'Honeycomb', 'Path', 'Shape', 'Primitive', 'Matrix'];
+import { emitExpr, prune, needExpr, guideExpr as emitGuide, EMIT, FROM as EFROM, AIM as EAIM, ON as EON, WAYS } from './emitter.js';
+import { LAY as FLAY, ENV as FENV, SIZE as FSIZE, FROM, lean } from './formation.js';
+export const MODES = ['Linear', 'Radial', 'Grid', 'Honeycomb', 'Path', 'Shape', 'Primitive', 'Matrix', 'Formation', 'Emitter'];
 export const ALIGN = ['None', 'Along', 'Outward', 'Inward', 'Target'];
 export const PRIMITIVES = ['Sphere', 'Cube', 'Cylinder', 'Cone', 'Torus', 'Plane'];
 export const SPREAD = ['Surface', 'Volume', 'Rows', 'Edges'];
@@ -64,7 +66,7 @@ function LAY(i,g,s,sd,ev){var n=NUM(g),T=Math.round(g("Primitive")),W=Math.round
  if(W==3){k=v*2*(x+z);b=(m>1?C1((u*m-0.5)/(m-1))-0.5:0)*h;if(k<x)return[k-x/2,b,-z/2,1,0,0,0,0,-1];k-=x;if(k<z)return[x/2,b,k-z/2,0,0,1,1,0,0];k-=z;if(k<x)return[x/2-k,b,z/2,-1,0,0,0,0,1];k-=x;return[-x/2,b,z/2-k,0,0,-1,-1,0,0];}
  b=x*h;c=z*h;d=x*z;k=u*2*(b+c+d);v-=0.5;w-=0.5;if(k<b)return[v*x,w*h,-z/2,1,0,0,0,0,-1];k-=b;if(k<c)return[x/2,w*h,v*z,0,0,1,1,0,0];k-=c;if(k<b)return[v*x,w*h,z/2,-1,0,0,0,0,1];k-=b;if(k<c)return[-x/2,w*h,v*z,0,0,-1,-1,0,0];k-=c;if(k<d)return[v*x,-h/2,w*z,1,0,0,0,-1,0];return[v*x,h/2,w*z,1,0,0,0,1,0];}`,
 };
-LAY.Honeycomb = LAY.Grid;
+LAY.Honeycomb = LAY.Grid; LAY.Formation = FLAY;
 // How many clones there are, and which of them are inside the form.
 const NUM = {
   Radial: 'function NUM(g){return Math.max(1,Math.round(g("Count")))*Math.max(1,Math.round(g("Rings")));}',
@@ -107,6 +109,7 @@ const DEF = '\nvar DEF={"Count Z":1,"Form":1,"Fill %":100,"Plane":1,"Step Scale 
 const ENV = {
   Path: '\nvar PP=C.content("Path").content("Curve").path,E={dir:@T@,closed:function(){return PP.isClosed();},point:function(u){return PP.pointOnPath(u);},tangent:function(u){return PP.tangentOnPath(u);},vertex:function(i){var v=PP.points(),n=v.length,c=PP.isClosed(),a,b,l;if(i>=n)return null;a=v[i>0?i-1:c?n-1:0];b=v[i<n-1?i+1:c?0:n-1];l=Math.sqrt((b[0]-a[0])*(b[0]-a[0])+(b[1]-a[1])*(b[1]-a[1]))||1;return[v[i][0],v[i][1],(b[0]-a[0])/l,(b[1]-a[1])/l];}};',
   Shape: '\nvar E={spot:function(){return @Q@;}};',
+  Formation: FENV,
 };
 const lay = m => BASE + RANDOM + num(m) + LAY[m];
 // In Matrix mode the clones read the controls of another Cloner and land on its points.
@@ -115,38 +118,43 @@ const place = (m, src, three) => m !== 'Matrix' ? lay(m) + (ENV[m] || '\nvar E=n
   : lay(src) + via + (ENV[src] || '\nvar E=null;').replace(/PP=C\./, 'PP=MX.') + `function PLACE(i){if(!MX)return[0,0,0,1,0,0,0,-1,0];var s=C1(g0("Scatter %")/100),q=LAY(i,g0,s,g0("Seed"),C1(g0("Scatter Evenness %")/100),E),d=g0("Step Position"),r=g0("Random Position"),sd=g0("Seed"),k;for(k=0;k<3;k++){${src === 'Linear' ? '' : 'q[k]+=i*d[k];'}q[k]+=r[k]*(H(i,sd+41+k)*2-1);}
 function W(v){var D=MX.anchorPoint.value.length>2,w=MX.toWorld(D?v:[v[0],v[1]]);w=C.fromWorld(C.anchorPoint.value.length>2?[w[0],w[1],w.length>2?w[2]:0]:[w[0],w[1]]);return[w[0],w[1],w.length>2?w[2]:0];}
 var p=W([q[0],q[1],q[2]]),a=W([q[0]+q[3],q[1]+q[4],q[2]+q[5]]),b=W([q[0]+q[6],q[1]+q[7],q[2]+q[8]]);return[p[0],p[1],p[2],a[0]-p[0],a[1]-p[1],a[2]-p[2],b[0]-p[0],b[1]-p[1],b[2]-p[2]];}`;
-const STEP = m => m === 'Linear' ? '' : 'd=g("Step Position");for(k=0;k<3;k++)q[k]+=I*d[k];';
+const STEP = m => m === 'Linear' || m === 'Formation' ? '' : 'd=g("Step Position");for(k=0;k<3;k++)q[k]+=I*d[k];';
 // Delay: every clone reads the controls, the path and the place of the Cloner as they were a few frames before the previous one.
 const late = s => s.replace(/return (C|MX)\.effect\(n\)\(1\)\.value;/g, 'var e=$1.effect(n)(1);return TT===null?e.value:e.valueAtTime(TT);').replace(DEF, DEF + 'var TT=null,DL=g("Delay");if(DL!=0)TT=time-I*DL*thisComp.frameDuration;')
   .replace(/PP\.(pointOnPath|tangentOnPath)\(u\)/g, 'PP.$1(u,TT===null?time:TT)').replace('PP.points()', 'PP.points(TT===null?time:TT)').replace('w=MX.toWorld(D?v:[v[0],v[1]]);w=C.fromWorld(C.anchorPoint.value.length>2?[w[0],w[1],w.length>2?w[2]:0]:[w[0],w[1]]);', 'T=TT===null?time:TT,w=MX.toWorld(D?v:[v[0],v[1]],T);w=C.fromWorld(C.anchorPoint.value.length>2?[w[0],w[1],w.length>2?w[2]:0]:[w[0],w[1]],T);');
 const wrap = s => '// Motion Fields Cloner\nfunction MFC(value){' + late(s) + '\n}var cv=MFC(value);\n';
-export function cloneExpr(mode, src, three) {
-  const G = GET + DEF, m = mode === 'Matrix' ? src : mode, P = G + place(mode, src, three), RND = (n, k) => `g("${n}")*(H(I,g("Seed")+${k})*2-1)`;
+export function cloneExpr(mode, src, three, meta) {
+  const G = GET + DEF, m = mode === 'Matrix' ? src : mode, P = mode === 'Emitter' ? '' : G + place(mode, src, three), RND = (n, k) => `g("${n}")*(H(I,g("Seed")+${k})*2-1)`;
   const pos = '\nvar q=PLACE(I),d,k;' + STEP(mode) + 'd=g("Random Position");if(d[0]!=0||d[1]!=0||d[2]!=0){var sd=g("Seed");for(k=0;k<3;k++)q[k]+=d[k]*(H(I,sd+41+k)*2-1);}var b=@B@;';
+  if (mode === 'Emitter') { const E = emitExpr({ base: BASE + RANDOM, three }), X = {}; for (const k in E) X[k] = lean(prune(wrap(G + E[k]))); return X; }
   const flat = three && (m === 'Primitive' || m === 'Radial'), on = mode === 'Matrix'
     ? G + BASE + num(m) + inside(m) + via + '\nfunction OK(i){return MX&&i<g("Count")&&ON(i,g0,C1(g0("Scatter %")/100));}' : G + BASE + num(m) + inside(m) + '\nfunction OK(i){return ON(i,g,C1(g("Scatter %")/100));}';
   // 2D: one angle. The direction is worked out only when Align needs it.
   const turn = `\nvar A=g("Align"),r=0,q,T,w,p;if(A>1){q=PLACE(I);if(A==2)r=Math.atan2(q[4],q[3]);else if(A<5)r=Math.atan2(q[7],q[6])+(A==3?1.5707963:-1.5707963);else{try{T=C.effect("Target Layer")(1);w=T.toWorld(T.anchorPoint.value);w=C.fromWorld([w[0],w[1]]);p=position.value;r=Math.atan2(w[1]-p[1],w[0]-p[0]);}catch(e){r=0;}}r=r*57.29577951+g("Align Angle");}`;
   const spin = (ax, k) => `g("Clone Rotation${ax}")+I*g("Step Rotation${ax}")+${RND('Random Rotation' + ax, k)}`;
   const orient = `\nvar A=g("Align"),q,T,w,p,d,ax;if(A<2)return value;ax=g("Align Axis");q=PLACE(I);if(A==2)d=[q[3],q[4],q[5]];else if(A<5)d=A==3?[q[6],q[7],q[8]]:[-q[6],-q[7],-q[8]];else{try{T=C.effect("Target Layer")(1);w=T.toWorld(T.anchorPoint.value);w=C.fromWorld([w[0],w[1],w.length>2?w[2]:0]);p=position.value;d=[w[0]-p[0],w[1]-p[1],w[2]-p[2]];}catch(e){return value;}}`;
+  const TURNS = m === 'Formation' ? 'if(g("Turns")!=0)r+=PLACE(I)[9];' : '';
   const X = {
     position: wrap(P.replace('@T@', mode === 'Matrix' ? 'g("Align")>1' : 'false') + pos + `if(TT!==null)q=C.fromWorld(C.toWorld(${three ? 'q.slice(0,3)' : '[q[0],q[1]]'},TT));` + (three ? 'return[q[0]+value[0]-b[0],q[1]+value[1]-b[1],q[2]+(value.length>2?value[2]:0)-b[2]];' : 'return[q[0]+value[0]-b[0],q[1]+value[1]-b[1]];')),
-    scale: wrap(G + BASE + `\nvar k=g("Clone Scale %")/100,s=g("Step Scale %"),r=g("Random Scale %"),j;if(s!=100)k*=Math.pow(Math.max(0,s)/100,I);if(r!=0)k*=Math.max(0,1+r/100*(H(I,g("Seed")+53)*2-1));for(j=0,r=[];j<value.length;j++)r.push(value[j]*k);return r;`),
+    scale: wrap(G + (m === 'Formation' ? place(mode, src, three).replace('@T@', 'false') : BASE) + `\nvar k=g("Clone Scale %")/100,s=g("Step Scale %"),r=g("Random Scale %"),j;if(s!=100)k*=Math.pow(Math.max(0,s)/100,I);if(r!=0)k*=Math.max(0,1+r/100*(H(I,g("Seed")+53)*2-1));${m === 'Formation' ? FSIZE : ''}for(j=0,r=[];j<value.length;j++)r.push(value[j]*k);return r;`),
     opacity: wrap(on + '\nvar s=g("Step Opacity %");return OK(I)?value*(s==100?1:Math.pow(Math.max(0,s)/100,I)):0;'),
   };
-  if (!three) X.rz = wrap(P.replace('@T@', 'true') + turn + 'if(TT!==null)r+=C.rotation.valueAtTime(TT)-C.rotation.value;return value+r+' + spin('', 47) + ';');
+  if (!three) X.rz = wrap(P.replace('@T@', 'true') + turn + 'if(TT!==null)r+=C.rotation.valueAtTime(TT)-C.rotation.value;' + TURNS + 'return value+r+' + spin('', 47) + ';');
   else {
-    X.rx = wrap(G + BASE + '\nreturn value+' + spin(' X', 48) + ';'); X.ry = wrap(G + BASE + '\nreturn value+' + spin(' Y', 49) + ';'); X.rz = wrap(G + BASE + '\nreturn value+(g("Align")>1?g("Align Angle"):0)+' + spin('', 47) + ';');
+    X.rx = wrap(G + BASE + '\nreturn value+' + spin(' X', 48) + ';'); X.ry = wrap(G + BASE + '\nreturn value+' + spin(' Y', 49) + ';'); X.rz = wrap((m === 'Formation' ? P.replace('@T@', 'false') : G + BASE) + '\nvar r=0;' + TURNS + 'return value+r+(g("Align")>1?g("Align Angle"):0)+' + spin('', 47) + ';');
     // Around a volume the layer faces the direction. On a flat layout it turns within its own plane, as in 2D.
     X.orientation = wrap(P.replace('@T@', 'true') + AIM + orient + (flat ? (m === 'Radial' ? `if(A<5&&ax==1&&${mode === 'Matrix' ? 'g0' : 'g'}("Plane")==1)return[0,0,Math.atan2(d[1],d[0])*57.29577951+(A==2?0:90)];` : '') : 'if(A<5&&ax==1&&Math.abs(d[2])<1e-6)return[0,0,Math.atan2(d[1],d[0])*57.29577951+(A==2?0:90)];') + 'if(A==2&&ax==1)ax=3;return AIM(d,ax,' + (m === 'Primitive' ? 'false' : m === 'Radial' ? (mode === 'Matrix' ? 'g0' : 'g') + '("Plane")==1' : 'true') + ');');
   }
   X.time = wrap(G + BASE + '\nvar f=thisComp.frameDuration,t=(@K@?value:time-startTime)-(I*g("Time Offset")+g("Time Random")*H(I,g("Seed")+59))*f,D=@D@;if(g("Time Loop")==1){var n=Math.max(1,Math.round(D/f)),k=Math.round(t/f);return(((k%n)+n)%n)*f;}return Math.max(0,Math.min(D-f,t));');
   // Flat Cloners do not have the depth controls. Asking for them would be slow.
   if (!three) for (const k in X) X[k] = X[k].replace(/\bg\("Count Z"\)/g, '1').replace(/\bg\("Spacing Z"\)/g, '0').replace(/\bg\("Plane"\)/g, '1');
+  if (m === 'Formation') { const M = JSON.stringify(meta || { n: [], w: {}, b: [[0, 0, 1, 1]], s: [100] }); for (const k in X) X[k] = prune(lean(X[k])).split('@M@').join(M).split('@3D@').join(String(!!three)); }
+  if (m !== 'Formation') for (const k in X) X[k] = prune(X[k]);
   return X;
 }
 // The guide draws one small diamond per clone with a single path that comes back the way it went, so the lines between them have no area.
 export function guideExpr(mode, src) {
+  if (mode === 'Formation') return ''; if (mode === 'Emitter') return emitGuide;
   const G = (GET + DEF).replace('parent', 'thisLayer').replace('@I@', '0'), m = mode === 'Matrix' ? src : mode;
   // Controls are read once and kept: this runs through every clone.
   const keep = s => s.replace(/function (g0?)\(n\)\{try\{return (C|MX)\.effect\(n\)\(1\)\.value;\}catch\(e\)\{return ([^}]*)\}\}/g, 'var K$1={};function $1(n){if(K$1[n]===undefined)try{K$1[n]=$2.effect(n)(1).value;}catch(e){K$1[n]=$3}return K$1[n];}');
@@ -156,8 +164,9 @@ for(i=0;i<N;i++){if(!ON(i,${mode === 'Matrix' ? 'g0' : 'g'},s0))continue;q=PLACE
 if(!V.length)V=[[0,0],[0,0]];for(i=V.length-1;i>=0;i-=5)V.push(V[i]);createPath(V,[],[],true);`;
 }
 export const lengthExpr = 'var p=content("Path").content("Curve").path,n=200,s=0,k,a=p.pointOnPath(0),b;for(k=1;k<=n;k++){b=p.pointOnPath(k/n);s+=Math.sqrt((b[0]-a[0])*(b[0]-a[0])+(b[1]-a[1])*(b[1]-a[1]));a=b;}s;';
-export const CLONER = { align: ALIGN, primitives: PRIMITIVES, spread: SPREAD, length: lengthExpr };
+export const CLONER = { align: ALIGN, primitives: PRIMITIVES, spread: SPREAD, length: lengthExpr, from: FROM, need: needExpr(BASE + RANDOM), emit: { from: EFROM, aim: EAIM, on: EON, ways: WAYS } };
 // Everything the host needs for one kind of Cloner: "Grid", "Path", "Matrix/Radial"…
-export function kindExpr(kind, three) { const [m, s] = kind.split('/'); return { ...cloneExpr(m, s || m, three), guide: guideExpr(m, s || m), kind }; }
+export function kindExpr(kind, three, meta) { const [m, s] = kind.split('/'); return { ...cloneExpr(m, s || m, three, meta), guide: guideExpr(m, s || m), kind }; }
 // For tests: the same math outside After Effects.
 export const makeLay = m => new Function(BASE + RANDOM + num(m) + LAY[m] + inside(m) + AIM + '\nreturn{LAY:LAY,NUM:NUM,ON:ON,AIM:AIM,H:H,U:U};')();
+export const makeEmit = () => new Function(BASE + RANDOM + EMIT + '\nreturn{RT:RT,OUT:OUT,WHO:WHO,GONE:GONE,FLY:FLY,BIG:BIG,TURN:TURN,H:H};')();

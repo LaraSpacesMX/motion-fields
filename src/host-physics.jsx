@@ -1,6 +1,6 @@
 
   // ---------- Physics ----------
-  function store(c, v) { var m = /MFP:(\{.*\})/.exec(c.comment); if (v === undefined) { if (!m) return null; try { return eval("(" + m[1] + ")"); } catch (e) { return null; } } c.comment = c.comment.replace(/\s*MFP:\{.*\}/, "") + (v ? " MFP:" + v : ""); return null; }
+  function store(c, v) { var m = /MFP:(\{.*\})/.exec(c.comment); if (v === undefined) { if (!m) return null; try { m = eval("(" + m[1] + ")"); } catch (e) { return null; } if (ALIAS && m.bodies) { var o = {}, k; for (k in m.bodies) if (m.bodies.hasOwnProperty(k)) o[al(+k)] = m.bodies[k]; m.bodies = o; } return m; } c.comment = c.comment.replace(/\s*MFP:\{.*\}/, "") + (v ? " MFP:" + v : ""); return null; }
   function anim(p) { return p && (p.numKeys > 0 || p.expressionEnabled && p.expression !== ""); }
   function moves(L) { var n = ["Anchor Point", "Position", "Scale", "Rotate Z"], i; if (L.threeDLayer) n.push("Rotate X", "Rotate Y", "Orientation"); if (links(L).length) return true; for (i = 0; i < n.length; i++) { var p = tf(L, n[i]); if (n[i] === "Position" && p.dimensionsSeparated) { if (anim(tf(L, "Position_0")) || anim(tf(L, "Position_1")) || L.threeDLayer && anim(tf(L, "Position_2"))) return true; } else if (anim(p)) return true; } return L.parent ? moves(L.parent) : false; }
   function probe(c) { var N = c.layers.addNull(c.duration), i; N.name = "MF probe"; N.moveToEnd(); N.enabled = false; for (i = 0; i < 3; i++) { var e = fxs(N).addProperty("ADBE Point3D Control"); e.name = "P" + i; } return N; }
@@ -110,27 +110,27 @@
     if (!out.bodies.length) fail("The selected layers are empty."); return out;
   };
   function write(p, K, d, jump) { // K: [time, value, speed in, speed out]
-    var i, t0 = K[0][0], B = KeyframeInterpolationType.BEZIER, n0 = p.numKeys, H = KeyframeInterpolationType.HOLD; if (p.expressionEnabled && !/effect\("Field /.test(p.expression)) p.expressionEnabled = false;
+    var i, t0 = K[0][0], B = KeyframeInterpolationType.BEZIER, n0 = p.numKeys, H = KeyframeInterpolationType.HOLD; if (p.expressionEnabled && !/effect\("(Field|Deform) /.test(p.expression)) p.expressionEnabled = false;
     var before = p.valueAtTime(t0 - 1 / d.fps, true), inE = null, inT = B; if (n0) { var a = p.addKey(t0); inE = p.keyInTemporalEase(a); inT = p.keyInInterpolationType(a); for (i = p.numKeys; i > a; i--) p.removeKey(i); }
     if (K.length === 1 && !n0 && !jump) { p.setValue(K[0][1]); return 1; }
     if (jump) { a = p.addKey(t0 - 1 / d.fps); p.setValueAtKey(a, before); inE = null; }
     var T = [], V = []; for (i = 0; i < K.length; i++) { T.push(K[i][0]); V.push(K[i][1]); } p.setValuesAtTimes(T, V);
-    for (i = 0; i < K.length; i++) { a = p.nearestKeyIndex(K[i][0]); p.setInterpolationTypeAtKey(a, i || !inE ? B : inT, B); p.setTemporalContinuousAtKey(a, false); p.setTemporalEaseAtKey(a, !i && inE ? inE : [new KeyframeEase(K[i][2], 100 / 3)], [new KeyframeEase(K[i][3], 100 / 3)]); if (!i && inE && inT !== B) p.setInterpolationTypeAtKey(a, inT, B); }
+    for (i = 0; i < K.length; i++) { a = p.nearestKeyIndex(K[i][0]); p.setTemporalEaseAtKey(a, !i && inE ? inE : [new KeyframeEase(K[i][2], 100 / 3)], [new KeyframeEase(K[i][3], 100 / 3)]); if (p.keyInInterpolationType(a) !== B || p.keyOutInterpolationType(a) !== B) p.setInterpolationTypeAtKey(a, B, B); if (p.keyTemporalContinuous(a)) p.setTemporalContinuousAtKey(a, false); if (!i && inE && inT !== B) p.setInterpolationTypeAtKey(a, inT, B); }
     if (jump) { a = p.nearestKeyIndex(t0 - 1 / d.fps); p.setInterpolationTypeAtKey(a, p.keyInInterpolationType(a), H); } return K.length;
   }
   api.physWrite = function (d) {
     var c = null, i, n = 0, miss = []; for (i = 1; i <= app.project.numItems; i++) if (app.project.item(i).id === d.comp) c = app.project.item(i); if (!c) fail("The composition is no longer in the project.");
     return undo("render physics", function () { return quiet(c, function () {
       for (i = 0; i < d.layers.length; i++) {
-        var x = d.layers[i], L = byId(c, x.id), k; if (!L) { miss.push(x.name); continue; } if (L.locked) L.locked = false; clear(L, d.fps); if (!x.keys) { dim(L); impact(c, L, d, x); continue; } freeze(L, x.keys.x[0][0]); var D = L.threeDLayer, P = tf(L, "Position"); if (P.expressionEnabled) P.expressionEnabled = false; if (!P.dimensionsSeparated) P.dimensionsSeparated = true; backup(L);
-        n += write(tf(L, "Position_0"), x.keys.x, d, x.jump) + write(tf(L, "Position_1"), x.keys.y, d, x.jump) + write(tf(L, "Rotate Z"), x.keys.rz, d, x.jump); if (D) n += write(tf(L, "Position_2"), x.keys.z, d, x.jump) + write(tf(L, "Rotate X"), x.keys.rx, d, x.jump) + write(tf(L, "Rotate Y"), x.keys.ry, d, x.jump);
+        var x = d.layers[i], L = byId(c, x.id), k; if (!L) { miss.push(x.name); continue; } if (L.locked) L.locked = false; clear(L, d.fps); if (!x.keys) { dim(L); impact(c, L, d, x); continue; } freeze(L, x.keys.x[0][0]); var D = L.threeDLayer, P = tf(L, "Position"); if (P.expressionEnabled) P.expressionEnabled = false; if (!P.dimensionsSeparated) P.dimensionsSeparated = true; backup(L); hush(L);
+        if (d.save) tag(L); n += write(tf(L, "Position_0"), x.keys.x, d, x.jump) + write(tf(L, "Position_1"), x.keys.y, d, x.jump) + write(tf(L, "Rotate Z"), x.keys.rz, d, x.jump); if (D) n += write(tf(L, "Position_2"), x.keys.z, d, x.jump) + write(tf(L, "Rotate X"), x.keys.rx, d, x.jump) + write(tf(L, "Rotate Y"), x.keys.ry, d, x.jump);
         slider(L, "Physics Start", x.keys.x[0][0]); if (x.form) n += softWrite(c, L, x.form);
-        impact(c, L, d, x);
+        impact(c, L, d, x); hush(L);
       }
       if (d.threads) drawThreads(c, d.threads); if (d.save) store(c, d.save); return { keys: n, missing: miss };
     }); });
   };
-  api.physClear = function (d) { var c = comp(), n = 0, i, s = c.selectedLayers, any = s.length > 0 && !(d && d.all); return undo("clear physics", function () { var T = []; for (i = 1; i <= c.numLayers; i++) { var L = c.layer(i); if (/MFST/.test(L.comment) && L.parent && L.selected && any) L = L.parent; else if (any && !L.selected) continue; if (find(L, "Physics Start") || find(L, "Impact Keys")) T.push(L.id); } for (i = 0; i < T.length; i++) { L = byId(c, T[i]); if (L && (find(L, "Physics Start") || find(L, "Impact Keys"))) { clear(L, c.frameRate); dim(L); n++; } } if (!any) drawThreads(c, []); if (!n) fail("No physics keys to clear."); return { layers: n }; }); };
+  api.physClear = function (d) { var c = comp(), n = 0, i, s = c.selectedLayers, any = s.length > 0 && !(d && d.all), S = {}; for (i = 0; i < s.length; i++) S[s[i].id] = 1; return undo("clear physics", function () { return quiet(c, function () { var T = []; for (i = 1; i <= c.numLayers; i++) { var L = c.layer(i); if (/MFST/.test(L.comment) && L.parent && S[L.id] && any) L = L.parent; else if (any && !S[L.id]) continue; if (find(L, "Physics Start") || find(L, "Impact Keys")) T.push(L.id); } for (i = 0; i < T.length; i++) { L = byId(c, T[i]); if (L && (find(L, "Physics Start") || find(L, "Impact Keys"))) { clear(L, c.frameRate); dim(L); n++; } } if (!any) drawThreads(c, []); if (!n) fail("No physics keys to clear."); return { layers: n }; }); }); };
   api.physSave = function (d) { var c = comp(); undo("save physics settings", function () { store(c, d.save); }); return {}; };
   var FORCES = ["None", "Attract / Repel", "Wind", "Vortex", "Drag", "Speed", "Gravity", "Release", "Flow", "Gravity Direction", "Spin", "Align"];
   // The keys of the hits. A body that does not move can have them too, like a bumper.

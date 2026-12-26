@@ -1,5 +1,37 @@
 # Changelog
 
+## 2.0.0
+
+- One window with every panel as a dock, and a new interface.
+- Formations: the same clones draw one form after another. The poses are your own shapes, texts, masks or Cloners. A clone follows a line or fills a container, with a fixed size, and the poses can move.
+- Formations: a picture or a composition with transparency can be a pose, and a Formation can be saved as a preset.
+- Particles: shapes, pictures, compositions and texts that leave from a line, a box, an ellipse, a path or a point, one by one so they do not overlap. Flow is live. Fill simulates them until they fill the frame.
+- Actions on many clones take less time: Fields, Deformers, presets, Bake, simulations and Remove.
+- Fixed: in a duplicated composition, or in an imported project, Cloners lost their sources and Update removed their clones. Deformers, Balloons and physics settings also keep their layers now.
+- Fixed: locked layers stopped Update, Remove and other actions halfway. They are unlocked while the panel works, and locked again.
+- Fixed: Deform read the whole composition again and again with many clones selected, and After Effects felt slow.
+- Bento: in Ring, the preview and the starting layouts are drawn as rings, and their edges can be dragged there.
+
+## 1.12.0
+
+- Formats: a new panel. The same composition in 9:16, 4:5, 3:4, 1:1, 4:3, 16:9 or your own size, with its layers placed again: groups, Cloners, Bentos, Deformers, keys and cameras.
+- Long texts go in two or three lines. Safe area as a guide, and margins for each format.
+
+## 1.11.0
+
+- Deformers for 3D layers, with depth and a third axis. Layers can stay whole, bend in their own plane, or really bend in depth, without visible cuts, from a composition that can be changed and animated inside.
+
+## 1.10.0
+
+- Deform: a new panel with 32 Deformers for text, shapes, pictures and clones. Bend, Twist, Bulge, Shear, Taper, Squash & Stretch, Spherify, Wrap, Melt, FFD, Mesh, Spline Wrap, Spline, Spline Rail, Shrink Wrap, Displacer, Formula, Wind, Explosion, Explosion FX, Shatter, Smoothing, Bevel, Morph, Jiggle, Collision, and six for lines: Break, Dash, Pulse, Electric, Branch and Catenary.
+- A layer can have several, in order. Fields can limit where a Deformer acts.
+- A Deformer goes with its layer, and Slide moves the bend along its axis.
+- Morph turns a word into another one letter by letter, with turns and a delay between letters if you want.
+- Spline Wrap goes over the line, on it or under it, upside down or the other way.
+- Bake with a cache that can change its speed, its offset and its loop.
+- Physics: Return takes a body back to its place after something pushes it.
+- Fixed: Balloon, and Bento from selected layers, did not work in 1.9.0.
+
 ## 1.9.0
 
 - Trails: the path that a layer or a clone leaves behind, as an ordinary stroke, in frames, in beats or since the start. Keep as path turns it into a fixed path that a Cloner can follow.
