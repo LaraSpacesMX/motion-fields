@@ -12,3 +12,5 @@ Ideas that are not built yet, in no order:
 - Push apart for layers that are not clones, live
 - Cloning imported 3D models
 - Extruded text
+- Lines: hair that grows out of an outline, and lines that follow a current
+- Shadows that keep their light when a layer turns

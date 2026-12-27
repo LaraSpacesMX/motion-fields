@@ -12,7 +12,7 @@ Everything it creates is native. Fields, Cloners and Bentos are shape layers wit
 
 - **Attraction, push and aim without scripts.** The usual route is outlines, one layer per letter, a null and an `atan2` expression. Here it is a text layer and a Field.
 - **Clones that stay live.** Repeat layers in grids, circles, paths, shapes or volumes, and keyframe the pattern itself.
-- **Deformers.** Bend, twist, wrap, melt, shatter and 27 more, live, on text, shapes, pictures and clones, one after another.
+- **Deformers.** Bend, twist, wrap, melt, shatter and 31 more, live, on text, shapes, pictures and clones, one after another.
 - **Formations.** The same layers draw one form after another, like a drone show. The forms are your own drawings, and they can move.
 - **Particles.** Shapes, pictures and compositions that leave from an area, one by one. They pass, or pile up until they fill the frame.
 - **Layouts that hold together.** Cells of different sizes share their edges: move one and the rest adapts. Draw the layout in the panel, or start from the layers and guides you already have.
@@ -20,7 +20,9 @@ Everything it creates is native. Fields, Cloners and Bentos are shape layers wit
 - **Soft bodies.** Shapes, type and pictures squash, bend and get their form back, next to hard ones. They can also grow until they fill the frame.
 - **Balloon.** Shapes and letters that swell and fold, all flat. Every point of the path is a fold. Light is optional.
 - **One palette for everything.** Up to 10 colors on a null, with an amount for each. Change one and every clone follows.
-- **Lines that follow.** Webs between clones, and trails that become paths.
+- **Lines that follow.** Trails, chains, ribbons, webs between clones, and lines between two paths.
+- **A front and a back.** Volumes that hide their back, cards with another side, and layers that look at the camera or at each other.
+- **One curve for many layers.** Draw it once, and each layer reads its own point.
 - **Every format.** The same composition in 9:16, 4:5 or 1:1, with its layers placed again.
 - **Presets.** Save a whole arrangement and use it on other layers, in another format.
 - **Everything works together.** A Field can move a whole grid of clones. It can also float a title, release it into physics, slow it down or pull it back.
@@ -34,7 +36,7 @@ Everything it creates is native. Fields, Cloners and Bentos are shape layers wit
 
 Also: [roadmap](docs/roadmap.md) and [changelog](CHANGELOG.md).
 
-`demo/Motion Fields Demo.zip`, `demo/Motion Fields Cloner Demo.zip`, `demo/Motion Fields Bento Demo.zip`, `demo/Motion Fields Rigs Demo.zip`, `demo/Motion Fields Soft Demo.zip`, `demo/Motion Fields Signals Demo.zip`, `demo/Motion Fields Lines Demo.zip`, `demo/Motion Fields Deform Demo.zip`, `demo/Motion Fields Formations Demo.zip` and `demo/Motion Fields Particles Demo.zip` are After Effects projects with one composition for each example. The sound used in 28 and 29, and the song used in 74 to 79, are not included.
+`demo/Motion Fields Demo.zip`, `demo/Motion Fields Cloner Demo.zip`, `demo/Motion Fields Bento Demo.zip`, `demo/Motion Fields Rigs Demo.zip`, `demo/Motion Fields Soft Demo.zip`, `demo/Motion Fields Signals Demo.zip`, `demo/Motion Fields Lines Demo.zip`, `demo/Motion Fields Deform Demo.zip`, `demo/Motion Fields Formations Demo.zip`, `demo/Motion Fields Particles Demo.zip` and `demo/Motion Fields 2.1 Demo.zip` are After Effects projects with one composition for each example. The sound used in 28 and 29, and the song used in 74 to 79, are not included.
 
 Music in 74 to 79: Kaytranada Type Beat "Posh", by [Wonderlust Beats](https://www.youtube.com/@WonderlustBeats), free for non-profit use. [Listen to it](https://www.youtube.com/watch?v=Q4AYzBhttOk).
 
@@ -42,7 +44,7 @@ Music in 74 to 79: Kaytranada Type Beat "Posh", by [Wonderlust Beats](https://ww
 
 Requires After Effects 2024 or later. Developed and tested on After Effects 2027, macOS. The Windows installation is new and has not been tested in After Effects for Windows yet: if something fails, please [open an issue](https://github.com/LaraSpacesMX/motion-fields/issues).
 
-[Download MotionFields.zip](https://github.com/LaraSpacesMX/motion-fields/raw/main/download/MotionFields.zip), version 2.0.1, and extract all of it. Quit After Effects before you install. It takes the place of version 1, and your projects keep working.
+[Download MotionFields.zip](https://github.com/LaraSpacesMX/motion-fields/raw/main/download/MotionFields.zip), version 2.1.0, and extract all of it. Quit After Effects before you install. It takes the place of version 1, and your projects keep working.
 
 The installation turns on `PlayerDebugMode`, which lets After Effects load panels that are not signed. It applies to every CEP panel in your user account.
 
@@ -75,7 +77,7 @@ reg add "HKCU\Software\Adobe\CSXS.12" /v PlayerDebugMode /t REG_SZ /d 1 /f
 
 ### Open the window
 
-In the Window menu, under Extensions, choose **Motion Fields**. The rail on the left has 14 docks: Fields, Physics, Rigs, Cloner, Deform, Bento, Formations, Particles, Web, Trails, Palette, Signals, Formats and Presets. If you do not know which one you need, type what you want to do in the search box.
+In the Window menu, under Extensions, choose **Motion Fields**. The rail on the left has 13 docks: Fields, Physics, Rigs, Cloner, Deform, Bento, Formations, Particles, Lines, Palette, Signals, Formats and Presets. If you do not know which one you need, type what you want to do in the search box.
 
 ### Uninstall
 

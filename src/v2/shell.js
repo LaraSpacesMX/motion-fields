@@ -5,7 +5,7 @@ const $ = i => document.getElementById(i), rail = $('rail'), work = $('work'), q
 const make = (t, c, ...k) => { const e = document.createElement(t); if (c) e.className = c; e.append(...k.filter(Boolean)); return e; }, icon = s => `<svg viewBox="0 0 24 24" aria-hidden="true">${s}</svg>`;
 const PIN = '<path d="M9 3h6l-1 6 4 4H6l4-4zM12 13v8"/>', FOLD = '<path d="M6 9l6 6 6-6"/>', SHUT = '<path d="M9 6l6 6-6 6"/>', X = '<path d="M6 6l12 12M18 6L6 18"/>';
 // What is open, in order: {id, pin, shut}. One dock without a pin at a time: opening another takes its place.
-let open = [{ id: 'fields' }]; try { const s = JSON.parse(localStorage.getItem('mf2')); if (Array.isArray(s)) open = s.filter(o => by(o.id)); } catch { }
+let open = [{ id: 'fields' }]; try { const s = JSON.parse(localStorage.getItem('mf2')); if (Array.isArray(s)) open = s.map(o => ['web', 'trails'].includes(o.id) ? { ...o, id: 'lines' } : o).filter((o, i, a) => by(o.id) && a.findIndex(x => x.id === o.id) === i); } catch { }
 const keep = () => { try { localStorage.setItem('mf2', JSON.stringify(open)); } catch { } };
 export function show(id) { const at = open.find(o => o.id === id); if (at) { at.shut = false; } else { const i = open.findIndex(o => !o.pin); i < 0 ? open.push({ id }) : open.splice(i, 1, { id }); } draw(); const d = live[id]; if (d) d.box.scrollIntoView({ block: 'nearest' }); }
 const close = id => { open = open.filter(o => o.id !== id); draw(); };

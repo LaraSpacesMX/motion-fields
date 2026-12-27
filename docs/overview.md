@@ -1,6 +1,6 @@
 # Overview
 
-Motion Fields is one window with 14 docks. Choose one on the left, or type what you want to do in the search box. Pin a dock to keep it open next to others.
+Motion Fields is one window with 13 docks. Choose one on the left, or type what you want to do in the search box. Pin a dock to keep it open next to others.
 
 - **Fields** are areas that move, turn, scale, fade or color the layers inside them. They stay live, and you animate them in After Effects.
 - **Rigs** blend saved states of any layer with a slider or a pad.
@@ -8,9 +8,10 @@ Motion Fields is one window with 14 docks. Choose one on the left, or type what 
 - **Cloner** repeats layers in lines, circles, grids, paths, shapes and volumes, and keeps them live.
 - **Formations** make the same layers draw one form after another.
 - **Particles** makes layers leave from an area, one by one, until they pass or fill the frame.
-- **Palette, Web, Trails and Presets** color the clones, join them, draw their paths and keep whole arrangements for later.
+- **Lines** draws trails, webs, chains, ribbons and lines between two paths.
+- **Palette and Presets** color the clones and keep whole arrangements for later.
 - **Bento** makes layouts of cells that share their edges, or circles that share a container. Move one and the others adapt.
-- **Deform** bends layers: arcs, ribbons, waves, lattices, paths, explosions, and 32 Deformers in all.
+- **Deform** bends layers: arcs, ribbons, waves, lattices, paths, explosions, and 36 Deformers in all.
 - **Physics** simulates gravity, collisions, soft bodies and threads, and writes the result as a few keys.
 - **Formats** makes the same composition in other sizes.
 
@@ -32,8 +33,16 @@ They work together. A Field can move a whole grid of clones, carry letters gentl
 | Repeat layers in a pattern | Cloner |
 | Fill a word or a shape with small pieces | Cloner, Shape |
 | Color many layers from one place | Palette |
-| Join points with lines | Web |
-| Draw the path of something that moves | Trails |
+| Join points with lines | Lines, Near |
+| Draw the path of something that moves | Lines, Trail |
+| Give something a tail, a whip or a ribbon | Lines, Chain or Ribbon |
+| Fill the space between two curves with a line | Lines, Zigzag |
+| Move many layers with one drawn curve | Signals, Graph |
+| Make a move go past and settle on the beat | Signals, Spring |
+| Make circles that touch along a path | Cloner, Path, Always touching |
+| Show only the front of a sphere or a donut | Cloner, Primitive, Front |
+| Give cards a different back | Cloner, Another back |
+| Make 3D layers face the camera | Cloner, Look at |
 | Use an arrangement again with other layers | Presets |
 | Go between several poses or designs with one handle | Rigs |
 | Control many values with one slider | Rigs, Slider |
@@ -43,11 +52,13 @@ They work together. A Field can move a whole grid of clones, carry letters gentl
 | Make a layout whose cells move and resize together | Bento |
 | Turn a grid I already have into a live one | Bento, Selected layers or Guides |
 | Circles that push each other to make room | Bento, Circles |
+| Draw a grid with lines and circles | Bento, Show as Lines |
 | Show one picture through all the cells | Bento, Across all cells |
 | Run an effect through layers one after another | Step Field |
 | Bend a title in an arc, a ring or an S | Deform, Bend or Wrap |
 | Turn a word like a ribbon | Deform, Twist |
 | Send a title along a path | Deform, Spline Wrap |
+| Stretch something with its own speed | Deform, Stretch by Speed |
 | Break a word in pieces | Deform, Shatter or Explosion FX |
 | Turn one form into another | Deform, Morph |
 | Draw lightning, or a line with running light | Deform, Electric or Pulse |
@@ -68,7 +79,7 @@ They work together. A Field can move a whole grid of clones, carry letters gentl
 5. **Add physics, if needed.** Load the layers, set bodies and threads, then **Render keys**.
 6. **Finish.** Edit the keys by hand, or **Bake** the Fields.
 
-Every example below is a composition with the same number: 01 to 36 and 73 in the demo project, 37 to 55 in the Cloner demo project, 56 to 63 in the Bento demo project, 64 to 66 in the Rigs demo project, 67 to 72 in the Soft demo project, 74 to 79 in the Signals demo project, 80 to 83 in the Lines demo project, 84 to 101 in the Deform demo project, 102 and 103 in the Formations demo project, 104 to 107 in the Particles demo project.
+Every example below is a composition with the same number: 01 to 36 and 73 in the demo project, 37 to 55 in the Cloner demo project, 56 to 63 in the Bento demo project, 64 to 66 in the Rigs demo project, 67 to 72 in the Soft demo project, 74 to 79 in the Signals demo project, 80 to 83 in the Lines demo project, 84 to 101 in the Deform demo project, 102 and 103 in the Formations demo project, 104 to 107 in the Particles demo project, 108 to 122 in the 2.1 demo project.
 
 ## Shapes of influence
 
@@ -103,13 +114,14 @@ One handle that blends saved states of any layer.
 
 ## Signals
 
-Six moments of one song, each one following an instrument.
+Six moments of one song, each one following an instrument. Then a curve and a spring, without sound.
 
 | | |
 |---|---|
 | ![74 Piano](img/74.gif)<br>**74 Piano**<br>One letter on every chord. <br>[Reference](reference.md#envelope) | ![75 Bass and claps](img/75.gif)<br>**75 Bass and claps**<br>Two instruments of the same song, apart. <br>[Reference](reference.md#envelope) |
 | ![76 Envelope](img/76.gif)<br>**76 Envelope**<br>The same notes with four shapes. <br>[Reference](reference.md#the-shape-of-a-hit) | ![77 Next word](img/77.gif)<br>**77 Next word**<br>A new word on every bass note, a new color on every clap. <br>[Reference](reference.md#what-an-envelope-moves) |
 | ![78 Goes on](img/78.gif)<br>**78 Goes on**<br>The clones turn with the bass and shrink with the claps. <br>[Reference](reference.md#what-an-envelope-moves) | ![79 Waves](img/79.gif)<br>**79 Waves**<br>The bass sends waves from the center, the claps from the edge. <br>[Reference](reference.md#audio) |
+| ![121 Graph](img/121.gif)<br>**121 Graph**<br>A drawn curve that moves fifteen bars. <br>[Reference](reference.md#graph) | ![122 Spring on the beat](img/122.gif)<br>**122 Spring on the beat**<br>Every ball settles on a beat. <br>[Reference](reference.md#spring) |
 
 Music: Kaytranada Type Beat "Posh", by [Wonderlust Beats](https://www.youtube.com/@WonderlustBeats). [Listen to it](https://www.youtube.com/watch?v=Q4AYzBhttOk).
 
@@ -117,8 +129,10 @@ Music: Kaytranada Type Beat "Posh", by [Wonderlust Beats](https://www.youtube.co
 
 | | |
 |---|---|
-| ![80 Web](img/80.gif)<br>**80 Web**<br>Points that find each other. <br>[Reference](reference.md#web) | ![81 Origin](img/81.gif)<br>**81 Origin**<br>Every line goes back to one point. <br>[Reference](reference.md#web) |
-| ![82 Trails](img/82.gif)<br>**82 Trails**<br>Everything leaves a mark. <br>[Reference](reference.md#trails) | ![83 Keep as path](img/83.gif)<br>**83 Keep as path**<br>A move becomes a path for clones. <br>[Reference](reference.md#trails) |
+| ![80 Web](img/80.gif)<br>**80 Web**<br>Points that find each other. <br>[Reference](reference.md#join-layers) | ![81 Origin](img/81.gif)<br>**81 Origin**<br>Every line goes back to one point. <br>[Reference](reference.md#join-layers) |
+| ![82 Trails](img/82.gif)<br>**82 Trails**<br>Everything leaves a mark. <br>[Reference](reference.md#follow-a-layer) | ![83 Keep as path](img/83.gif)<br>**83 Keep as path**<br>A move becomes a path for clones. <br>[Reference](reference.md#follow-a-layer) |
+| ![112 Chain](img/112.gif)<br>**112 Chain**<br>Lines that arrive late. <br>[Reference](reference.md#follow-a-layer) | ![113 Ribbon](img/113.gif)<br>**113 Ribbon**<br>It turns and changes size with the layer. <br>[Reference](reference.md#follow-a-layer) |
+| ![114 Between two paths](img/114.gif)<br>**114 Between two paths**<br>One line that goes across and back. <br>[Reference](reference.md#between-two-paths) |  |
 
 [Palette](reference.md#palette) and [presets](reference.md#presets) have no example of their own.
 
@@ -138,6 +152,9 @@ A Cloner repeats layers and keeps the arrangement live.
 | ![48 Ring in 3D](img/48.gif)<br>**48 Ring in 3D**<br>Cards that face out of a carousel. <br>[Reference](reference.md#3d-and-meshes) | ![49 Sphere](img/49.gif)<br>**49 Sphere**<br>Dots spread evenly over a sphere. <br>[Reference](reference.md#primitive) |
 | ![50 Grid in 3D](img/50.gif)<br>**50 Grid in 3D**<br>A block of tiles in the form of a sphere. <br>[Reference](reference.md#grid) | ![51 After Effects meshes](img/51.gif)<br>**51 After Effects meshes**<br>Spheres and cubes as sources. <br>[Reference](reference.md#3d-and-meshes) |
 | ![53 Physics on clones](img/53.gif)<br>**53 Physics on clones**<br>A pattern that falls and piles up. <br>[Reference](reference.md#fields-and-physics-on-clones) |  |
+| ![115 Always touching](img/115.gif)<br>**115 Always touching**<br>Each clone makes room for the next one. <br>[Reference](reference.md#path-1) | ![116 Sizes from a Graph](img/116.gif)<br>**116 Sizes from a Graph**<br>One curve gives the size of every clone. <br>[Reference](reference.md#sizes-from-a-graph) |
+| ![117 Front of a volume](img/117.gif)<br>**117 Front of a volume**<br>A donut without its back. <br>[Reference](reference.md#what-is-seen-in-3d) | ![118 Another back](img/118.gif)<br>**118 Another back**<br>Cards that turn into something else. <br>[Reference](reference.md#what-is-seen-in-3d) |
+| ![119 Look at a layer](img/119.gif)<br>**119 Look at a layer**<br>They follow it, wherever it goes. <br>[Reference](reference.md#what-is-seen-in-3d) |  |
 
 ## Bento
 
@@ -149,6 +166,7 @@ Cells and circles that share their room, live.
 | ![58 Focus](img/58.gif)<br>**58 Focus**<br>One cell grows and the others make room. <br>[Reference](reference.md#focus-and-grow) | ![59 Rows and columns that slide](img/59.gif)<br>**59 Rows and columns that slide**<br>What leaves one side comes back on the other. <br>[Reference](reference.md#slide) |
 | ![60 One picture, many windows](img/60.gif)<br>**60 One picture, many windows**<br>Every part of the image follows the corners of its window. <br>[Reference](reference.md#one-picture-across-all-the-cells) | ![61 Cells that grow with a Field](img/61.gif)<br>**61 Cells that grow with a Field**<br>Cells are larger where the Field goes. <br>[Reference](reference.md#focus-and-grow) |
 | ![62 Around a ring](img/62.gif)<br>**62 Around a ring**<br>Every handle follows its arc or its radius. <br>[Reference](reference.md#ring-1) | ![63 Type that fits](img/63.gif)<br>**63 Type that fits**<br>Letters stretch with their cells, up to a limit. <br>[Reference](reference.md#content) |
+| ![120 Bento as lines](img/120.gif)<br>**120 Bento as lines**<br>The layout in one layer, with a circle where the lines meet. <br>[Reference](reference.md#as-lines) |  |
 
 ## Formations and particles
 
@@ -170,11 +188,13 @@ Text, shapes and clones that bend, break and change form.
 | ![86 Wrap](img/86.gif)<br>**86 Wrap**<br>A line that becomes a ring. <br>[Reference](reference.md#the-deformers) | ![87 Spline Wrap](img/87.gif)<br>**87 Spline Wrap**<br>Over the line, and back under it. <br>[Reference](reference.md#the-deformers) |
 | ![88 Several at once](img/88.gif)<br>**88 Several at once**<br>A wave, then a bend, on every line together. <br>[Reference](reference.md#the-deformers) | ![89 Melt](img/89.gif)<br>**89 Melt**<br>It falls, spreads and drips. <br>[Reference](reference.md#the-deformers) |
 | ![90 Explosion FX](img/90.gif)<br>**90 Explosion FX**<br>A blast with weight. <br>[Reference](reference.md#the-deformers) | ![91 Morph](img/91.gif)<br>**91 Morph**<br>One word turns into another. <br>[Reference](reference.md#the-deformers) |
-| ![101 Morph with a turn](img/101.gif)<br>**101 Morph with a turn**<br>Every letter turns over on its way. <br>[Reference](reference.md#the-deformers) | ![92 Lines](img/92.gif)<br>**92 Lines**<br>Dash, pulse, lightning and branches. <br>[Reference](reference.md#lines) |
+| ![101 Morph with a turn](img/101.gif)<br>**101 Morph with a turn**<br>Every letter turns over on its way. <br>[Reference](reference.md#the-deformers) | ![92 Lines](img/92.gif)<br>**92 Lines**<br>Dash, pulse, lightning and branches. <br>[Reference](reference.md#lines-1) |
 | ![93 Only where the Field is](img/93.gif)<br>**93 Only where the Field is**<br>A Field limits the twist. <br>[Reference](reference.md#what-it-does-to-each-layer) | ![94 Gravity](img/94.gif)<br>**94 Gravity**<br>One pulls the lines, the other one pushes them. <br>[Reference](reference.md#the-deformers) |
 | ![98 Push](img/98.gif)<br>**98 Push**<br>Something pushes the letters, and they come back. <br>[Reference](reference.md#the-deformers) | ![100 Push, hard](img/100.gif)<br>**100 Push, hard**<br>The same, without bending. <br>[Reference](reference.md#the-deformers) |
 | ![99 Slide](img/99.gif)<br>**99 Slide**<br>The bend moves along its axis. <br>[Reference](reference.md#the-deformers) | ![95 In depth](img/95.gif)<br>**95 In depth**<br>A flat title that bends in depth. <br>[Reference](reference.md#deformers-in-3d) |
 | ![96 Ripple of clones](img/96.gif)<br>**96 Ripple of clones**<br>The same Deformers, on clones in 3D. <br>[Reference](reference.md#deformers-in-3d) | ![97 Formats](img/97.gif)<br>**97 Formats**<br>One composition, every format. <br>[Reference](reference.md#formats) |
+| ![108 Cut](img/108.gif)<br>**108 Cut**<br>Equal parts of any path, that travel along it. <br>[Reference](reference.md#lines-1) | ![109 Flag](img/109.gif)<br>**109 Flag**<br>Each part arrives a little later. <br>[Reference](reference.md#motion) |
+| ![110 Window](img/110.gif)<br>**110 Window**<br>Nothing leaves the frame. <br>[Reference](reference.md#the-deformers) | ![111 Stretch by Speed](img/111.gif)<br>**111 Stretch by Speed**<br>The move stretches the word. <br>[Reference](reference.md#motion) |
 
 ## Soft bodies and balloons
 

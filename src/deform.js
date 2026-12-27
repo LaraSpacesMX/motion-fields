@@ -1,10 +1,10 @@
 // Deformers. A Deformer is a guide layer with an area, like a Field. The layers it bends point to it through "Deformer 1", "Deformer 2"… and work out their own form, live.
 // The area is in the space of the Deformer layer, so every layer sees the same bend and a group bends as one piece.
 // The same text runs in the expressions, in the guide and in the tests.
-import { BASE, WEIGHT } from './live.js'; import { swift as run, args } from './swift.js';
-export const DEFORMERS = ['Bend', 'Twist', 'Bulge', 'Shear', 'Taper', 'Squash & Stretch', 'Spherify', 'Wrap', 'Shrink Wrap', 'Melt', 'FFD', 'Mesh', 'Spline Wrap', 'Spline', 'Spline Rail', 'Displacer', 'Formula', 'Wind', 'Explosion', 'Explosion FX', 'Shatter', 'Smoothing', 'Bevel', 'Jiggle', 'Collision', 'Morph', 'Break', 'Branch', 'Catenary', 'Dash', 'Electric', 'Pulse'];
+import { BASE, WEIGHT } from './live.js'; import { swift as run, args } from './swift.js'; import { SLICE } from './paths.js';
+export const DEFORMERS = ['Bend', 'Twist', 'Bulge', 'Shear', 'Taper', 'Squash & Stretch', 'Spherify', 'Wrap', 'Shrink Wrap', 'Melt', 'FFD', 'Mesh', 'Spline Wrap', 'Spline', 'Spline Rail', 'Displacer', 'Formula', 'Wind', 'Explosion', 'Explosion FX', 'Shatter', 'Smoothing', 'Bevel', 'Jiggle', 'Collision', 'Morph', 'Break', 'Branch', 'Catenary', 'Dash', 'Electric', 'Pulse', 'Cut', 'Flag', 'Window', 'Stretch by Speed'];
 // point: moves points. piece: moves loose pieces. outline: redraws a path. stroke: works on the stroke of a line.
-export const KIND = DEFORMERS.map((n, i) => i < 18 || n === 'Jiggle' || n === 'Collision' ? 'point' : i < 21 ? 'piece' : n === 'Break' || n === 'Dash' || n === 'Pulse' ? 'stroke' : 'outline');
+export const KIND = DEFORMERS.map((n, i) => i < 18 || ['Jiggle', 'Collision', 'Flag', 'Window', 'Stretch by Speed'].includes(n) ? 'point' : i < 21 ? 'piece' : n === 'Break' || n === 'Dash' || n === 'Pulse' ? 'stroke' : 'outline');
 const CORE = `
 function PAR(L){var c={};return function(n,d){if(!(n in c)){try{c[n]=L.effect(n)(1).value;}catch(e){c[n]=undefined;}}return c[n]===undefined?d:c[n];};}
 function LEN(a){return Math.sqrt(a[0]*a[0]+a[1]*a[1]);}
@@ -27,6 +27,12 @@ function AT(T,d){var P=T.P,L=T.L,n=P.length,a=0,b=n-1,m,x,y,l,f;if(n<2)return[P[
 function CLOSE(T,x,y){var P=T.P,n=P.length,k,b=1e18,j=0,o=[0,0,0,0],U=T.X,V=T.Y,u,v;if(!U){U=T.X=[];V=T.Y=[];for(k=0;k<n;k++){U.push(P[k][0]);V.push(P[k][1]);}}for(k=0;k<n;k++){u=U[k]-x;v=V[k]-y;u=u*u+v*v;if(u<b){b=u;j=k;}}b=1e18;for(k=Math.max(0,j-1);k<Math.min(n-1,j+1);k++){var e=P[k],X1=P[k+1][0]-e[0],Y1=P[k+1][1]-e[1],l=X1*X1+Y1*Y1||1e-9,h=C(((x-e[0])*X1+(y-e[1])*Y1)/l),d;u=e[0]+X1*h;v=e[1]+Y1*h;d=(x-u)*(x-u)+(y-v)*(y-v);if(d<b){b=d;o=[T.L[k]+(T.L[k+1]-T.L[k])*h,u,v,0];}}o[3]=Math.sqrt(b);return o;}`;
 // Each one: P<number>(g, E) reads the controls once and returns f(p, s, n): where a point goes with a strength s. n: the direction out of the outline, if there is one.
 // E: {t: seconds, D: in 3D, path(name), smp(u, v), J: [x, y, angle] of a Jiggle, seat: a point of the layer, F: a formula}
+// Where something was: place and turn at another moment, next to where it is now, in the space of the Deformer. own: the layer itself. Without it, what carries the Deformer. at: the point that is followed.
+const PAST = `
+function PAST(E,own,at){var L=E.L,a=L.anchorPoint.value,q=null,M=!own&&L.hasParent?L.parent:E.solid?(own||!hasParent?null:parent):thisLayer,z,w=L.toWorld(a.length>2?[a[0]+at[0],a[1]+at[1],a[2]]:[a[0]+at[0],a[1]+at[1]]);
+ if(M){if(own)q=M.anchorPoint.value;else q=M.fromWorld(M.anchorPoint.value.length>2?V3(w):[w[0],w[1]]);z=q.length>2?[q[0]+100,q[1],q[2]]:[q[0]+100,q[1]];}
+ function P(t){var u,v;if(M){u=M.toWorld(q,t);v=M.toWorld(z,t);}else{u=position.valueAtTime(t);try{v=effect("Field Offset")(1).valueAtTime(t);u=u.length>2?[u[0]+v[0],u[1]+v[1],u[2]]:[u[0]+v[0],u[1]+v[1]];}catch(e){}v=u.length>2?[u[0]+100,u[1],u[2]]:[u[0]+100,u[1]];if(hasParent){u=parent.toWorld(u,t);v=parent.toWorld(v,t);}}return[u[0],u[1],Math.atan2(v[1]-u[1],v[0]-u[0])];}
+ var n=P(time);return function(d){var p=P(time-d),r=p[2]-n[2];r-=Math.round(r/6.283185307)*6.283185307;return JLOCAL(L,[p[0]-n[0],p[1]-n[1],r*57.29577951]);};}`;
 const POINT = {
   Bend: `
 function P1(g,E){var A=AX(g,E.D),a0=g("Angle",90)*Math.PI/180,m=g("Mode",1),w=g("Origin",1),O=w==2?-A.l/2:w==3?A.l/2:0,keep=g("Keep Length",1)==1,lo=-A.l/2-O,hi=A.l/2-O;
@@ -104,6 +110,23 @@ function P25(g,E){var L=E.hits(),k=g("Shape",1),f=Math.max(0.02,g("Falloff %",60
  return function(p,s){var i,x=p[0],y=p[1],z=p[2];for(i=0;i<L.length;i++){var c=L[i],a=x-c[0],b=y-c[1],u=(a*c[4]+b*c[5])/c[2],v=(-a*c[5]+b*c[4])/c[3],d=E.D?(z-c[6])/Math.max(c[2],c[3]):0,r=k==1?Math.sqrt(u*u+v*v+d*d):Math.pow(Math.pow(Math.abs(u),8)+Math.pow(Math.abs(v),8)+Math.pow(Math.abs(d),8),0.125),q;if(r>=1+f)continue;if(r<1e-4){u=0;v=-1e-4;r=1e-4;}if(F>0)q=X(1,(1+f*Math.pow(r/(1+f),n))/r,Math.min(1,s*F));else{if(r<1)continue;q=(r-1)/f;q=(1+f*q*(1+Math.min(1,s)*F*0.96*(1-q)*(1-q)))/r;}u*=q;v*=q;x=c[0]+(u*c[2]*c[4]-v*c[3]*c[5]);y=c[1]+(u*c[2]*c[5]+v*c[3]*c[4]);if(E.D)z=c[6]+(z-c[6])*q;}return[x,y,z];};}`,
 };
 // Pieces: Q<number>(g, E) returns f(c, i, s): how much piece i, with its middle in c, moves [x, y, z], turns [x, y, z] in degrees, and its size.
+POINT.Flag = PAST + `
+// Every part of it does what the part before it did a moment ago, from the side that is held.
+function P34(g,E){var W=Math.max(1,g("Width",400)),H=Math.max(1,g("Height",400)),h=g("Hold",1),e=h==1?[1,0]:h==2?[-1,0]:h==3?[0,1]:[0,-1],l=h<3?W:H,c=[-e[0]*l/2,-e[1]*l/2],w=g("Delay",12)*thisComp.frameDuration,f=g("Follow",3),keep=g("Keep Length",1)==1,F=PAST(E,false,c),n=28,P=[],L=[0],k,q,a,o=0,x=c[0],y=c[1],z;
+ if(w<=0)return function(p){return p;};for(k=0;k<=n;k++){q=F(w*k/n);a=f==1?0:q[2];if(k){z=(o+a)/2;x+=(e[0]*Math.cos(z)-e[1]*Math.sin(z))*l/n;y+=(e[0]*Math.sin(z)+e[1]*Math.cos(z))*l/n;}o=a;P.push([x+(f==2?0:q[0]),y+(f==2?0:q[1])]);if(k)L.push(L[k-1]+LEN([P[k][0]-P[k-1][0],P[k][1]-P[k-1][1]]));}
+ var D=P.map(function(p,k){var a=P[Math.max(0,k-1)],b=P[Math.min(n,k+1)],x=b[0]-a[0],y=b[1]-a[1],l=LEN([x,y]);return l>1e-6?[x/l,y/l]:e;});
+ return function(p,s){var x=p[0]-c[0],y=p[1]-c[1],a=x*e[0]+y*e[1],b=-x*e[1]+y*e[0],d=keep?Math.max(0,Math.min(L[n],a)):Math.max(0,Math.min(l,a)),i=0,t,u,v,m,X1,Y1;if(keep){var j=n;while(j-i>1){m=i+j>>1;if(L[m]<=d)i=m;else j=m;}t=(d-L[i])/(L[i+1]-L[i]||1);}else{t=d/l*n;i=Math.min(n-1,Math.floor(t));t-=i;}
+  u=X(D[i][0],D[i+1][0],t);v=X(D[i][1],D[i+1][1],t);m=LEN([u,v])||1;u/=m;v/=m;X1=X(P[i][0],P[i+1][0],t)+u*(a-d)-v*b;Y1=X(P[i][1],P[i+1][1],t)+v*(a-d)+u*b;return[p[0]+(X1-p[0])*s,p[1]+(Y1-p[1])*s,p[2]];};}`;
+POINT.Window = `
+// Full size in the middle, then smaller and smaller toward the edge of a box with round corners, which nothing passes.
+function P35(g,E){var w=Math.max(1,g("Width",400))/2,h=Math.max(1,g("Height",400))/2,r=Math.min(w,h)*C(g("Corner %",40)/100),e=Math.max(0,Math.min(0.98,g("Full Size %",45)/100));
+ function EDGE(x,y,l){var a=w-r,b=h-r,c,t;x=Math.abs(x)/l;y=Math.abs(y)/l;t=Math.min(x>1e-9?w/x:1e9,y>1e-9?h/y:1e9);if(x*t>a&&y*t>b){c=x*a+y*b;t=c+Math.sqrt(Math.max(0,c*c-(a*a+b*b-r*r)));}return t;}
+ return function(p,s){var d=LEN(p),l,a,b,k,q;E.size=1;if(d<1e-6)return p;l=EDGE(p[0],p[1],d);a=l*e;b=l-a;if(d<=a)return p;k=Math.exp((a-d)/b);E.size=X(1,k,s);q=X(1,(a+b*(1-k))/d,s);return[p[0]*q,p[1]*q,p[2]];};}`;
+POINT['Stretch by Speed'] = PAST + `
+function P36(g,E){var m=g("Amount %",100)/100,mx=1+Math.max(0,g("Limit %",120))/100,ln=g("Lean %",30)/100,vo=g("Volume %",100)/100,sm=Math.max(1,g("Smooth",2))*thisComp.frameDuration/2,fw=E.solid&&g("Point Forward",0)==1,c=[0,0],F,a,b,x,y,v,u,k,n,A,B,t;
+ if(E.solid)c=E.seat||c;F=PAST(E,true,[0,0]);a=F(sm);b=F(-sm);x=(b[0]-a[0])/sm/2;y=(b[1]-a[1])/sm/2;v=LEN([x,y]);if(!E.solid&&(!E.L.hasParent||E.L.parent.index!=index)){t=thisLayer.toWorld(thisLayer.anchorPoint.value);t=E.L.fromWorld(E.L.anchorPoint.value.length>2?V3(t):[t[0],t[1]]);c=[t[0]-E.L.anchorPoint.value[0],t[1]-E.L.anchorPoint.value[1]];}
+ if(v<1)return function(p){return p;};u=[x/v,y/v];x/=1500;y/=1500;
+ return function(p,s){var k=1+(mx-1)*(1-Math.exp(-v/1500*m/(mx-1||1)))*s,q=Math.pow(k,-vo),i=p[0]-c[0],j=p[1]-c[1],a,b,t;if(fw){t=Math.min(1,v/200)*s;a=Math.atan2(u[1],u[0])*t;return[c[0]+i*k*Math.cos(a)-j*q*Math.sin(a),c[1]+i*k*Math.sin(a)+j*q*Math.cos(a),p[2]];}a=(i*u[0]+j*u[1])*k;b=(-i*u[1]+j*u[0])*q;return[c[0]+u[0]*a-u[1]*b+j*Math.max(-1,Math.min(1,x))*ln*m*s,c[1]+u[1]*a+u[0]*b,p[2]];};}`;
 const PIECE = {
   Explosion: `
 function Q19(g,E){var a=g("Amount %",35)/100,d=g("Distance",300),sp=g("Spin",120),z=g("End Size %",100)/100,r=C(g("Random %",60)/100),sd=g("Seed",0),tb=g("Tumble",0),R=Math.max(1,Math.min(g("Width",400),g("Height",400))/2);
@@ -136,6 +159,9 @@ function O23(g,E,q,W){var z=Math.max(0,g("Size",20)),sh=g("Shape",1),lim=g("Smal
  var SG=[];for(k=0;k<e;k++){var j=(k+1)%n,t0=Q[k].t?CUT(k,Q[k].d,false):0,t1=Q[j].t?CUT(k,Q[j].d,true):1,p0=BZ(q,k,t0),p1=BZ(q,k,t1),h=1e-3,d=0,d0=BZ(q,k,Math.min(1,t0+h)),d1=BZ(q,k,Math.max(0,t1-h)),f=(t1-t0)/3/h;if(ST(q,k)){f=0;var A0=q.v[k],B0=q.v[j],l=L[k]||1;d=Q[k].t?Q[k].d/l:0;h=Q[j].t?Q[j].d/l:0;p0=[X(A0[0],B0[0],d),X(A0[1],B0[1],d)];p1=[X(B0[0],A0[0],h),X(B0[1],A0[1],h)];}SG.push([p0,[(d0[0]-p0[0])*f,(d0[1]-p0[1])*f],[(d1[0]-p1[0])*f,(d1[1]-p1[1])*f],p1]);}
  for(k=0;k<n;k++){var pr=q.c||k>0?SG[(k+n-1)%n]:null,nx=k<e?SG[k]:null;if(!Q[k].t){V.push(q.v[k]);I.push(pr?pr[2]:[0,0]);O.push(nx?nx[1]:[0,0]);continue;}var c=q.v[k],P=pr[3],R=nx[0],u=U(c[0]-P[0],c[1]-P[1],[1,0]),v=U(c[0]-R[0],c[1]-R[1],[1,0]),d=Q[k].d,t=Q[k].t,hh=sh==1?4/3*Math.tan(t/4)*d/Math.tan(t/2):sh==3?4/3*Math.tan((Math.PI-t)/4)*d:0,m0=sh==3?U(-v[0]+u[0]*(v[0]*u[0]+v[1]*u[1]),-v[1]+u[1]*(v[0]*u[0]+v[1]*u[1]),u):u,m1=sh==3?U(-u[0]+v[0]*(v[0]*u[0]+v[1]*u[1]),-u[1]+v[1]*(v[0]*u[0]+v[1]*u[1]),v):v;V.push(P,R);I.push(pr[2],[m1[0]*hh,m1[1]*hh]);O.push([m0[0]*hh,m0[1]*hh],nx[1]);}
  return{v:V,i:I,o:O,c:q.c};}`,
+  // The path itself is cut, with the handles it needs. E.copy: which part this is.
+  Cut: SLICE + `
+function O33(g,E,q,W){var s=W(q.v[0]),a=X(0,g("Start %",0)/100,s),b=X(1,g("End %",100)/100,s),n=Math.max(1,Math.round(g("Parts",1))),gp=Math.max(0,g("Gap",0))*s,of=g("Offset %",0)/100*s,none={v:[q.v[0],q.v[0]],i:[[0,0],[0,0]],o:[[0,0],[0,0]],c:false},A,p,t;if(E.copy>=n)return none;if(b<a){t=a;a=b;b=t;}if(q.v.length<2||(n==1&&a<=0&&b>=1&&(q.c||of==0)))return E.copy?none:q;if(b-a<1e-5)return none;A=PA(q);if(A.l<0.5)return none;p=EQ(A,n,gp,a,b)[E.copy];if(p[1]-p[0]<0.01)return none;p=[p[0]+of*A.l,p[1]+of*A.l];if(!q.c&&(p[1]<=0||p[0]>=A.l))return none;return SL(A,p[0],p[1]);}`,
   // A and B: the same points in both forms, around their middles. @A@ and @B@ come with the expression.
   Morph: `
 function O26(g,E,q,W){var M=E.M,m=g("Morph %",50)/100,A,B,n,V=[],I=[],O=[],k,tn=Math.round(g("Turns",0))*6.283185307,dl=C(g("Letter Delay %",0)/100),pa,pb;if(!M||!M.a)return q;A=M.a;B=M.b;n=A.v.length/2;pa=A.p||A.c;pb=B.p||B.c;if(dl>0&&A.n!==undefined)m=C(m*(1+dl*2)-A.n*dl*2);function T(p,a){var c=Math.cos(a),s=Math.sin(a);return[p[0]*c-p[1]*s,p[0]*s+p[1]*c];}
@@ -159,7 +185,7 @@ const NOISY = new Set(['Displacer', 'Melt', 'Wind']);
 const textOf = n => POINT[n] || PIECE[n] || OUTLINE[n] || '';
 // How far apart the points of a path need to be, as a part of the area.
 const STEP = `
-function STEP(ty,g){var w=Math.max(1,g("Width",400)),h=Math.max(1,g("Height",400)),m=Math.max(w,h),d=ty==16?g("Noise Scale",150)/2.5:ty==17?m/Math.max(0.5,Math.abs(g("Waves",2)))/7:ty==18?m/Math.max(0.5,Math.abs(g("Waves",1.5)))/8:ty==10?g("Drip Size",60)/1.6:ty==4||ty==5?m/6:ty==24?m/4:ty==25?m/12:ty==2?(g("Twist Around",1)==1?Math.min(w,h)/Math.max(18,Math.abs(g("Angle",180))/8):m/Math.max(12,Math.abs(g("Angle",180))/14)):ty==1||ty==8?m/Math.max(8,Math.abs(g("Angle",90))/18):m/11;return Math.max(2,d*100/Math.max(10,g("Detail %",100)));}`;
+function STEP(ty,g){var w=Math.max(1,g("Width",400)),h=Math.max(1,g("Height",400)),m=Math.max(w,h),d=ty==16?g("Noise Scale",150)/2.5:ty==17?m/Math.max(0.5,Math.abs(g("Waves",2)))/7:ty==18?m/Math.max(0.5,Math.abs(g("Waves",1.5)))/8:ty==10?g("Drip Size",60)/1.6:ty==4||ty==5?m/6:ty==24||ty==36?m/4:ty==34?m/18:ty==35?m/16:ty==25?m/12:ty==2?(g("Twist Around",1)==1?Math.min(w,h)/Math.max(18,Math.abs(g("Angle",180))/8):m/Math.max(12,Math.abs(g("Angle",180))/14)):ty==1||ty==8?m/Math.max(8,Math.abs(g("Angle",90))/18):m/11;return Math.max(2,d*100/Math.max(10,g("Detail %",100)));}`;
 // Reads the Deformers of a layer and joins them. B: four points of a space in the world, 1000 px apart: its origin and its three axes. Everything comes and goes from that space.
 const JOINT = `
 function MAT(L,B){var a=V3(L.anchorPoint.value),d=L.anchorPoint.value.length>2,R=[],k,q;for(k=0;k<B.length;k++){q=V3(L.fromWorld(d?B[k]:[B[k][0],B[k][1]]));R.push([q[0]-a[0],q[1]-a[1],d?q[2]-a[2]:0]);}for(k=1;k<R.length;k++)R[k]=[(R[k][0]-R[0][0])/1000,(R[k][1]-R[0][1])/1000,(R[k][2]-R[0][2])/1000];return R;}
@@ -172,7 +198,7 @@ function PATHOF(L,n){try{var p=L.content(n).content("Curve").path,a=L.anchorPoin
 function LAYER(L,n){try{var q=L.effect(n)(1);return q&&q.name!==undefined&&q.index!=L.index&&q.index!=index?q:null;}catch(e){return null;}}
 // k: which one of this layer. Returns null when it does nothing now.
 function DEF(k,ty,B){var L,g,s,M,E,a,s2;try{L=effect("Deformer "+k)(1);if(L.name===undefined)return null;}catch(e){return null;}if(time<L.inPoint||time>=L.outPoint)return null;g=PAR(L);if(g("Enabled",1)==0)return null;s=g("Strength %",100)/100;if(s==0)return null;M=MAT(L,B);a=L.anchorPoint.value;
- E={t:time-L.inPoint,D:a.length>2,copy:0,F:FORM[k],M:MORF[k],down:[0,1],seat:null,path:function(n){return PATHOF(L,n);},smp:function(u,v){try{var m=L.effect("Map Layer")(1);if(!m||m.width===undefined||m.index==index||Math.abs(u)>0.5||Math.abs(v)>0.5)return[0,0,0,0];return m.sampleImage([(u+0.5)*m.width,(v+0.5)*m.height],[Math.max(0.5,m.width/200),Math.max(0.5,m.height/200)],true,time);}catch(e){return[0,0,0,0];}},
+ E={L:L,t:time-L.inPoint,D:a.length>2,copy:0,F:FORM[k],M:MORF[k],down:[0,1],seat:null,path:function(n){return PATHOF(L,n);},smp:function(u,v){try{var m=L.effect("Map Layer")(1);if(!m||m.width===undefined||m.index==index||Math.abs(u)>0.5||Math.abs(v)>0.5)return[0,0,0,0];return m.sampleImage([(u+0.5)*m.width,(v+0.5)*m.height],[Math.max(0.5,m.width/200),Math.max(0.5,m.height/200)],true,time);}catch(e){return[0,0,0,0];}},
   hits:function(){var o=[],i,q,r,A,X0,Y0;for(i=1;i<=4;i++){q=LAYER(L,"Collider "+i);if(!q)continue;try{r=q.sourceRectAtTime(time,false);}catch(e){r={left:0,top:0,width:q.width,height:q.height};}
    var mx=r.left+r.width/2,my=r.top+r.height/2,T=[[mx,my,0],[mx+r.width/2,my,0],[mx,my+r.height/2,0]].map(function(p){p=q.toWorld(q.anchorPoint.value.length>2?p:[p[0],p[1]]);p=V3(L.fromWorld(a.length>2?V3(p):[p[0],p[1]]));return[p[0]-a[0],p[1]-a[1],a.length>2?p[2]-a[2]:0];});X0=[T[1][0]-T[0][0],T[1][1]-T[0][1]];Y0=[T[2][0]-T[0][0],T[2][1]-T[0][1]];A=LEN(X0)||1;var gr=1+g("Margin %",0)/100;o.push([T[0][0],T[0][1],Math.max(1,A)*gr,Math.max(1,LEN(Y0))*gr,X0[0]/A,X0[1]/A,T[0][2]]);}
    if(!o.length)o.push([0,0,Math.max(1,g("Width",400))/2,Math.max(1,g("Height",400))/2,1,0,0]);return o;}};
@@ -231,7 +257,7 @@ function BEND(q,TY,B,F,main,opt){var k,ch=[],step=1e9,D,st=q,cut=null,mid=null,n
 `, PLACED = `
 // Where a whole layer goes: its middle h in the world, how much it turns and grows.
 function SEAT(h,TY,B,D3,id){var k,D,p=h.slice(0),e=1,x=D3?[h[0]+e,h[1],h[2]]:[h[0]+e,h[1],0],y=D3?[h[0],h[1]+e,h[2]]:[h[0],h[1]+e,0],rot=[0,0,0],sc=1,turn=1,size=1;if(!D3)p=[h[0],h[1],0];
- for(k=0;k<TY.length;k++){var ty=TY[k];if(!ty||K1[ty]==3)continue;D=DEF(k+1,ty,B);if(!D)continue;D.E.solid=true;if(K1[ty]==1){var f=MOVER(D,p),a=f(p),b=f(x),c=f(y),t=D.g("Turn Layers %",100)/100,z=D.g("Scale Layers %",100)/100;if(t!=1||z!=1){b=HALF(p,x,a,b,t,z);c=HALF(p,y,a,c,t,z);}p=a;x=b;y=c;}
+ for(k=0;k<TY.length;k++){var ty=TY[k];if(!ty||K1[ty]==3)continue;D=DEF(k+1,ty,B);if(!D)continue;D.E.solid=true;if(K1[ty]==1){var f=MOVER(D,p),a=f(p),z9=D.E.size,b=f(x),c=f(y),t=D.g("Turn Layers %",100)/100,z=D.g("Scale Layers %",100)/100;if(z9!==undefined){z9=X(1,z9,z);b=[a[0]+(x[0]-p[0])*z9,a[1]+(x[1]-p[1])*z9,a[2]+(x[2]-p[2])*z9];c=[a[0]+(y[0]-p[0])*z9,a[1]+(y[1]-p[1])*z9,a[2]+(y[2]-p[2])*z9];}else if(t!=1||z!=1){b=HALF(p,x,a,b,t,z);c=HALF(p,y,a,c,t,z);}p=a;x=b;y=c;}
   else{var I=INTO(D.M),G=BACK(D.M),q=I(p),r=FNS[ty](D.g,D.E)(q,id,D.W?D.s*D.W(p):D.s),v=G(D3?[q[0]+r.o[0],q[1]+r.o[1],q[2]+r.o[2]]:PV([q[0]+r.o[0],q[1]+r.o[1],q[2]+r.o[2]],D.g,false)),d=[v[0]-p[0],v[1]-p[1],v[2]-p[2]];p=v;x=[x[0]+d[0],x[1]+d[1],x[2]+d[2]];y=[y[0]+d[0],y[1]+d[1],y[2]+d[2]];rot=[rot[0]+r.r[0],rot[1]+r.r[1],rot[2]+r.r[2]];sc*=r.k;}}
  return{p:p,x:[(x[0]-p[0])/e,(x[1]-p[1])/e,(x[2]-p[2])/e],y:[(y[0]-p[0])/e,(y[1]-p[1])/e,(y[2]-p[2])/e],r:rot,k:sc};}
 // Less turn, or less size, for one of the two directions.
@@ -258,6 +284,9 @@ var SP=@S@,q9={v:SP.points().map(function(a){return[a[0],a[1]];}),i:SP.inTangent
   // Place in x and y, and turn and size packed in the third number.
   seat2: `
 if(time>=G9("Physics Start",1e9)-0.0005)return[0,0,1];var h=hasParent?parent.toWorld(position.value):position.value,d9=[0,0,0];@O@var r9=SEAT([h[0]+d9[0],h[1]+d9[1],0],[@T@],[[0,0,0],[1000,0,0],[0,1000,0]],false,G9("Seed",index)),a9=Math.atan2(r9.x[1]-r9.y[0],r9.x[0]+r9.y[1])*57.29577951+r9.r[2],s9=Math.sqrt(Math.abs(r9.x[0]*r9.y[1]-r9.x[1]*r9.y[0]))*r9.k;function G9(n,d){try{return effect(n)(1).value;}catch(e){return d;}}return[r9.p[0]-h[0]-d9[0],r9.p[1]-h[1]-d9[1],Math.round(a9*1000)*100+Math.min(99.99,s9)];`,
+  // A flat layer that is only placed and stretches: how much along each of its sides.
+  size2: `
+function G9(n,d){try{return effect(n)(1).value;}catch(e){return d;}}if(time>=G9("Physics Start",1e9)-0.0005)return[100,100];var h=hasParent?parent.toWorld(position.value):position.value,d9=[0,0,0];@O@var r9=SEAT([h[0]+d9[0],h[1]+d9[1],0],[@T@],[[0,0,0],[1000,0,0],[0,1000,0]],false,G9("Seed",index));function LN(a){return Math.sqrt(a[0]*a[0]+a[1]*a[1])*r9.k*100;}return[Math.min(2000,LN(r9.x)),Math.min(2000,LN(r9.y))];`,
   // In 3D: place, and in another control the turn as three numbers of a quaternion, with the size in the first one.
   seat3: `
 function G9(n,d){try{return effect(n)(1).value;}catch(e){return d;}}if(time>=G9("Physics Start",1e9)-0.0005)return[0,0,0];var h=V3(hasParent?parent.toWorld(position.value):position.value),d9=[0,0,0];@O@var r9=SEAT([h[0]+d9[0],h[1]+d9[1],h[2]+d9[2]],[@T@],[[0,0,0],[1000,0,0],[0,1000,0],[0,0,1000]],true,G9("Seed",index));return[r9.p[0]-h[0]-d9[0],r9.p[1]-h[1]-d9[1],r9.p[2]-h[2]-d9[2]];`,
@@ -288,7 +317,7 @@ if(u<1e-6)u=4*d;while(s0<T){h=u/4;p2=N(PS(time-s0-2*h),p0);p4=N(PS(time-s0-u),p2
 var q=g("Amount %",100)/100;o=[x[0]*q,x[1]*q,x[2]*57.29577951*q];}}catch(e){}return o;`,
   // The guide: the edge of the area and its axis, bent as the layers will be.
   guide: `
-var T9=@T@,g9=PAR(thisLayer),W9=Math.max(1,g9("Width",400)),H9=Math.max(1,g9("Height",400)),A9=thisLayer.anchorPoint.value,D9=A9.length>2,E9={t:time-inPoint,D:D9,copy:0,seat:null,J:null,F:FORM[1],path:function(n){return PATHOF(thisLayer,n);},smp:function(){return[0.5,0.5,0.5,1];},hits:function(){return[];}},s9=g9("Enabled",1)==0?0:g9("Strength %",100)/100,f9=FNS[T9](g9,E9),c9={v:[[-W9/2,-H9/2],[W9/2,-H9/2],[W9/2,H9/2],[-W9/2,H9/2]],i:[[0,0],[0,0],[0,0],[0,0]],o:[[0,0],[0,0],[0,0],[0,0]],c:true};if(@L@)c9=g9("Axis",1)==2?{v:[[0,-H9/2],[0,H9/2]],i:[[0,0],[0,0]],o:[[0,0],[0,0]],c:false}:{v:[[-W9/2,0],[W9/2,0]],i:[[0,0],[0,0]],o:[[0,0],[0,0]],c:false};
+var T9=@T@,g9=PAR(thisLayer),W9=Math.max(1,g9("Width",400)),H9=Math.max(1,g9("Height",400)),A9=thisLayer.anchorPoint.value,D9=A9.length>2,E9={L:thisLayer,t:time-inPoint,D:D9,copy:0,seat:null,J:null,F:FORM[1],path:function(n){return PATHOF(thisLayer,n);},smp:function(){return[0.5,0.5,0.5,1];},hits:function(){return[];}},s9=g9("Enabled",1)==0?0:g9("Strength %",100)/100,f9=FNS[T9](g9,E9),c9={v:[[-W9/2,-H9/2],[W9/2,-H9/2],[W9/2,H9/2],[-W9/2,H9/2]],i:[[0,0],[0,0],[0,0],[0,0]],o:[[0,0],[0,0],[0,0],[0,0]],c:true};if(@L@)c9=g9("Axis",1)==2?{v:[[0,-H9/2],[0,H9/2]],i:[[0,0],[0,0]],o:[[0,0],[0,0]],c:false}:{v:[[-W9/2,0],[W9/2,0]],i:[[0,0],[0,0]],o:[[0,0],[0,0]],c:false};
 var z9=g9("Slide %",0)/100,x9=g9("Axis",1),d9=[x9==1?z9*W9:0,x9==2?z9*H9:0];if(z9)c9.v=c9.v.map(function(p){return[p[0]+d9[0],p[1]+d9[1]];});
 if(s9!=0)c9=WARP(c9,function(p){p=[p[0]-d9[0],p[1]-d9[1],p[2]||0];p=f9(p,s9,null);if(p[2]!=0)p=PV(p,g9,false);return[p[0]+d9[0],p[1]+d9[1],p[2]];},Math.max(W9,H9)/14,false);return createPath(c9.v,c9.i,c9.o,c9.c);`,
 };

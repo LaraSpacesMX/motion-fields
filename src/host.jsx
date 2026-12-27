@@ -71,7 +71,7 @@ var MF = (function () {
     if (cloneOf(L)) return rigClone(c, L); N = c.layers.addNull(); N.source.name = N.name = L.name + " Control"; N.threeDLayer = true; N.moveBefore(L); if (q) N.setParentWithJump(q); tf(N, "Anchor Point").setValue([50, 50, 0]); tf(N, "Position").setValue(v); L.parent = N; return N;
   }
   function target(L, make) { if (!isModel(L)) return L; if (L.parent && modelOf(L.parent)) return L.parent; return make ? rig(L) : L; }
-  function usable(L) { return (L instanceof AVLayer || L instanceof ShapeLayer || L instanceof TextLayer) && (!L.nullLayer || !!modelOf(L)) && !isField(L) && !isThread(L) && !isWeb(L) && !isTrail(L) && !isCloner(L) && !bentoPart(L) && !rigPart(L) && !isRelief(L) && !isDeformer(L); }
+  function usable(L) { return (L instanceof AVLayer || L instanceof ShapeLayer || L instanceof TextLayer) && (!L.nullLayer || !!modelOf(L)) && !isField(L) && !isThread(L) && !isGraph(L) && !isWeb(L) && !isTrail(L) && !isCloner(L) && !bentoPart(L) && !rigPart(L) && !isRelief(L) && !isDeformer(L); }
   function picked(c, make) { var o = [], i, L, S = [], seen = {}; for (i = 0; i < c.selectedLayers.length; i++) { L = c.selectedLayers[i]; if (isCloner(L)) S = S.concat(kids(L)); else S.push(L); } for (i = 0; i < S.length; i++) { L = target(S[i], make); if (!seen[L.id]) { seen[L.id] = 1; o.push(L); } } return o; }
   var checked = {};
   function expr(p, s) { if (p.expression !== s) p.expression = s; if (s && !checked[p.matchName + s.length]) { checked[p.matchName + s.length] = 1; var m = ""; try { p.valueAtTime(0, false); } catch (e) { m = e.message; } m = p.expressionError || m; if (m) fail("Expression error on " + p.name + ": " + m.substr(0, 200)); } }

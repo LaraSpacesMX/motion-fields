@@ -6,15 +6,15 @@ New here? Start with the [overview](overview.md).
 
 **Rigs:** [Dock](#the-rigs-dock) · [With everything else](#rigs-and-everything-else)
 
-**Signals:** [Envelope](#envelope) · [Earlier or later](#earlier-or-later) · [What it moves](#what-an-envelope-moves) · [Beat Grid](#beat-grid)
+**Signals:** [Envelope](#envelope) · [Earlier or later](#earlier-or-later) · [What it moves](#what-an-envelope-moves) · [Beat Grid](#beat-grid) · [Spring](#spring) · [Graph](#graph)
 
-**Cloner:** [Dock](#the-cloner-dock) · [Modes](#modes) · [Fixed and scatter](#fixed-and-scatter) · [Align](#align) · [Every clone](#changing-every-clone) · [Sources](#sources) · [Text](#text-on-each-clone) · [Time](#time) · [Fields and physics](#fields-and-physics-on-clones) · [Bake and release](#bake-and-release)
+**Cloner:** [Dock](#the-cloner-dock) · [Modes](#modes) · [Fixed and scatter](#fixed-and-scatter) · [Align](#align) · [What is seen in 3D](#what-is-seen-in-3d) · [Every clone](#changing-every-clone) · [Sources](#sources) · [Text](#text-on-each-clone) · [Time](#time) · [Fields and physics](#fields-and-physics-on-clones) · [Bake and release](#bake-and-release)
 
-**Palette, lines and presets:** [Palette](#palette) · [Web](#web) · [Trails](#trails) · [Presets](#presets)
+**Palette, lines and presets:** [Palette](#palette) · [Lines](#lines) · [Presets](#presets)
 
 **Formations and Particles:** [Formations](#formations) · [Particles](#particles) · [Flow](#flow) · [Fill](#fill)
 
-**Bento:** [Dock](#the-bento-dock) · [Your own grid](#from-your-own-grid) · [Edges](#edges) · [Circles](#circles) · [Ring](#ring-1) · [Slide](#slide) · [Focus and grow](#focus-and-grow) · [Content](#content) · [Values](#values-for-other-properties)
+**Bento:** [Dock](#the-bento-dock) · [Your own grid](#from-your-own-grid) · [Edges](#edges) · [Circles](#circles) · [Ring](#ring-1) · [Slide](#slide) · [Focus and grow](#focus-and-grow) · [Content](#content) · [As lines](#as-lines) · [Values](#values-for-other-properties)
 
 **Deform:** [Dock](#the-deform-dock) · [Each layer](#what-it-does-to-each-layer) · [The Deformers](#the-deformers) · [Bake and cache](#bake-and-cache) · [3D](#deformers-in-3d)
 
@@ -452,6 +452,37 @@ Select keys and click **Snap keys** to move them to the closest bar, beat, or pa
 
 Select a Cloner to set its **Delay** and its **Time Offset** in beats. 0 goes back to frames.
 
+## Spring
+
+![It settles on the beat](img/122.gif)
+
+Select two or more keys and click **Spring keys**. The value goes past, comes back and settles, with one key at every peak, so you can edit the result by hand.
+
+| Control | What it does |
+|---|---|
+| Turns | How many times it changes direction before it stops |
+| Size | How far past the end it goes the first time |
+| It stops | At the next key, or on the beat: some beats later, exactly on the Beat Grid |
+
+## Graph
+
+![A drawn curve that moves anything](img/121.gif)
+
+A Graph is a curve on a guide layer. Many layers read it at the same time, each one at its own place, so one drawing moves all of them. Edit the curve with the Pen tool.
+
+1. In **Signals**, choose a curve: Hill, Rise, Fall, Valley or Wave.
+2. Click the names of one or more properties in the timeline and click them in **Link**. **Size**, **Height**, **Place**, **Turn** and **Opacity** link the selected layers without going to the timeline.
+3. How much each one moves is a control on the layer, such as **Graph - Scale**.
+
+| It reads | Where each layer looks at the curve |
+|---|---|
+| Where each layer is | Its place over the curve, from left to right |
+| The order of the layers | The first one at the start, the last one at the end |
+| The time | All of them at the same point, which goes through the curve in **Length** seconds |
+| Its Position % | All of them at the point you choose. One key moves everything |
+
+**From** and **To** are the values at the bottom and at the top. **Shift** slides the curve, and **Loop** repeats it. With a text selected, **Letters** gives each letter its own size, and the text makes room for them. A Cloner can take the [sizes of its clones](#sizes-from-a-graph) from a Graph.
+
 # Cloner
 
 A Cloner repeats layers in a pattern. The clones are real layers, parented to a guide layer with all the controls. They follow it live: change a control or keyframe it, and the whole arrangement moves.
@@ -473,6 +504,8 @@ A Cloner repeats layers in a pattern. The clones are real layers, parented to a 
 | Show clones in timeline | Turns the timeline switch for shy layers on or off |
 | Bake, Release, Remove | See [Bake and release](#bake-and-release) |
 | Clone this Cloner | Makes a new Cloner that repeats this one |
+
+With nothing selected, **Or start with** makes a Circle, a Square, a Triangle or a Cube to clone.
 
 An expression cannot create layers. Below the number of clones that already exist, Count is live and can be keyframed. Above it, the panel shows how many are missing: click **Update**. If Count has keys, Update makes enough clones for the highest one.
 
@@ -533,11 +566,15 @@ Edit the curve with the Pen tool, inside the Cloner. Or select the Cloner togeth
 
 | Control | What it does |
 |---|---|
-| Distribute | Count spreads them evenly. Distance places one every so many pixels. Path Points uses the points of the path |
+| Distribute | Count spreads them evenly. Distance places one every so many pixels. Path Points uses the points of the path. Touching gives them the size to fill the path without a space between them |
 | Start %, End % | Part of the path to use |
 | Offset % | Moves the clones along the path |
 | Loop | Clones that leave one end come back through the other |
 | Path Spread | Moves clones away from the path at random |
+
+![Every clone touches the next one](img/115.gif)
+
+**Always touching** counts every clone as a circle. Change its size with Random Scale %, Step Scale % or a Graph, and the others make room: each one touches the next, from the start to the end of the path, also in the corners.
 
 ### Shape
 
@@ -601,8 +638,39 @@ It runs when you click it, not live, and stays as an offset in the Position of e
 | Along | The direction of the line, circle or path |
 | Outward, Inward | Away from the center, or toward it |
 | Target | The layer chosen in Target Layer |
+| Camera | 3D only. The camera, always |
 
 **Align Angle** is added to it. In 3D, **Align Axis** chooses which side of the layer points there: its Front, its Top or its Side.
+
+## What is seen in 3D
+
+![Only the clones in front](img/117.gif)
+
+A Primitive has a front and a back. **Of the volume** shows All, only the **Front**, a **Faint back** or only the **Back**. In Effect Controls they are **Front Opacity %** and **Back Opacity %**. For a grid of points over a donut, use a Torus with Distribute on Rows, and join its clones with Lines.
+
+![One layer in front, another one behind](img/118.gif)
+
+A flat layer has two sides. These buttons work on the clones of the Cloner, or on the selected 3D layers.
+
+| Sides | What it does |
+|---|---|
+| Both sides | The same layer from the front and from behind |
+| Front, Back | It is only seen from that side |
+| Another back | A second layer appears when the first one turns around. Select the front, and then the back. With a Cloner, select the Cloner and the layer for the back |
+
+**Look at** makes 3D layers face the **Camera**, or **A layer**: the last one you selected. They keep looking at it while it moves. **Nothing** gives them their own angle back.
+
+![3D layers that look at another one](img/119.gif)
+
+**Cut by** hides the clones on one side of a plane: X, Y or Z, at the distance you choose. **The other side** shows the other half.
+
+### Sizes from a Graph
+
+![The curve gives the sizes](img/116.gif)
+
+Select a [Graph](#graph) together with the Cloner and click **From a Graph**. The curve gives the size of every clone, from the first to the last. **Size Graph %** is how much.
+
+A Cloner made before 2.1 shows **Add the controls of 2.1**. It keeps its values.
 
 ## Changing every clone
 
@@ -682,7 +750,7 @@ The sphere, cube, plane, cylinder, cone and torus of After Effects can be source
 
 # Palette, lines and presets
 
-Each one is a dock. Palette, Web and Trails also work on ordinary layers.
+Each one is a dock. Palette and Lines also work on ordinary layers.
 
 ![The Palette dock](img/panel-palette.png)
 
@@ -715,13 +783,55 @@ Every color, amount and **Shift** is a control of the null, ready for keys. Shif
 
 **Save** keeps a palette as a file. **Own colors** gives the layers their own colors back.
 
-## Web
+## Lines
+
+![The Lines dock](img/panel-lines.png)
+
+One dock for everything that draws a new line: behind a layer, out of a layer, between layers, or between two paths. The result is one shape layer that follows live, also with Fields and physics.
+
+### Follow a layer
+
+![Everything leaves a mark](img/82.gif)
+
+Select layers or a Cloner and click one of these. With a line selected and no layers, they change its kind.
+
+| Kind | What it draws |
+|---|---|
+| Trail | The path that the layer leaves behind |
+| Flag | A line held by the layer. Each part arrives a little later than the one before |
+| Chain | A line that curls with the rotation of the layer, like a tail or a whip |
+| Ribbon | A band that turns with the layer and gets wider with its Scale |
+
+![Lines that arrive late](img/112.gif)
+
+**A layer for each one** gives every line its own color and stroke. Width, color, dashes and taper are in the Stroke of the layer, and you can add Trim Paths. A Ribbon uses its Fill.
+
+| Of a Trail | What it does |
+|---|---|
+| Length | In frames, or in beats when there is a Beat Grid |
+| Whole path | Keeps everything since the start |
+| Offset | The trail ends some frames before the layer |
+| Smooth, A point every | Softness, and how exact it is |
+
+| Of a Flag, a Chain or a Ribbon | What it does |
+|---|---|
+| Length | In pixels |
+| Delay | How many frames later the far end arrives |
+| Direction | Where the line goes. In a Chain and a Ribbon it is added to the rotation of the layer |
+| Lines, Spread | Up to 60 lines from each layer, and the angle between the first and the last. 360 goes all around |
+| Width | Of a Ribbon. It is multiplied by the size of the layer |
+
+![It turns and changes size with the layer](img/113.gif)
+
+![Draw it with a move, follow it with clones](img/83.gif)
+
+**Keep as path** turns the line of this moment into a fixed path, on another layer. To put clones on it, select it with a Path Cloner and click **Use selected path**.
+
+### Join layers
 
 ![Points that find each other](img/80.gif)
 
-Lines between clones, or between any layers. They follow live, also with Fields and physics.
-
-Select a Cloner, or two or more layers, and choose how to join them:
+This is a Web. Select a Cloner, or two or more layers, and choose how to join them:
 
 | Type | What it joins |
 |---|---|
@@ -741,21 +851,22 @@ Select a Cloner, or two or more layers, and choose how to join them:
 | Reveal | Draws the lines. With **One by one**, each line waits for the one before |
 | Point size | A dot on each clone |
 
-A Web is one shape layer. Its color is an ordinary fill, so a Palette can color it too.
+Its color is an ordinary fill, so a Palette can color it too.
 
-It takes longer with more clones. If previews are slow, click **Bake**: it writes the path on every frame of the work area. **Back to live** undoes it.
+### Between two paths
 
-## Trails
+![One line between two paths](img/114.gif)
 
-![Everything leaves a mark](img/82.gif)
+**Zigzag** goes from one path to the other and back. Select two layers with a path, and it follows them. With nothing selected, it comes with two paths of its own, in Contents.
 
-The path that a layer leaves behind, as an ordinary stroke. Select layers or a Cloner and click **Make trail**. **A layer for each one** gives every trail its own color and stroke.
+| Control | What it does |
+|---|---|
+| Turns | How many times it goes across |
+| Roundness | From points at 0 to waves at 100 |
+| Start, End | The part of both paths that it takes |
+| Reveal from, Reveal to | Draws the line |
 
-**Length** is in frames, or in beats when there is a Beat Grid. **Whole path** keeps everything since the start. Width, color, dashes and taper are in the Stroke of the layer, and you can add Trim Paths.
-
-![Draw it with a move, follow it with clones](img/83.gif)
-
-**Keep as path** turns the trail of this moment into a fixed path, on another layer. To put clones on it, select it with a Path Cloner and click **Use selected path**.
+Lines take longer with more clones. If previews are slow, click **Bake**: it writes the path on every frame of the work area. **Back to live** undoes it.
 
 ## Presets
 
@@ -766,7 +877,7 @@ A preset is a whole arrangement, ready for other layers. 16 come with the panel.
 - **To use one**, select your layers and click it. Your layers are scaled to fit the arrangement. Turn on **Layers keep their size** to leave them as they are.
 - **To save one**, select a Cloner, write a name and click **Save**. The picture is the current frame.
 
-It keeps the controls and keys of the Cloner, and also its Fields, Palette, Envelopes, rigs, Webs and trails. If the clones had physics, it keeps the settings, and you simulate again in the Physics dock.
+It keeps the controls and keys of the Cloner, and also its Fields, Palette, Envelopes, rigs, Webs and Trails. If the clones had physics, it keeps the settings, and you simulate again in the Physics dock.
 
 Sizes adapt to the composition. In a grid, the numbers of rows and columns change with the format.
 
@@ -818,7 +929,7 @@ Clones keep their size, and the space between them is the same on the lines and 
 
 Click **Update** after a big change in a form, to spread the clones again. A path that gets or loses points needs it too. Texts, ellipses, rectangles and stars are read once: they can move and turn, but if their form changes, click **Update**. Convert them to Bezier paths to animate their form.
 
-A Formation is also a Cloner. Fields, Palettes, Webs, Trails, Bake and Release work as with any other. Saved as a preset, it keeps the poses as they are at that moment, without their animation. A Formation with a picture as a pose cannot be saved as a preset.
+A Formation is also a Cloner. Fields, Palettes, Lines, Bake and Release work as with any other. Saved as a preset, it keeps the poses as they are at that moment, without their animation. A Formation with a picture as a pose cannot be saved as a preset.
 
 # Particles
 
@@ -1005,6 +1116,20 @@ Three controls of the Bento move the picture in all the cells at once: **Picture
 
 Content needs After Effects 2023 or later. Masks are not considered when measuring a layer.
 
+## As lines
+
+![A Bento as lines](img/120.gif)
+
+**Show as Lines** draws the layout in a single shape layer: its lines, and a circle where they meet. The cells hide. **Both** keeps them. The lines go in the middle of the gaps and follow the edges, the slides, Focus and the Fields. It works in a Rectangle and in a Ring. With Circles, it draws their outlines.
+
+| Control | What it does |
+|---|---|
+| Line | Width of the lines |
+| Circles | Size of the circles. 0 for none |
+| Draw % | How much of every line is drawn |
+
+Their colors are the Stroke and the Fill of the layer.
+
 ## Values for other properties
 
 Each cell writes its real place and size in Effect Controls, in **Place** and **Size**: width, height and area as a percentage of the whole. Use the pick whip to drive anything with them. For the angle of the diagonal:
@@ -1075,6 +1200,7 @@ A Deformer bends the layers inside its area: text, shapes, pictures, clones. It 
 | Spherify | Disc, Outline, Lens or Dome |
 | Wrap | Goes around a ring, or around a cylinder that hides its back |
 | Melt | Falls, spreads on the floor and drips |
+| Window | Everything stays inside a frame with round corners. What gets close to the edge gets smaller, and nothing is cut. For large grids of clones |
 
 ### Points and paths
 
@@ -1086,6 +1212,8 @@ A Deformer bends the layers inside its area: text, shapes, pictures, clones. It 
 | Spline | Follows what one curve does near it |
 | Spline Rail | Fits between two curves |
 | Shrink Wrap | Sticks to a path |
+
+On a tight curve, the letters of Spline Wrap make room for each other: they get a little smaller where the path turns toward them.
 
 Use **Path from layer** to take the path of a selected layer or of its first mask, or edit the one it comes with.
 
@@ -1120,6 +1248,8 @@ Cut chooses the pieces: Shards, Blocks, Strips, Triangles, Glass or Whole, which
 | Deformer | What it does |
 |---|---|
 | Jiggle | Wobbles after every move of the layer, live. A low Damping % makes it last longer, up to ten seconds. Hold keeps one side still. **Update wobble** appears when it was made before 2.0.1 |
+| Flag | Each part arrives a little later than the one before when the layer moves or turns. **Delay** is in frames |
+| Stretch by Speed | Longer and thinner in the direction it moves, without keys on the form. **Limit %** is how much at most, and **Lean %** how much it tilts. **Point Forward** turns clones to where they go |
 | Collision | Pushes the outline away, with its own area or with up to four layers. With Force % under 0 it pulls it in, like gravity |
 
 ### Lines
@@ -1128,6 +1258,7 @@ For strokes. They work on shapes and text.
 
 | Deformer | What it does |
 |---|---|
+| Cut | Takes a part of any path, exactly, and divides it: **Start %**, **End %**, **Offset %**, **Parts** and **Gap**. After changing Parts, click **Update count** |
 | Break | Cuts a line in equal parts |
 | Dash | Dashes and dots that fit the line and can run |
 | Pulse | Light runs along the line |

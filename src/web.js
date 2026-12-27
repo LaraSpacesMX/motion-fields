@@ -1,3 +1,4 @@
+import { SLICE, WAYS } from './paths.js';
 // Web: lines between clones, or between any layers. Trail: the path a layer has drawn. Both are one path on a shape layer, worked out live.
 // The same text runs in the expressions and in the tests.
 export const WEBS = ['Near', 'Nearest', 'Sequence', 'Origin'];
@@ -69,4 +70,24 @@ var T=thisLayer,f=thisComp.frameDuration,L=null,P=[],i,M,t0,ln;try{L=effect("Lay
 if(L){t0=Math.max(L.inPoint,0);ln=N(T,"Whole Path",0)==1?1e6:Math.max(0,N(T,"Length",30))*f;if(N(T,"Length in Beats",0)>0&&ln<1e6){var B=120;try{B=effect("Beat Grid")(1).effect("BPM")(1).value;}catch(e){}ln=N(T,"Length in Beats",0)*60/B;}
 M=MOMENTS(Math.min(time-N(T,"Offset",0)*f,L.outPoint),t0,ln,Math.max(0.25,N(T,"Detail",2)),f,ln>=1e6?300:120);for(i=0;i<M.length;i++)P.push(SPOT(L,M[i]));}
 P=CURVE(P,Math.max(0,N(T,"Smooth %",100)/100));createPath(P[0],P[1],P[2],false);`;
-export const WEB = { web: webExpr, trail: trailExpr, types: WEBS };
+// ---------- A line that follows a layer in other ways ----------
+export const LINES_OF = ['Trail', 'Flag', 'Chain', 'Ribbon'];
+// p(t): place, turn and size of the layer at a moment. o: {kind, reach, delay in seconds, dir, n points, stay, wide}. Points from the far end to the layer. A Ribbon is a closed form.
+const THREAD = `
+function THREAD(p,now,o){var n=o.n,P=[],W=[],k,q,a=0,x=0,y=0,z,s0=p(now),r=o.dir*Math.PI/180,b=0,l,A=[];for(k=0;k<=n;k++){q=p(now-o.delay*k/n);a=r+(o.kind==2?0:q[2]);if(k){z=(a+b)/2;if(Math.abs(a-b)>Math.PI)z+=Math.PI;x+=Math.cos(z)*o.reach/n;y+=Math.sin(z)*o.reach/n;}b=a;l=o.stay?s0:q;P.push([l[0]+x,l[1]+y]);W.push(q[3]);}
+ if(o.kind!=4)return CURVE(P.reverse(),1).concat([false]);
+ for(k=0;k<=n;k++){a=P[Math.max(0,k-1)];b=P[Math.min(n,k+1)];x=b[0]-a[0];y=b[1]-a[1];l=Math.sqrt(x*x+y*y)||1;A.push([-y/l*o.wide/2*W[k],x/l*o.wide/2*W[k]]);}
+ var L=CURVE(P.map(function(p,k){return[p[0]+A[k][0],p[1]+A[k][1]];}),1),R=CURVE(P.map(function(p,k){return[p[0]-A[k][0],p[1]-A[k][1]];}).reverse(),1);return[L[0].concat(R[0]),L[1].concat(R[1]),L[2].concat(R[2]),true];}`;
+export const makeThread = () => new Function(CURVE + THREAD + '\nreturn{THREAD:THREAD};')();
+// @N@: number of the layer. @J@: which of its lines, from 0.
+export const threadExpr = '// Motion Fields Line\n' + SPOT + CURVE + THREAD + `
+var T=thisLayer,f=thisComp.frameDuration,L=null,P=[],i,M,t0,ln,kd=Math.round(N(T,"Kind",1)),tn=Math.min(time-N(T,"Offset",0)*f),nl=Math.max(1,Math.round(N(T,"Lines",1))),sp=N(T,"Spread",60);try{L=effect("Layer @N@")(1);if(L.name===undefined||L.index==index)L=null;}catch(e){L=null;}
+if(L&&@J@<nl){tn=Math.min(tn,L.outPoint);if(kd==1){if(@J@==0){t0=Math.max(L.inPoint,0);ln=N(T,"Whole Path",0)==1?1e6:Math.max(0,N(T,"Length",30))*f;if(N(T,"Length in Beats",0)>0&&ln<1e6){var B=120;try{B=effect("Beat Grid")(1).effect("BPM")(1).value;}catch(e){}ln=N(T,"Length in Beats",0)*60/B;}
+M=MOMENTS(tn,t0,ln,Math.max(0.25,N(T,"Detail",2)),f,ln>=1e6?300:120);for(i=0;i<M.length;i++)P.push(SPOT(L,M[i]));}P=CURVE(P,Math.max(0,N(T,"Smooth %",100)/100)).concat([false]);}
+else{var dl=Math.max(0,N(T,"Delay",14))*f,an=nl<2?0:Math.abs(sp)>=360?360*@J@/nl:sp*(@J@/(nl-1)-0.5),c0=kd==2&&N(T,"Follow Turn",0)!=1;P=THREAD(function(t){var p=SPOT(L,t),a,u,v;if(c0)return[p[0],p[1],0,1];a=L.anchorPoint.valueAtTime(t);u=L.toComp(a,t);v=L.toComp(a.length>2?[a[0]+100,a[1],a[2]]:[a[0]+100,a[1]],t);u=[v[0]-u[0],v[1]-u[1]];return[p[0],p[1],Math.atan2(u[1],u[0]),Math.sqrt(u[0]*u[0]+u[1]*u[1])/100];},tn,{kind:kd,reach:N(T,"Reach",400),delay:dl,dir:N(T,"Direction",0)+an,n:Math.max(6,Math.min(48,Math.round(dl/f/Math.max(0.25,N(T,"Detail",2))*2))),stay:N(T,"Follow Position",1)!=1,wide:N(T,"Ribbon Width",60)});}}
+else P=CURVE([],1).concat([false]);createPath(P[0],P[1],P[2],P[3]);`;
+// A line that goes from one path to the other and back.
+export const betweenExpr = '// Motion Fields Between\n' + SLICE + WAYS + `
+function Q(n){var p=content(n).content("Curve").path,f=function(a){return[a[0],a[1]];};return{v:p.points().map(f),i:p.inTangents().map(f),o:p.outTangents().map(f),c:p.isClosed()};}function N(n,d){try{return effect(n)(1).value;}catch(e){return d;}}
+var A=PA(Q("Path")),B=PA(Q("Second Path")),z=RL(A,B,Math.max(1,Math.min(200,Math.round(N("Turns",10)))),N("Start %",0)/100,N("End %",100)/100,N("Roundness %",50)/100),a=N("Reveal Start %",0)/100,b=N("Reveal %",100)/100,Z;if(a>0||b<1){Z=PA(z);z=SL(Z,Math.max(0,Math.min(1,a))*Z.l,Math.max(0,Math.min(1,b))*Z.l);}createPath(z.v,z.i,z.o,false);`;
+export const WEB = { thread: threadExpr, between: betweenExpr, kinds: LINES_OF, web: webExpr, trail: trailExpr, types: WEBS };

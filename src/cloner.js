@@ -1,9 +1,10 @@
 // Live Cloner. Every clone is parented to its Cloner layer and works out its own place from the Cloner's controls.
 // The same code runs in expressions, in the guide points and in the tests.
 import { emitExpr, prune, needExpr, guideExpr as emitGuide, EMIT, FROM as EFROM, AIM as EAIM, ON as EON, WAYS } from './emitter.js';
+import { SLICE, WAYS as PWAYS } from './paths.js'; import { graphText, graphRead } from './graph.js'; import { swift } from './swift.js';
 import { LAY as FLAY, ENV as FENV, SIZE as FSIZE, FROM, lean } from './formation.js';
 export const MODES = ['Linear', 'Radial', 'Grid', 'Honeycomb', 'Path', 'Shape', 'Primitive', 'Matrix', 'Formation', 'Emitter'];
-export const ALIGN = ['None', 'Along', 'Outward', 'Inward', 'Target'];
+export const ALIGN = ['None', 'Along', 'Outward', 'Inward', 'Target', 'Camera'];
 export const PRIMITIVES = ['Sphere', 'Cube', 'Cylinder', 'Cone', 'Torus', 'Plane'];
 export const SPREAD = ['Surface', 'Volume', 'Rows', 'Edges'];
 const BASE = `
@@ -37,7 +38,8 @@ function LAY(i,g,s,sd,ev){var G=GR(g),x=G.n[0],y=G.n[1],c=[i%x,Math.floor(i/x)%y
  var l=Math.sqrt(p[0]*p[0]+p[1]*p[1]+p[2]*p[2])||1;return[p[0],p[1],p[2],1,0,0,p[0]/l,l==1&&p[0]==0&&p[1]==0?-1:p[1]/l,p[2]/l];}`,
   Path: `
 function LAY(i,g,s,sd,ev,E){var n=NUM(g),m=g("Distribute"),u,p,t,A=g("Start %")/100,B=g("End %")/100,c=E.closed(),o=g("Offset %")/100;
- if(m==3&&s==0){p=E.vertex(i);if(!p)return[0,0,0,1,0,0,0,-1,0];t=[p[2],p[3]];p=[p[0],p[1]];}
+ if(m==4){p=E.touch(i)||[0,0,1,0];t=[p[2],p[3]];p=[p[0],p[1]];}
+ else if(m==3&&s==0){p=E.vertex(i);if(!p)return[0,0,0,1,0,0,0,-1,0];t=[p[2],p[3]];p=[p[0],p[1]];}
  else{u=m==2?A+i*g("Distance")/Math.max(1,g("Path Length")):A+(B-A)*i/(c&&Math.abs(B-A-1)<1e-6?n:Math.max(1,n-1));if(s>0)u=X(u,X(A,B,U(i,0,2,sd,ev)),s);u+=o;u=g("Loop")==1?(u>=0&&u<=1?u:FR(u)):C1(u);p=E.point(u);t=[1,0];if(E.dir||g("Path Spread")!=0)t=E.tangent(u);}
  var w=g("Path Spread");if(w!=0){w*=U(i,1,2,sd,ev)*2-1;p=[p[0]+t[1]*w,p[1]-t[0]*w];}return[p[0],p[1],0,t[0],t[1],0,t[1],-t[0],0];}`,
   Shape: `
@@ -87,7 +89,7 @@ function ON(i,g,s){if(i>=NUM(g))return false;var f=g("Form"),q=1-C1(g("Fill %")/
  for(k=0;k<3;k++){r[k]=G.n[k]>1?Math.abs(c[k]-(G.n[k]-1)/2)/((G.n[k]-1)/2):0;if(G.n[k]>1)m=Math.max(m,2/(G.n[k]-1));}
  if(f==1){e=Math.max(r[0],r[1],r[2]);m=0;}else{var P=CELL(G,c),h=[];for(k=0;k<3;k++)h[k]=G.n[k]>1?Math.abs(P[k])/Math.max(0.001,Math.abs(G.d[k])*((G.n[k]-1)/2+0.2)):0;if(f==2)e=Math.sqrt(h[0]*h[0]+h[1]*h[1]+h[2]*h[2]);else e=Math.max(Math.sqrt(h[0]*h[0]+h[2]*h[2]),h[1]);if(e>1.0001)return false;}
  return q==0||e>=Math.min(q,1-m*0.72)-1e-6;}`,
-  Path: 'function ON(i,g,s){if(i>=NUM(g))return false;if(g("Loop")==1||g("Distribute")==3)return true;var n=NUM(g),A=g("Start %")/100,B=g("End %")/100,u=(g("Distribute")==2?A+i*g("Distance")/Math.max(1,g("Path Length")):A+(B-A)*i/Math.max(1,n-1))+g("Offset %")/100;return u>=-1e-6&&u<=1.000001;}',
+  Path: 'function ON(i,g,s){if(i>=NUM(g))return false;if(g("Loop")==1||g("Distribute")>2)return true;var n=NUM(g),A=g("Start %")/100,B=g("End %")/100,u=(g("Distribute")==2?A+i*g("Distance")/Math.max(1,g("Path Length")):A+(B-A)*i/Math.max(1,n-1))+g("Offset %")/100;return u>=-1e-6&&u<=1.000001;}',
   Count: 'function ON(i,g,s){return i<NUM(g);}',
 };
 INSIDE.Honeycomb = INSIDE.Grid;
@@ -105,9 +107,9 @@ function AIM(d,ax,pl){var x,y,z;d=NZ(d);if(!d)return[0,0,0];
 // ---------- Expressions ----------
 // @I@ number of the clone, @B@ position of the source when it was cloned, @Q@ precomputed places for Shape mode.
 const GET = 'var C=parent,I=@I@;function g(n){try{return C.effect(n)(1).value;}catch(e){return DEF[n]===undefined?0:DEF[n];}}';
-const DEF = '\nvar DEF={"Count Z":1,"Form":1,"Fill %":100,"Plane":1,"Step Scale %":100,"Step Opacity %":100,"Clone Scale %":100,"Align":1,"Align Axis":1,"End Radius %":100,"Rings":1};';
+const DEF = '\nvar DEF={"Count Z":1,"Form":1,"Fill %":100,"Plane":1,"Step Scale %":100,"Step Opacity %":100,"Clone Scale %":100,"Align":1,"Align Axis":1,"End Radius %":100,"Rings":1,"Front Opacity %":100,"Back Opacity %":100};';
 const ENV = {
-  Path: '\nvar PP=C.content("Path").content("Curve").path,E={dir:@T@,closed:function(){return PP.isClosed();},point:function(u){return PP.pointOnPath(u);},tangent:function(u){return PP.tangentOnPath(u);},vertex:function(i){var v=PP.points(),n=v.length,c=PP.isClosed(),a,b,l;if(i>=n)return null;a=v[i>0?i-1:c?n-1:0];b=v[i<n-1?i+1:c?0:n-1];l=Math.sqrt((b[0]-a[0])*(b[0]-a[0])+(b[1]-a[1])*(b[1]-a[1]))||1;return[v[i][0],v[i][1],(b[0]-a[0])/l,(b[1]-a[1])/l];}};',
+  Path: '\nvar PP=C.content("Path").content("Curve").path,E={dir:@T@,closed:function(){return PP.isClosed();},point:function(u){return PP.pointOnPath(u);},tangent:function(u){return PP.tangentOnPath(u);},vertex:function(i){var v=PP.points(),n=v.length,c=PP.isClosed(),a,b,l;if(i>=n)return null;a=v[i>0?i-1:c?n-1:0];b=v[i<n-1?i+1:c?0:n-1];l=Math.sqrt((b[0]-a[0])*(b[0]-a[0])+(b[1]-a[1])*(b[1]-a[1]))||1;return[v[i][0],v[i][1],(b[0]-a[0])/l,(b[1]-a[1])/l];},touch:function(i){var p=C.content("Sizes").content("Curve").path,a=p.points()[i+1],b=p.outTangents()[i+1];return a?[a[0],a[1],b[0],b[1]]:null;}};',
   Shape: '\nvar E={spot:function(){return @Q@;}};',
   Formation: FENV,
 };
@@ -118,6 +120,8 @@ const place = (m, src, three) => m !== 'Matrix' ? lay(m) + (ENV[m] || '\nvar E=n
   : lay(src) + via + (ENV[src] || '\nvar E=null;').replace(/PP=C\./, 'PP=MX.') + `function PLACE(i){if(!MX)return[0,0,0,1,0,0,0,-1,0];var s=C1(g0("Scatter %")/100),q=LAY(i,g0,s,g0("Seed"),C1(g0("Scatter Evenness %")/100),E),d=g0("Step Position"),r=g0("Random Position"),sd=g0("Seed"),k;for(k=0;k<3;k++){${src === 'Linear' ? '' : 'q[k]+=i*d[k];'}q[k]+=r[k]*(H(i,sd+41+k)*2-1);}
 function W(v){var D=MX.anchorPoint.value.length>2,w=MX.toWorld(D?v:[v[0],v[1]]);w=C.fromWorld(C.anchorPoint.value.length>2?[w[0],w[1],w.length>2?w[2]:0]:[w[0],w[1]]);return[w[0],w[1],w.length>2?w[2]:0];}
 var p=W([q[0],q[1],q[2]]),a=W([q[0]+q[3],q[1]+q[4],q[2]+q[5]]),b=W([q[0]+q[6],q[1]+q[7],q[2]+q[8]]);return[p[0],p[1],p[2],a[0]-p[0],a[1]-p[1],a[2]-p[2],b[0]-p[0],b[1]-p[1],b[2]-p[2]];}`;
+// Where the eye is, in the space of the Cloner. Without a camera After Effects looks from where a 50 mm one would be.
+const EYE = '\nfunction EYE(){var p;try{p=thisComp.activeCamera.toWorld([0,0,0]);}catch(e){p=[thisComp.width/2,thisComp.height/2,-thisComp.width*50/36];}return C.fromWorld(p);}';
 const STEP = m => m === 'Linear' || m === 'Formation' ? '' : 'd=g("Step Position");for(k=0;k<3;k++)q[k]+=I*d[k];';
 // Delay: every clone reads the controls, the path and the place of the Cloner as they were a few frames before the previous one.
 const late = s => s.replace(/return (C|MX)\.effect\(n\)\(1\)\.value;/g, 'var e=$1.effect(n)(1);return TT===null?e.value:e.valueAtTime(TT);').replace(DEF, DEF + 'var TT=null,DL=g("Delay");if(DL!=0)TT=time-I*DL*thisComp.frameDuration;')
@@ -132,12 +136,15 @@ export function cloneExpr(mode, src, three, meta) {
   // 2D: one angle. The direction is worked out only when Align needs it.
   const turn = `\nvar A=g("Align"),r=0,q,T,w,p;if(A>1){q=PLACE(I);if(A==2)r=Math.atan2(q[4],q[3]);else if(A<5)r=Math.atan2(q[7],q[6])+(A==3?1.5707963:-1.5707963);else{try{T=C.effect("Target Layer")(1);w=T.toWorld(T.anchorPoint.value);w=C.fromWorld([w[0],w[1]]);p=position.value;r=Math.atan2(w[1]-p[1],w[0]-p[0]);}catch(e){r=0;}}r=r*57.29577951+g("Align Angle");}`;
   const spin = (ax, k) => `g("Clone Rotation${ax}")+I*g("Step Rotation${ax}")+${RND('Random Rotation' + ax, k)}`;
-  const orient = `\nvar A=g("Align"),q,T,w,p,d,ax;if(A<2)return value;ax=g("Align Axis");q=PLACE(I);if(A==2)d=[q[3],q[4],q[5]];else if(A<5)d=A==3?[q[6],q[7],q[8]]:[-q[6],-q[7],-q[8]];else{try{T=C.effect("Target Layer")(1);w=T.toWorld(T.anchorPoint.value);w=C.fromWorld([w[0],w[1],w.length>2?w[2]:0]);p=position.value;d=[w[0]-p[0],w[1]-p[1],w[2]-p[2]];}catch(e){return value;}}`;
+  const orient = EYE + `\nvar A=g("Align"),q,T,w,p,d,ax;if(A<2)return value;ax=g("Align Axis");if(A==6){w=EYE();p=position.value;return AIM([w[0]-p[0],w[1]-p[1],w[2]-p[2]],1,true);}q=PLACE(I);if(A==2)d=[q[3],q[4],q[5]];else if(A<5)d=A==3?[q[6],q[7],q[8]]:[-q[6],-q[7],-q[8]];else{try{T=C.effect("Target Layer")(1);w=T.toWorld(T.anchorPoint.value);w=C.fromWorld([w[0],w[1],w.length>2?w[2]:0]);p=position.value;d=[w[0]-p[0],w[1]-p[1],w[2]-p[2]];}catch(e){return value;}}`;
+  const cut = `var a=g("Cut Axis"),z;if(a>1){z=position.value[a-2]-g("Cut At");if((z>0)!=(g("Cut Other Side")==1))return 0;}`;
+  const face = three && m === 'Primitive' ? `var f=g("Front Opacity %"),b=g("Back Opacity %"),n,e;if(f!=100||b!=100){n=PLACE(I);e=EYE();k*=((e[0]-n[0])*n[6]+(e[1]-n[1])*n[7]+(e[2]-n[2])*n[8]>0?f:b)/100;}` : '';
+  const sized = m === 'Path' || m === 'Linear' || m === 'Radial' || m === 'Grid' || m === 'Honeycomb' || m === 'Shape' || m === 'Primitive' ? `if(g("Size Graph %")!=0${mode === 'Path' ? '||g("Distribute")==4' : ''}){j=C.content("Sizes").content("Curve").path.inTangents()[I+1];k*=j?j[0]/1000:0;}` : '';
   const TURNS = m === 'Formation' ? 'if(g("Turns")!=0)r+=PLACE(I)[9];' : '';
   const X = {
     position: wrap(P.replace('@T@', mode === 'Matrix' ? 'g("Align")>1' : 'false') + pos + `if(TT!==null)q=C.fromWorld(C.toWorld(${three ? 'q.slice(0,3)' : '[q[0],q[1]]'},TT));` + (three ? 'return[q[0]+value[0]-b[0],q[1]+value[1]-b[1],q[2]+(value.length>2?value[2]:0)-b[2]];' : 'return[q[0]+value[0]-b[0],q[1]+value[1]-b[1]];')),
-    scale: wrap(G + (m === 'Formation' ? place(mode, src, three).replace('@T@', 'false') : BASE) + `\nvar k=g("Clone Scale %")/100,s=g("Step Scale %"),r=g("Random Scale %"),j;if(s!=100)k*=Math.pow(Math.max(0,s)/100,I);if(r!=0)k*=Math.max(0,1+r/100*(H(I,g("Seed")+53)*2-1));${m === 'Formation' ? FSIZE : ''}for(j=0,r=[];j<value.length;j++)r.push(value[j]*k);return r;`),
-    opacity: wrap(on + '\nvar s=g("Step Opacity %");return OK(I)?value*(s==100?1:Math.pow(Math.max(0,s)/100,I)):0;'),
+    scale: wrap(G + (m === 'Formation' ? place(mode, src, three).replace('@T@', 'false') : BASE) + `\nvar k=g("Clone Scale %")/100,s=g("Step Scale %"),r=g("Random Scale %"),j;if(s!=100)k*=Math.pow(Math.max(0,s)/100,I);if(r!=0)k*=Math.max(0,1+r/100*(H(I,g("Seed")+53)*2-1));${m === 'Formation' ? FSIZE : ''}${sized}for(j=0,r=[];j<value.length;j++)r.push(value[j]*k);return r;`),
+    opacity: wrap(on + (face ? '\n' + place(mode, src, three).replace('@T@', 'false') + EYE : '') + '\nvar s=g("Step Opacity %"),k=1;if(!OK(I))return 0;' + cut + face + 'return value*k*(s==100?1:Math.pow(Math.max(0,s)/100,I));'),
   };
   if (!three) X.rz = wrap(P.replace('@T@', 'true') + turn + 'if(TT!==null)r+=C.rotation.valueAtTime(TT)-C.rotation.value;' + TURNS + 'return value+r+' + spin('', 47) + ';');
   else {
@@ -163,10 +170,24 @@ var N=Math.min(2000,Math.max(1,${mode === 'Matrix' ? 'Math.min(g("Count"),MX?NUM
 for(i=0;i<N;i++){if(!ON(i,${mode === 'Matrix' ? 'g0' : 'g'},s0))continue;q=PLACE(i);for(k=0;k<2;k++)q[k]+=${mode === 'Linear' ? '' : 'i*d[k]+'}r[k]*(H(i,sd+41+k)*2-1);V.push([q[0],q[1]-h],[q[0]+h,q[1]],[q[0],q[1]+h],[q[0]-h,q[1]],[q[0],q[1]-h]);}
 if(!V.length)V=[[0,0],[0,0]];for(i=V.length-1;i>=0;i-=5)V.push(V[i]);createPath(V,[],[],true);`;
 }
+// How large each clone is, worked out once for all of them, in the handles that come in (times 1000, because After Effects rounds handles to a sixteenth of a pixel; it also drops the first and the last ones of an open path, so there is an empty point at each end). The points and the handles that go out are its place and direction when clones touch. From a Graph, and in a Path also from the ones next to it, so they touch.
+const sizesBody = m => GET.replace('var C=parent,I=@I@;', '') + DEF + BASE + num(m) + graphText + SLICE + PWAYS + `
+function READG(G,T,U){${graphRead}}
+var N=Math.min(2000,Math.max(1,NUM(g))),am=g("Size Graph %")/100,G=null,V=[],O=[],S=[],i,v,W=[],K,A,z,cs=Math.max(1,g("Clone Size")),st=g("Step Scale %")/100,rn=g("Random Scale %")/100;if(am!=0)try{G=C.effect("Size Graph")(1);G.effect("Reads")(1).value;}catch(e){G=null;}
+for(i=0;i<N;i++){v=1;if(G)v=Math.max(0,X(1,READG(G,time,N>1?i/(N-1):0.5),am));V.push([v,0]);O.push([1,0]);S.push([0,0]);W.push(Math.max(0.001,v*Math.pow(st,i)*Math.max(0,1+rn*(H(i,g("Seed")+53)*2-1))));}
+if(${m === 'Path'}&&g("Distribute")==4){var P=C.content("Path").content("Curve").path,f=function(a){return[a[0],a[1]];};A=PA({v:P.points().map(f),i:P.inTangents().map(f),o:P.outTangents().map(f),c:P.isClosed()});A=PA(SL(A,g("Start %")/100*A.l,Math.min(g("End %")/100,A.c?0.99999:1)*A.l));K=KS(A,W);for(i=0;i<N;i++){if(i>=K[0].length){V[i]=[0,0];continue;}z=PT(A,K[0][i]);V[i]=[V[i][0]*2*K[1]/cs,0];S[i]=[z[0],z[1]];O[i]=[Math.cos(z[2]),Math.sin(z[2])];}}
+for(i=0;i<N;i++){V[i]=[V[i][0]*1000,0];O[i]=[O[i][0]*1000,O[i][1]*1000];}S=[[0,0]].concat(S,[[0,0]]);V=[[0,0]].concat(V,[[0,0]]);O=[[0,0]].concat(O,[[0,0]]);return createPath(S,V,O,false);`;
+export const sizesExpr = m => swift('C,time,createPath', prune(sizesBody(m)), '// Motion Fields Sizes\n').replace('(C,time,', '(thisLayer,time,');
 export const lengthExpr = 'var p=content("Path").content("Curve").path,n=200,s=0,k,a=p.pointOnPath(0),b;for(k=1;k<=n;k++){b=p.pointOnPath(k/n);s+=Math.sqrt((b[0]-a[0])*(b[0]-a[0])+(b[1]-a[1])*(b[1]-a[1]));a=b;}s;';
-export const CLONER = { align: ALIGN, primitives: PRIMITIVES, spread: SPREAD, length: lengthExpr, from: FROM, need: needExpr(BASE + RANDOM), emit: { from: EFROM, aim: EAIM, on: EON, ways: WAYS } };
+// A 3D layer that knows which side it shows. @F@ and @B@: opacity of its front and of its back.
+export const sideExpr = '// Motion Fields Side\nvar L=thisLayer,a=L.anchorPoint.value,p=L.toComp(a),x=L.toComp([a[0]+10,a[1],a[2]]),y=L.toComp([a[0],a[1]+10,a[2]]);(x[0]-p[0])*(y[1]-p[1])-(x[1]-p[1])*(y[0]-p[0])>0?@F@:@B@;';
+// A 3D layer that always looks at the camera, or at the layer in "Look At".
+export const lookExpr = '// Motion Fields Look\nfunction LOOK(value){' + AIM + `
+var T=null,e,p=position.value;try{T=effect("Look At")(1);if(T.name===undefined||T.index==index)T=null;}catch(x){T=null;}if(T){e=T.toWorld(T.anchorPoint.value);e=[e[0],e[1],e.length>2?e[2]:0];}else try{e=thisComp.activeCamera.toWorld([0,0,0]);}catch(x){e=[thisComp.width/2,thisComp.height/2,-thisComp.width*50/36];}
+if(hasParent)e=parent.fromWorld(e);return AIM([e[0]-p[0],e[1]-p[1],e[2]-p[2]],1,true);}LOOK(value);`;
+export const CLONER = { side: sideExpr, look: lookExpr, align: ALIGN, primitives: PRIMITIVES, spread: SPREAD, length: lengthExpr, from: FROM, need: needExpr(BASE + RANDOM), emit: { from: EFROM, aim: EAIM, on: EON, ways: WAYS } };
 // Everything the host needs for one kind of Cloner: "Grid", "Path", "Matrix/Radial"…
-export function kindExpr(kind, three, meta) { const [m, s] = kind.split('/'); return { ...cloneExpr(m, s || m, three, meta), guide: guideExpr(m, s || m), kind }; }
+export function kindExpr(kind, three, meta) { const [m, s] = kind.split('/'); return { ...cloneExpr(m, s || m, three, meta), guide: guideExpr(m, s || m), sizes: m === 'Matrix' || m === 'Formation' || m === 'Emitter' ? '' : sizesExpr(m), kind }; }
 // For tests: the same math outside After Effects.
 export const makeLay = m => new Function(BASE + RANDOM + num(m) + LAY[m] + inside(m) + AIM + '\nreturn{LAY:LAY,NUM:NUM,ON:ON,AIM:AIM,H:H,U:U};')();
 export const makeEmit = () => new Function(BASE + RANDOM + EMIT + '\nreturn{RT:RT,OUT:OUT,WHO:WHO,GONE:GONE,FLY:FLY,BIG:BIG,TURN:TURN,H:H};')();

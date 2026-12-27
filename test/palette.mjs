@@ -1,4 +1,4 @@
-import { makePalette, hexes, toHex, fromHex, BUILTIN } from '../src/palette.js'; import { makeWeb, makeTrail, webExpr, trailExpr } from '../src/web.js';
+import { makePalette, hexes, toHex, fromHex, BUILTIN } from '../src/palette.js'; import { makeWeb, makeTrail, makeThread, webExpr, trailExpr } from '../src/web.js';
 let ok = 0, bad = 0; const T = (n, c, x = '') => { c ? ok++ : (bad++, console.log('FAIL', n, x)); }, P = makePalette(), near = (a, b, e = 1e-3) => b.every((v, i) => Math.abs(v - b[i]) < e);
 const A = [[1, 0, 0], [0, 1, 0], [0, 0, 1]];
 T('in order', near(P.PICK(A, 4, false), A[1])); T('wraps under 0', near(P.PICK(A, -1, false), A[2])); T('between two', near(P.PICK(A, .5, true), [.5, .5, 0])); T('last to first', near(P.PICK(A, 2.5, true), [.5, 0, .5])); T('a hair under a number still counts', near(P.PICK(A, .9999999, false), A[1]));
@@ -17,6 +17,10 @@ const W = makeWeb(), area = V => Math.abs(V.reduce((s, p, i) => { const q = V[(i
 T('no points', W.WEB([], { type: 1, dist: 9 }, 2, 0, 0, 1, 0, 0)[0].length === 3); T('one point', W.WEB([[5, 5]], { type: 1, dist: 9 }, 2, 0, 0, 1, 0, 0)[0].length === 3); T('two in the same place', W.WEB([[5, 5], [5, 5]], one, 2, 0, .2, 1, 0, 6).flat(2).every(Number.isFinite));
 { const n = 1000, S = [...Array(n)].map((_, i) => [i * 137.5 % 1920, i * 71.3 % 1080]), t = Date.now(); W.WEB(S, { type: 1, dist: 60 }, 2, 1, 0, 1, 0, 0); T('1000 points in time', Date.now() - t < 900, Date.now() - t); }
 // ---- Trail ----
+{ // Lines held by a layer
+  const { THREAD } = makeThread(), o = { reach: 300, delay: .5, dir: 0, n: 24, stay: false, wide: 40 }, len = P => P.slice(1).reduce((s, p, k) => s + Math.hypot(p[0] - P[k][0], p[1] - P[k][1]), 0), still = () => [100, 100, 0, 1], up = t => [100, 100 - 400 * Math.max(0, Math.min(1, t)), 0, 1], spin = t => [100, 100, Math.max(0, Math.min(1, t)), 1];
+  let f = THREAD(still, 0, { ...o, kind: 2 })[0]; T('a flag at rest is straight', f.every(p => Math.abs(p[1] - 100) < 1e-9) && Math.abs(f[0][0] - 400) < 1e-6 && f.at(-1)[0] === 100, f[0]); f = THREAD(up, .5, { ...o, kind: 2 })[0]; T('its far end comes later', Math.abs(f[0][1] - 100) < 1 && Math.abs(f.at(-1)[1] + 100) < 1, [f[0], f.at(-1)]); f = THREAD(spin, .5, { ...o, kind: 3 })[0]; T('a chain curls and keeps its length', Math.abs(len(f) - 300) < 1 && f[0][1] < 100 + 300 * Math.sin(.5) - 20, len(f)); const r = THREAD(t => [0, 0, 0, t > 0 ? 2 : 1], .2, { ...o, kind: 4 }); T('a ribbon is a closed form, wider at the layer', r[3] && Math.abs(r[0][0][1] - r[0].at(-1)[1]) === 80, r[0][0]);
+}
 const R = makeTrail(); { const m = R.MOMENTS(2, 0, 1, 2, 1 / 30, 120); T('moments', m.length === 16 && Math.abs(m[0] - 1) < 1e-6 && m[m.length - 1] === 2, m.length); T('not before the start', R.MOMENTS(.1, 0, 1, 2, 1 / 30, 120)[0] === 0, R.MOMENTS(.1, 0, 1, 2, 1 / 30, 120)); T('never too many', R.MOMENTS(60, 0, 1e6, 1, 1 / 30, 300).length <= 302); T('before it begins', R.MOMENTS(0, 1, 1, 2, 1 / 30, 120).length === 0); const c = R.CURVE([[0, 0], [10, 0], [20, 0]], 1); T('passes through its points', c[0][1][0] === 10 && c[2][1][0] > 0 && c[1][1][0] < 0); T('alone', R.CURVE([[4, 4]], 1)[0].length === 2 && R.CURVE([], 1)[0].length === 2); }
 for (const x of [webExpr, trailExpr]) new Function(x);
 console.log(`palette ${ok} ok, ${bad} failed`); if (bad) process.exit(1);

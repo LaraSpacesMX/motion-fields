@@ -1,5 +1,17 @@
 # Changelog
 
+## 2.1.0
+
+- Lines: one dock for everything that draws a line. It takes the place of Web and Trails, and what you made with them keeps working. New: Flag, Chain, Ribbon, several lines from each layer, and Zigzag, a line between two paths.
+- Deform: four new Deformers. Cut takes equal parts of any path, exactly. Flag makes each part arrive later. Window keeps everything inside a frame. Stretch by Speed changes the form with the move.
+- Deform: letters on a tight curve of Spline Wrap no longer pile up.
+- Cloner: clones that always touch each other along a path, and sizes from a Graph.
+- Cloner: in 3D, show only the front of a volume or a faint back, give layers another back, make them look at the camera or at another layer, and cut the arrangement by an axis.
+- Cloner: with nothing selected, start with a circle, a square, a triangle or a cube.
+- Signals: Graph, a drawn curve that moves many layers, letters or clones, each one at its own point.
+- Signals: Spring, for keys that go past and settle, on the beat if you want.
+- Bento: show the layout as lines, in a single layer, with a circle where they meet.
+
 ## 2.0.1
 
 - Fixed: Jiggle cut the wobble short, or drew it with the wrong size, when Damping was low. Now it lasts until it really ends, up to ten seconds, and any Damping and Frequency follows a real spring.

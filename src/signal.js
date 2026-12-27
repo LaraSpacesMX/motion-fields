@@ -1,3 +1,4 @@
+import { GRAPH, SPRING } from './graph.js';
 // Envelope: a value that starts at every trigger and goes through Attack, Decay, Sustain and Release.
 // The same text runs in the expression and in the tests. Triggers come from PREV(t): the last one at or before t, as [seconds, strength]. e is half a frame, so a trigger lands on the frame that is closest to it.
 const CORE = `
@@ -41,4 +42,4 @@ const COUNT = 'n=0;try{n=Math.round(thisComp.layer("@E@").effect("Count")(1).val
 const words = `// Motion Fields Beat Text\nvar S=String(value),W=S.split(/[\\r\\n\\u0003]+/),i,A=[],${COUNT}if(W.length<2)W=S.split(/\\s+/);for(i=0;i<W.length;i++)if(W[i]!=="")A.push(W[i]);A.length?A[n<1?0:(n-1)%A.length]:S;`;
 const turns = `// Motion Fields Beat Turn\nvar ${COUNT}(n<1?0:(n-1)%@N@)==@I@?value:0;`, stay = `// Motion Fields Beat Turn\nvar ${COUNT}n>@I@?value:0;`;
 const units = '// Motion Fields Beat Units\nvar b=120;try{b=Math.max(1,thisComp.layer("@G@").effect("BPM")(1).value);}catch(x){}effect("@N@")(1).value*60/b/thisComp.frameDuration;';
-export const SIGNAL = { grid: GRID, beat: gridBeat, env: envelope, triggers: TRIGGERS, words, turns, stay, units };
+export const SIGNAL = { grid: GRID, beat: gridBeat, env: envelope, triggers: TRIGGERS, words, turns, stay, units, graph: GRAPH, spring: SPRING };
