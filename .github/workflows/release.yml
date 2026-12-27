@@ -1,0 +1,25 @@
+# A version tag, such as v2.1.1, publishes a Release with the zip of that version.
+name: Release
+on:
+  push:
+    tags: ['v*']
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Publish the Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          V="${TAG#v}"
+          test "$(jq -r .version package.json)" = "$V" || { echo "The tag is $TAG but package.json has another version"; exit 1; }
+          unzip -p download/MotionFields.zip MotionFields/CSXS/manifest.xml | grep -q "ExtensionBundleVersion=\"$V\"" || { echo "The zip is of another version"; exit 1; }
+          cp download/MotionFields.zip "MotionFields-$V.zip"
+          awk -v v="## $V" '$0 == v {on = 1; next} /^## / {on = 0} on' CHANGELOG.md > notes.md
+          printf '\nDownload MotionFields-%s.zip and follow the README to install it.\n' "$V" >> notes.md
+          gh release create "$TAG" "MotionFields-$V.zip" --title "Motion Fields $V" --notes-file notes.md --verify-tag
