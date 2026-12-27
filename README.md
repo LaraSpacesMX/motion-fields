@@ -44,7 +44,7 @@ Music in 74 to 79: Kaytranada Type Beat "Posh", by [Wonderlust Beats](https://ww
 
 Requires After Effects 2024 or later. Developed and tested on After Effects 2027, macOS. The Windows installation is new and has not been tested in After Effects for Windows yet: if something fails, please [open an issue](https://github.com/LaraSpacesMX/motion-fields/issues).
 
-[Download MotionFields.zip](https://github.com/LaraSpacesMX/motion-fields/raw/main/download/MotionFields.zip), version 2.1.0, and extract all of it. Quit After Effects before you install. It takes the place of version 1, and your projects keep working.
+[Download MotionFields.zip](https://github.com/LaraSpacesMX/motion-fields/raw/main/download/MotionFields.zip), version 2.1.1, and extract all of it. Quit After Effects before you install. It takes the place of version 1, and your projects keep working.
 
 The installation turns on `PlayerDebugMode`, which lets After Effects load panels that are not signed. It applies to every CEP panel in your user account.
 
@@ -78,6 +78,12 @@ reg add "HKCU\Software\Adobe\CSXS.12" /v PlayerDebugMode /t REG_SZ /d 1 /f
 ### Open the window
 
 In the Window menu, under Extensions, choose **Motion Fields**. The rail on the left has 13 docks: Fields, Physics, Rigs, Cloner, Deform, Bento, Formations, Particles, Lines, Palette, Signals, Formats and Presets. If you do not know which one you need, type what you want to do in the search box.
+
+### Updates
+
+The panel asks GitHub once a day if there is a newer version, and shows a line at the top when there is one. It downloads one small file and sends nothing about you or your project. Click the version number at the top right to look for updates, or to turn this off.
+
+To get an email with each version, open this repository on GitHub and choose **Watch**, **Custom**, **Releases**. GitHub does not tell the owners of a fork: use **Sync fork** to bring it up to date.
 
 ### Uninstall
 

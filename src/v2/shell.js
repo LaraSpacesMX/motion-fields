@@ -1,6 +1,6 @@
 // The window of version 2: a rail with every dock, and room for one or several of them.
 // A dock runs inside its own shadow root, with its own document, so the panels of version 1 work here without changes and never touch each other.
-import { DOCKS } from './docks.js';
+import { DOCKS } from './docks.js'; import { news } from './news.js';
 const $ = i => document.getElementById(i), rail = $('rail'), work = $('work'), q = $('q'), hits = $('hits'), by = id => DOCKS.find(d => d.id === id), live = {}, loading = {};
 const make = (t, c, ...k) => { const e = document.createElement(t); if (c) e.className = c; e.append(...k.filter(Boolean)); return e; }, icon = s => `<svg viewBox="0 0 24 24" aria-hidden="true">${s}</svg>`;
 const PIN = '<path d="M9 3h6l-1 6 4 4H6l4-4zM12 13v8"/>', FOLD = '<path d="M6 9l6 6 6-6"/>', SHUT = '<path d="M9 6l6 6-6 6"/>', X = '<path d="M6 6l12 12M18 6L6 18"/>';
@@ -38,3 +38,4 @@ function look() { const w = q.value.trim().toLowerCase().split(/\s+/).filter(Boo
 const go = i => { if (!found[i]) return; q.value = ''; hits.hidden = true; q.blur(); show(found[i].d.id); };
 q.onfocus = q.oninput = look; q.onblur = () => { hits.hidden = true; }; q.onkeydown = e => { e.stopPropagation(); if (e.key === 'Enter') go(at); if (e.key === 'Escape') { q.value = ''; q.blur(); } if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); at = Math.max(0, Math.min(found.length - 1, at + (e.key === 'ArrowDown' ? 1 : -1))); [...hits.children].forEach((b, i) => b.classList.toggle('at', i === at)); hits.children[at]?.scrollIntoView({ block: 'nearest' }); } };
 $('mark').onclick = () => { q.focus(); }; let w0 = 0; new ResizeObserver(() => { if (Math.abs(work.clientWidth - w0) > 8) { w0 = work.clientWidth; draw(); } }).observe(work); draw();
+news($('news'), $('ver'), make);

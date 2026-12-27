@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.1.1
+
+- The panel tells you when there is a new version, once a day. Click the version number at the top right to check, or to turn it off. It sends nothing about you or your project.
+
 ## 2.1.0
 
 - Lines: one dock for everything that draws a line. It takes the place of Web and Trails, and what you made with them keeps working. New: Flag, Chain, Ribbon, several lines from each layer, and Zigzag, a line between two paths.
