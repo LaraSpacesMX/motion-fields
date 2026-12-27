@@ -1119,7 +1119,7 @@ Cut chooses the pieces: Shards, Blocks, Strips, Triangles, Glass or Whole, which
 
 | Deformer | What it does |
 |---|---|
-| Jiggle | Wobbles after every move of the layer, live. Hold keeps one side still |
+| Jiggle | Wobbles after every move of the layer, live. A low Damping % makes it last longer, up to ten seconds. Hold keeps one side still. **Update wobble** appears when it was made before 2.0.1 |
 | Collision | Pushes the outline away, with its own area or with up to four layers. With Force % under 0 it pulls it in, like gravity |
 
 ### Lines

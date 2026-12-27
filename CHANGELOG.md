@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.0.1
+
+- Fixed: Jiggle cut the wobble short, or drew it with the wrong size, when Damping was low. Now it lasts until it really ends, up to ten seconds, and any Damping and Frequency follows a real spring.
+- Jiggle takes about a third less time with its first values. With a very low Damping it takes longer than before, because it follows the whole wobble.
+- For a Jiggle made before, select it and click **Update wobble** in the Deform dock.
+
 ## 2.0.0
 
 - One window with every panel as a dock, and a new interface.
