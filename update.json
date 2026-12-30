@@ -1,6 +1,7 @@
 {
-  "version": "2.2.0",
+  "version": "2.3.0",
   "notes": [
+    "Live Animation records gestures at the composition frame rate. Use Motion Smooth on new or existing Position keys.",
     "Customize dock colors and spacing with the sliders button next to the version. Text and icons adapt to each color."
   ]
 }

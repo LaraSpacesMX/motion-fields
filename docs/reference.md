@@ -4,6 +4,8 @@ New here? Start with the [overview](overview.md).
 
 **Fields:** [Dock](#the-fields-dock) · [Types](#field-types) · [Results](#what-happens-to-the-layers) · [Strength](#shaping-the-strength) · [Color](#color) · [Direction](#direction) · [Drift](#drift) · [Stacking](#stacking-fields) · [Bake](#bake) · [3D](#3d-fields) · [Layer types](#layer-types) · [Sound](#sound)
 
+**[Live Animation](#live-animation)** · [Recording](live-animation.md#record-a-take) · [Motion Smooth](live-animation.md#smooth-position-keys) · [Motion Sketch](live-animation.md#import-a-motion-sketch)
+
 **Rigs:** [Dock](#the-rigs-dock) · [With everything else](#rigs-and-everything-else)
 
 **Signals:** [Envelope](#envelope) · [Earlier or later](#earlier-or-later) · [What it moves](#what-an-envelope-moves) · [Beat Grid](#beat-grid) · [Spring](#spring) · [Graph](#graph)
@@ -288,6 +290,14 @@ Fields work on flat 3D layers. Circle becomes a sphere, Ring a hollow sphere and
 Use it in an [Audio Field](#audio), or link Level to anything with the pick whip. For the hits of a sound instead of its volume, use an [Envelope](#envelope).
 
 For sound inside a precomp, run Convert Audio to Keyframes in After Effects, select the null it makes and click Make audio signal. The level is the volume of the whole file. To separate instruments, use one file for each.
+
+# Live Animation
+
+**Record selected** captures a move at the composition frame rate. Choose **Drawing pad** to draw X and Y offsets or **Viewport (experimental)** to sample layers in the viewer. **Stop** trims idle ends and writes native Position keys from the playhead. Confirming a new recording over existing keys replaces the whole track.
+
+**Load selected keys** reads an existing move. **Motion Smooth** previews the path and key count. **Apply smoothing** writes it. Use **0%** to recover the unsmoothed move, **Delete take** to restore Position from before recording, or **Clear preview** to unload the panel without changing the animation.
+
+See the [Live Animation guide](live-animation.md) for multiple layers, separated dimensions, backups and Motion Sketch import.
 
 # Rigs
 

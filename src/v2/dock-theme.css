@@ -17,6 +17,11 @@
 .body .tag,.body .warn{color:var(--light)}
 .body :is(input,textarea,select):focus{border-color:var(--light)!important}
 .body :focus-visible{outline-color:var(--light)}
+.body .la .legend span+span:before{background:var(--light)}
+.body .la .legend span:first-child:before{background:#8c8c93}
+.body .la #la-amount{color:var(--light)}
+.body .la #la-count,.body .la #la-state{color:#b2b2ba}
 .body .row{min-width:0}
 .body .row button{max-width:100%;white-space:normal}
 .body .row .seg button{white-space:nowrap}
+.body #la-canvas{max-width:100%}

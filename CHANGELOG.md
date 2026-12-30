@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.3.0
+
+- **Live Animation** records gestures on up to 24 layers at the composition frame rate. Draw in the pad or try the experimental viewport capture. Stop trims idle frames at both ends and writes native Position keys.
+- **Motion Smooth** previews and simplifies recordings, Motion Sketch imports and existing Position keys. Apply 0% to recover the original move. Delete take restores Position from before recording.
+- The sliders button next to the version lets you customize all 14 dock colors and their spacing. Labels and icons adjust for contrast.
+
+[Read the Live Animation guide](https://github.com/LaraSpacesMX/motion-fields/blob/v2.3.0/docs/live-animation.md)
+
 ## 2.2.0
 
 - Each dock now has its own color. Labels and icons switch between black and white for contrast.

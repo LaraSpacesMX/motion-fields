@@ -3,7 +3,7 @@ const palette = {
   fields:'#5684FF', physics:'#52C5FF', rigs:'#4EE9DB',
   cloner:'#FFDF36', deform:'#FF9B43', bento:'#FF6858',
   formations:'#FF83B9', particles:'#E49AFF', lines:'#AA9CFF',
-  palette:'#52E69B', signals:'#C2F64E',
+  'live-animation':'#7237D9', palette:'#52E69B', signals:'#C2F64E',
   formats:'#91B1FF', presets:'#FFBE97'
 };
 const defaults=Object.fromEntries(DOCKS.map(d=>[d.id,palette[d.id] || palette.fields]));
@@ -44,6 +44,7 @@ function update(){
   document.documentElement.style.setProperty('--gap',state.gap+'px');
   document.querySelectorAll('#rail button,.dock,#hits button').forEach(b=>tokens(b,b.dataset.id));
   persist();
+  window.dispatchEvent(new Event('mf-dock-colors'));
 }
 export function initAppearance(){
   const $=id=>document.getElementById(id);

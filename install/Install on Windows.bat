@@ -52,7 +52,7 @@ for %%V in (11 12) do (
 )
 
 echo.
-echo  Motion Fields 2.2.0 installed successfully.
+echo  Motion Fields 2.3.0 installed successfully.
 echo.
 pause
 exit /b 0

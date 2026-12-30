@@ -1,0 +1,38 @@
+<!doctype html><html><head><style>/*CSS*/
+.la{display:grid;gap:10px}.la .row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.la .grow{flex:1}.la .hint{color:var(--dim);font-size:11px;line-height:1.45;overflow-wrap:anywhere}.la .rec{color:#ff6262;font-variant-numeric:tabular-nums}.la select{flex:1;min-width:100px}.la canvas{touch-action:none}.la canvas[data-draw=true]{cursor:crosshair}.la input[type=range]{min-width:60px;flex:1;accent-color:var(--accent)}.la output{width:36px;text-align:right;font-variant-numeric:tabular-nums}.la .legend{display:flex;gap:14px;color:var(--dim);font-size:10px}.la .legend span:before{content:"";display:inline-block;width:12px;height:2px;margin:0 5px 3px 0;background:#8c8c93}.la .legend span+span:before{background:var(--accent)}.la .rule{border-top:1px solid var(--line);padding-top:10px}.la .mode{font-weight:600}
+#la-count:empty{display:none}
+.la{grid-template-columns:minmax(0,1fr)}
+.la .preview{height:190px;position:relative;border:1px solid var(--line);border-radius:3px;background:var(--field);overflow:hidden}
+.la canvas{position:absolute;inset:0;display:block;width:100%;height:100%;border:0}
+#la-empty{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);pointer-events:none;white-space:nowrap;color:var(--dim);font-size:11px}
+#la-time,#la-warning{overflow-wrap:anywhere}
+.la #status{position:static;margin:0;overflow-wrap:anywhere}
+.la #status:empty{display:none}
+#la-prompt .row,#la-confirm .row{margin-top:8px}
+#la-remove{color:#ff9393}
+</style></head><body><div class="la">
+  <div class="row"><label for="la-mode" class="mode">Capture</label><select id="la-mode"><option value="viewport">Viewport (experimental)</option><option value="pad">Drawing pad</option></select></div>
+  <div id="la-help" class="hint"></div>
+  <div class="row"><button id="la-record" class="main grow">● Record selected</button><button id="la-stop" disabled>■ Stop</button><button id="la-cancel" disabled>Cancel</button></div>
+  <div class="row"><button id="la-new" class="grow" title="Create and select a fresh null. Existing animation stays intact.">New null</button><button id="la-load" class="grow">Load selected keys</button></div>
+  <div id="la-prompt" hidden>
+    <div class="hint" id="la-question"></div>
+    <div class="row"><button id="la-back" class="grow">Cancel</button><button id="la-accept" class="grow main">Continue</button></div>
+  </div>
+  <div id="la-time" class="hint">Ready · composition FPS</div>
+  <div class="preview"><canvas id="la-canvas" aria-label="Recorded motion preview"></canvas><span id="la-empty">Motion preview</span></div>
+  <div class="legend"><span>Original</span><span>Smoothed</span></div>
+  <div class="rule row"><h2 class="grow">Motion Smooth</h2><span class="hint" id="la-state"></span></div>
+  <div class="row"><input type="range" min="0" max="100" step="1" value="0" id="la-smooth" aria-label="Motion smoothing" disabled><output id="la-amount">0%</output></div>
+  <div class="hint" id="la-count"></div>
+  <button id="la-apply" class="main" disabled>Apply smoothing</button>
+  <div id="status" role="status"></div>
+  <div class="row"><button id="la-clear" class="grow" title="Unload the preview without changing After Effects.">Clear preview</button><button id="la-delete" class="grow" disabled>Delete take…</button></div>
+  <div id="la-confirm" hidden>
+    <div class="hint" id="la-warning"></div>
+    <div class="row"><button id="la-keep" class="grow">Cancel</button><button id="la-remove" class="grow">Delete take</button></div>
+  </div>
+  <div class="hint">0% restores the original keys. Delete take restores the Position from before recording.</div>
+  <div class="rule"><button id="la-import">Import Motion Sketch keys</button><div class="hint">Capture in AE Motion Sketch at 100% speed and Smoothing 0, then import the selected layers to trim and retain the original samples.</div></div>
+  <div class="hint">To reuse a recording: Lines → Trail → Whole path → Keep as path.</div>
+</div><script></script></body></html>

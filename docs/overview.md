@@ -1,6 +1,6 @@
 # Overview
 
-Motion Fields is one window with 13 docks. Choose one on the left, or type what you want to do in the search box. Pin a dock to keep it open next to others.
+Motion Fields is one window with 14 docks. Choose one on the left, or type what you want to do in the search box. Pin a dock to keep it open next to others.
 
 Use the sliders icon near the version number to set each dock’s color. Choose a swatch or enter a six-digit hex value. The panel selects black or white text and icons for contrast. **Spacing** adjusts the gap between buttons and panels from 0 to 10 px. **Reset defaults** restores the original colors and the 3 px gap.
 
@@ -11,6 +11,7 @@ Use the sliders icon near the version number to set each dock’s color. Choose 
 - **Formations** make the same layers draw one form after another.
 - **Particles** makes layers leave from an area, one by one, until they pass or fill the frame.
 - **Lines** draws trails, webs, chains, ribbons and lines between two paths.
+- **[Live Animation](live-animation.md)** records motion on selected layers and smooths new or existing Position keys.
 - **Palette and Presets** color the clones and keep whole arrangements for later.
 - **Bento** makes layouts of cells that share their edges, or circles that share a container. Move one and the others adapt.
 - **Deform** bends layers: arcs, ribbons, waves, lattices, paths, explosions, and 36 Deformers in all.
@@ -23,6 +24,8 @@ They work together. A Field can move a whole grid of clones, carry letters gentl
 
 | I want to | Use |
 |---|---|
+| Record a hand-drawn move | [Live Animation](live-animation.md), Drawing pad |
+| Reduce jitter in Position keys | [Live Animation](live-animation.md#smooth-position-keys), Load selected keys, Motion Smooth |
 | Push or attract letters around a point | Circle Field, Push / Pull |
 | Bring a title in letter by letter | Linear Field over the title |
 | Make layers aim at something | Any Field, Orient % |

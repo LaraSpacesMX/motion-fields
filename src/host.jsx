@@ -270,6 +270,7 @@ var MF = (function () {
 /*FORMATION*/
 /*PARTICLES*/
 /*FORMAT*/
+/*LIVEANIMATION*/
   // These can change many layers at once.
   var BIG = { presetApply: 1, addField: 1, deformAdd: 1, attach: 1, detach: 1, refresh: 1, palettePaint: 1, paletteOff: 1, clonerRelease: 1, clonerBakeWrite: 1, clonerLive: 1, clonerPushWrite: 1, bakeWrite: 1, unbake: 1, deformBakeWrite: 1, deformLive: 1, clonerRemove: 1, physWrite: 1, physClear: 1, particleWrite: 1, particleClear: 1 };
   // Reading the letters of a text needs its composition in front.

@@ -1,6 +1,6 @@
 {
   "name": "motion-fields",
-  "version": "2.2.0",
+  "version": "2.3.0",
   "private": true,
   "description": "Fields and physics for After Effects",
   "license": "GPL-3.0-or-later",
@@ -9,7 +9,7 @@
   },
   "scripts": {
     "build": "node build.mjs",
-    "test": "node test/appearance.mjs && bash test.sh && node test/pages.mjs && node test/ui.mjs && node build.mjs && node test/window.mjs"
+    "test": "node test/appearance.mjs && bash test.sh && node test/pages.mjs && node test/ui.mjs && node build.mjs && node test/live-animation-bridge.mjs && node test/live-animation-ui.mjs && node test/window.mjs"
   },
   "dependencies": {
     "@dimforge/rapier3d-compat": "^0.21.0",

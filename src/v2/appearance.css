@@ -33,6 +33,7 @@ body #rail{width:78px;background:var(--black);gap:var(--gap)}
 
 body #rail button{flex:1 1 56px;min-height:39px;max-height:70px;gap:3px;font-size:10.5px;font-weight:650;background:var(--tone);color:var(--fg);transition:background-color .1s,color .1s;letter-spacing:-.18px}
 body #rail button span{white-space:normal;max-width:64px}
+@media(min-height:571px) and (min-width:376px){body #rail button[data-id="live-animation"]{min-height:48px}}
 body #rail button:hover{background:var(--hover);color:var(--hover-ink)}
 body #rail button.on{color:var(--light);background:#19191c;box-shadow:inset 4px 0 0 var(--tone)}
 body #rail button.on:hover{background:#101012}

@@ -20,6 +20,7 @@ Everything it creates is native. Fields, Cloners and Bentos are shape layers wit
 - **Soft bodies.** Shapes, type and pictures squash, bend and get their form back, next to hard ones. They can also grow until they fill the frame.
 - **Balloon.** Shapes and letters that swell and fold, all flat. Every point of the path is a fold. Light is optional.
 - **One palette for everything.** Up to 10 colors on a null, with an amount for each. Change one and every clone follows.
+- **[Live Animation](docs/live-animation.md).** Record a gesture on one or more layers at the composition frame rate. Smooth the take or existing Position keys and recover the original at any time.
 - **Lines that follow.** Trails, chains, ribbons, webs between clones, and lines between two paths.
 - **A front and a back.** Volumes that hide their back, cards with another side, and layers that look at the camera or at each other.
 - **One curve for many layers.** Draw it once, and each layer reads its own point.
@@ -33,6 +34,7 @@ Everything it creates is native. Fields, Cloners and Bentos are shape layers wit
 
 1. [Overview](docs/overview.md): what it does, with every example and when to use it
 2. [Reference](docs/reference.md): every dock and every control
+3. [Live Animation](docs/live-animation.md) covers recording, Motion Smooth, restoring keys and Motion Sketch import.
 
 Also: [roadmap](docs/roadmap.md) and [changelog](CHANGELOG.md).
 
@@ -44,7 +46,7 @@ Music in 74 to 79: Kaytranada Type Beat "Posh", by [Wonderlust Beats](https://ww
 
 Requires After Effects 2024 or later. Developed and tested on After Effects 2027, macOS. The Windows installation is new and has not been tested in After Effects for Windows yet: if something fails, please [open an issue](https://github.com/LaraSpacesMX/motion-fields/issues).
 
-[Download MotionFields.zip](https://github.com/LaraSpacesMX/motion-fields/raw/main/download/MotionFields.zip), version 2.2.0, and extract all of it. Quit After Effects before you install. It takes the place of version 1, and your projects keep working.
+[Download MotionFields.zip](https://github.com/LaraSpacesMX/motion-fields/raw/main/download/MotionFields.zip), version 2.3.0, and extract all of it. Quit After Effects before you install. It takes the place of version 1, and your projects keep working.
 
 The installation turns on `PlayerDebugMode`, which lets After Effects load panels that are not signed. It applies to every CEP panel in your user account.
 
@@ -77,7 +79,7 @@ reg add "HKCU\Software\Adobe\CSXS.12" /v PlayerDebugMode /t REG_SZ /d 1 /f
 
 ### Open the window
 
-In the Window menu, under Extensions, choose **Motion Fields**. The rail on the left has 13 docks: Fields, Physics, Rigs, Cloner, Deform, Bento, Formations, Particles, Lines, Palette, Signals, Formats and Presets. If you do not know which one you need, type what you want to do in the search box.
+In the Window menu, under Extensions, choose **Motion Fields**. The rail on the left has 14 docks: Fields, Physics, Rigs, Cloner, Deform, Bento, Formations, Particles, Lines, Live Animation, Palette, Signals, Formats and Presets. If you do not know which one you need, type what you want to do in the search box.
 
 Use the sliders button next to the version to change dock colors and spacing. Each dock keeps its own color when pinned, moved or reopened. The appearance settings are saved on this computer.
 
