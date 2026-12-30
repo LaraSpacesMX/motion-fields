@@ -1,5 +1,5 @@
 // Every dock of the window, in the order of the rail. A new tool is one more line here: its panel is the bundle that draws it, and the rest of the window finds it by itself.
-// group: a line in the rail before the first one of each group. wide: it prefers this width. find: what people may type to look for it.
+// group: tool family. Colors are keyed by dock ID in appearance.js. wide: it prefers this width. find: what people may type to look for it.
 export const DOCKS = [
   { id: 'fields', name: 'Fields', panel: 'fields', group: 1, icon: '<circle cx="12" cy="12" r="3"/><path d="M12 2.500v4M12 17.500v4M2.500 12h4M17.500 12h4M5.300 5.300l2.800 2.800M15.900 15.900l2.800 2.800M18.700 5.300l-2.800 2.800M8.100 15.900l-2.800 2.800"/>', find: ['Push or attract letters', 'Bring a title in letter by letter', 'Make layers aim at something', 'Float with noise', 'Drive layers with an image', 'React to sound', 'Balloon', 'Bake Fields'] },
   { id: 'physics', name: 'Physics', panel: 'physics', group: 1, wide: 620, icon: '<path d="M2.500 21h19"/><circle cx="8" cy="8" r="4.500"/><rect x="13.500" y="13" width="7" height="7" transform="rotate(12 17 16.500)"/>', find: ['Fall, bounce and collide', 'Soft bodies', 'Grow until the frame is full', 'Threads and pendulums', 'Flash on impact'] },

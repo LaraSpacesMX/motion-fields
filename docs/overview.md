@@ -2,6 +2,8 @@
 
 Motion Fields is one window with 13 docks. Choose one on the left, or type what you want to do in the search box. Pin a dock to keep it open next to others.
 
+Use the sliders icon near the version number to set each dock’s color. Choose a swatch or enter a six-digit hex value. The panel selects black or white text and icons for contrast. **Spacing** adjusts the gap between buttons and panels from 0 to 10 px. **Reset defaults** restores the original colors and the 3 px gap.
+
 - **Fields** are areas that move, turn, scale, fade or color the layers inside them. They stay live, and you animate them in After Effects.
 - **Rigs** blend saved states of any layer with a slider or a pad.
 - **Signals** follow one instrument of a song and move anything with it.

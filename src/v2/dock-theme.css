@@ -1,0 +1,22 @@
+.body{--red:var(--light);--accent:var(--light);--ink:var(--fg)}
+.body button.main,.body button[aria-pressed=true],.body .seg button[aria-pressed=true],.body #status:not(:empty):not(.bad){
+  background:var(--tone)!important;color:var(--fg)!important;border-color:var(--tone)!important
+}
+.body button.main:hover:not(:disabled),.body button[aria-pressed=true]:hover:not(:disabled),
+.body :is(#types,.tiles,#modes,.kinds,#kinds) button:hover:not(:disabled){
+  background:var(--hover)!important;color:var(--hover-ink)!important;border-color:var(--hover)!important;
+}
+.body :is(#types,.tiles,#modes,.kinds,#kinds) button[aria-pressed=true] svg,
+.body :is(#types,.tiles,#modes,.kinds,#kinds) button:hover:not(:disabled) svg,
+.body button.main svg,.body button[aria-pressed=true] svg{stroke:currentColor!important}
+.body #sizes button[aria-pressed=true] small{color:currentColor!important}
+.body #sizes button[aria-pressed=true] rect{fill:currentColor}
+.body #sizes button[aria-pressed=true] rect+rect{fill:none;stroke:currentColor}
+.body :is(#types,.tiles,#modes,.kinds,#kinds) button:is(:hover,[aria-pressed=true]) :is(circle.f,.f,#kinds circle){fill:currentColor!important}
+.body input[type=range], .body input[type=checkbox], .body input[type=radio]{accent-color:var(--light)}
+.body .tag,.body .warn{color:var(--light)}
+.body :is(input,textarea,select):focus{border-color:var(--light)!important}
+.body :focus-visible{outline-color:var(--light)}
+.body .row{min-width:0}
+.body .row button{max-width:100%;white-space:normal}
+.body .row .seg button{white-space:nowrap}

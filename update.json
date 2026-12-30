@@ -1,6 +1,6 @@
 {
-  "version": "2.1.1",
+  "version": "2.2.0",
   "notes": [
-    "The panel now tells you when there is a new version."
+    "Customize dock colors and spacing with the sliders button next to the version. Text and icons adapt to each color."
   ]
 }

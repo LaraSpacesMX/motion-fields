@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.2.0
+
+- Each dock now has its own color. Labels and icons switch between black and white for contrast.
+- The sliders button next to the version opens saved color and spacing settings. The sidebar and open panels start with a uniform 3 px gap.
+
 ## 2.1.1
 
 - The panel tells you when there is a new version, once a day. Click the version number at the top right to check, or to turn it off. It sends nothing about you or your project.

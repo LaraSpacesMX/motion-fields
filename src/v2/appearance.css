@@ -1,0 +1,72 @@
+:root{color-scheme:dark;--gap:3px}
+body{font-family:-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif}
+main{min-width:0}
+header{height:42px;position:relative;z-index:10;background:var(--black)}
+#tune{align-self:center;display:grid;place-items:center;margin:0 5px}
+#tune,#editor button{cursor:pointer;border:0;color:#b6b6bf;background:none;border-radius:4px;height:26px;font:600 11px/1 -apple-system,BlinkMacSystemFont,Arial,sans-serif;padding:0 10px}
+#tune[aria-pressed=true],#tune[aria-expanded=true],#editor #copy{background:#f5f5f6;color:#0a0a0b}
+#tune:hover:not([aria-pressed=true]):not([aria-expanded=true]),#editor button:hover{background:#34343c;color:#fff}
+#tune svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.55}
+#editor{position:fixed;top:47px;right:6px;z-index:99;padding:12px 14px 14px;width:min(329px,calc(100vw - 14px));max-height:calc(100vh - 56px);overflow:auto;box-shadow:0 14px 55px #000b;border:1px solid #414148;background:#151518;border-radius:8px}
+#editor[hidden]{display:none}
+.editHead,.editFoot,.gapLab{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.editHead strong{font-size:16px;letter-spacing:-.35px}
+#editor #done{font-size:21px;padding:0;width:24px;font-weight:400}
+.gapLab{border-top:1px solid #33333b;border-bottom:1px solid #33333b;margin:10px 0 12px;padding:11px 0}
+#space{text-align:right;width:35px;font-variant-numeric:tabular-nums}
+#gap{flex:1;min-width:50px;accent-color:#fff}
+.editRow{display:grid;align-items:center;grid-template-columns:minmax(0,1fr) 86px 56px;gap:6px;min-height:32px;font-size:12px}
+.editRow.labels{color:#acacb6;font-size:10px;min-height:18px}
+.editRow label{cursor:pointer;display:flex;align-items:center;gap:8px}
+.editRow input[type=color]{cursor:pointer;border:0;background:none;height:22px;width:22px;padding:0;flex:none;appearance:none}
+.editRow ::-webkit-color-swatch-wrapper{padding:0}
+.editRow ::-webkit-color-swatch{border:1px solid #ffffff2e;border-radius:4px}
+.editRow input[type=text]{width:100%;font:12px ui-monospace,monospace;color:#eeeef3;background:#0c0c0e;border:1px solid #323237;border-radius:4px;padding:4px 6px}
+.editRow output{display:block;text-align:center;font:600 11px/22px ui-monospace,monospace;border-radius:4px}
+.editFoot{margin-top:12px;border-top:1px solid #34343c;padding-top:12px}
+#editor .editFoot button{height:30px}
+#editor #reset{padding-left:2px}
+#editor #copy:hover{background:#ccc}
+#mark{cursor:pointer}
+#rail button span{line-height:1.03}
+body #rail{width:78px;background:var(--black);gap:var(--gap)}
+
+body #rail button{flex:1 1 56px;min-height:39px;max-height:70px;gap:3px;font-size:10.5px;font-weight:650;background:var(--tone);color:var(--fg);transition:background-color .1s,color .1s;letter-spacing:-.18px}
+body #rail button span{white-space:normal;max-width:64px}
+body #rail button:hover{background:var(--hover);color:var(--hover-ink)}
+body #rail button.on{color:var(--light);background:#19191c;box-shadow:inset 4px 0 0 var(--tone)}
+body #rail button.on:hover{background:#101012}
+body #rail button.on:focus-visible{outline-color:var(--light)}
+body #rail button.pin::after{background:var(--light);width:5px;height:5px;right:6px;top:6px}
+body #rail button:focus-visible{outline:2px solid currentColor;outline-offset:-4px}
+body .col>.dock{border:0;border-top:3px solid var(--tone);background:var(--black)}
+body .col+.col{border:0}
+body .col{gap:var(--gap);background:#26262b;scrollbar-width:thin}
+body #work{gap:var(--gap);background:#26262b}
+body header{border:0}
+body .head{padding:11px 8px 7px 12px}
+body .head h1{color:var(--light)}
+body .head button[aria-pressed=true]{background:var(--tone);color:var(--fg)}
+body .head button:hover{color:var(--light);background:#19191c}
+body .head button[aria-pressed=true]:hover{color:var(--hover-ink);background:var(--hover)}
+body #hits button:is(.at,:hover){background:var(--tone);color:var(--fg)}
+body #hits button:is(.at,:hover) span{color:var(--fg)}
+#none{color:#ccc}
+#q{font-size:12px}
+#tune:focus-visible,#editor button:focus-visible{outline:2px solid #8e9cff}
+@media(max-height:690px){body #rail button{gap:2px;min-height:37px;font-size:10px}body #rail svg{width:18px;height:18px}}
+@media(max-height:570px){body #rail button{min-height:30px}body #rail button span{display:none}}
+#tune{width:28px;padding:0;flex:none}
+#work>#none{background:var(--black);width:100%;height:100%;display:grid;place-items:center}
+.dock.into{box-shadow:inset 0 4px 0 var(--light)}
+@media(max-width:540px){
+  #mark{padding:0 8px}#q{padding:0 6px}#ver{padding:0 7px}
+  body #rail{width:64px}body #rail button{font-size:10px}body #rail button span{max-width:59px}
+  body .head h1{font-size:19px}
+}
+@media(max-width:375px){
+  #mark{font-size:11px;padding:0 4px}
+  body #rail{width:48px}body #rail button span{display:none}
+}
+@media(max-height:570px){body #rail{width:48px}}
+@media(max-width:355px){.editRow{grid-template-columns:minmax(0,1fr) 76px 50px;font-size:11px}.editRow label{gap:4px}}
