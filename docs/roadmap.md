@@ -17,6 +17,7 @@ Import a timed subtitle file and use each cue's start and end times to show and 
 - **Text** · Choose the typeface, fill color, stroke color and stroke width. Always render the fill above the stroke.
 - **Background** · Automatically fit a box behind the current subtitle and hide it between cues. Adjust its shape, solid color or gradient, and position.
 - **Style presets** · Apply a built-in style or save a custom combination of text and background settings for reuse.
+- **Custom animations** · Apply custom animations at the start of any new text.
 
 ## Other open ideas
 
