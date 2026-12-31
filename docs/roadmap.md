@@ -20,15 +20,16 @@ Import a timed subtitle file and use each cue's start and end times to show and 
 
 ## Other open ideas
 
-- Bento: content that bends around a ring
-- Clone places from hand-placed layers that stay linked
-- Soft bodies: in 3D, on shapes with a Repeater, and with puppet pins placed by hand
-- Automatic squash and stretch on impact, with Scale only
-- Rigs: any audio signal on each direction, not only the first
-- Delay for Fields: layers arrive late, smooth or springy
-- Decay: an area that keeps its effect for a while after a Field leaves
-- Push apart for layers that are not clones, live
-- Cloning imported 3D models
-- Extruded text
-- Lines: hair that grows out of an outline, and lines that follow a current
-- Shadows that keep their light when a layer turns
+- Clone imported 3D models.
+- Support extruded text.
+- Add outline hair and flow lines to Lines.
+
+## Extensions to existing tools
+
+- **Bento** · Bend artwork along the arc of each ring cell.
+- **Cloner** · Keep placements linked to their source layers as those layers move or rotate.
+- **Physics** · Extend soft bodies to 3D layers, Repeater shapes and manually placed Puppet pins. Trigger squash and stretch on impact using Scale alone.
+- **Rigs** · Let Y and Z follow independent audio signals.
+- **Fields** · Add smooth or springy lag and let the effect fade after a Field moves away.
+- **Push Apart** · Resolve overlaps continuously on ordinary layers.
+- **Lighting** · Keep the light direction fixed in composition space as a layer rotates.
